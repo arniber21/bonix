@@ -11,9 +11,9 @@ import java.util.concurrent.Callable;
 
 @Command(
         name = "etac",
-        description = "Bonix compiler for eta/rho languages",
+        description = "The Bo Nix Campiler for the Eta language. ",
         mixinStandardHelpOptions = true,  // Adds --help and --version
-        version = "Bonix 1.0"
+        version = "Bo Nix 1.0"
 )
 public class CliOptions implements Callable<Integer> {
     @Parameters(
@@ -50,23 +50,8 @@ public class CliOptions implements Callable<Integer> {
     @Override
     public Integer call() {
         // This is where your compiler driver logic will go
-        System.out.println("Bonix compiler starting...");
-
-        if (verbose) {
-            System.out.println("Source files: " + sourceFiles);
-            System.out.println("Diagnostic dir: " + diagnosticDir);
-            System.out.println("Lex only: " + lexOnly);
-        }
-
-        // For PA1, you'll add lexer logic here
-        // For now, just print that we'd compile
-        if (sourceFiles != null && !sourceFiles.isEmpty()) {
-            for (Path file : sourceFiles) {
-                System.out.println("Would compile: " + file);
-            }
-        }
-
-        return 0;  // Exit code: 0 = success
+        System.out.println("Bo Nix compiler starting...");
+        return 0;
     }
 
     public List<Path> getSourceFiles() { return sourceFiles; }
