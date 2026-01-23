@@ -1,14 +1,12 @@
 package ag2583.sz684.clm357.amh445;
 
-import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
+import ag2583.sz684.clm357.amh445.bonix.cli.CliOptions;
+import picocli.CommandLine;
 
 /// Program Entrypoint
 public class Main {
-    static void main() {
-        System.out.println("Bo Nix");
-        Maybe<Integer> maybeValue = Maybe.from(10);
-        for(int val: maybeValue) {
-            System.out.println(val);
-        }
+    public static void main(String[] args) {
+        int exitCode = new CommandLine(new CliOptions()).execute(args);
+        System.exit(exitCode);
     }
 }
