@@ -1,0 +1,278 @@
+ETA LANGUAGE LEXICAL ELEMENTS
+================================================================================
+KEYWORDS (Section 7 - Reserved Words)
+────────────────────────────────────────────────────────────────────────────
+use         - Import interface files
+if          - Conditional statement
+while       - Loop statement
+else        - Alternative branch
+return      - Return from function
+length      - Array length operator
+
+TYPE KEYWORDS
+────────────────────────────────────────────────────────────────────────────
+int         - Integer type
+bool        - Boolean type
+
+BOOLEAN LITERALS
+────────────────────────────────────────────────────────────────────────────
+true        - Boolean true value
+false       - Boolean false value
+
+
+OPERATORS
+────────────────────────────────────────────────────────────────────────────
+Arithmetic Operators (Section 4.1):
+────────────────────────────────────────────────────────────────────────────
++           - Addition (also array concatenation)
+-           - Subtraction (binary) or negation (unary)
+*           - Multiplication
+*>>         - High multiplication (returns high 64 bits of 128-bit product)
+/           - Division
+%           - Modulo/remainder
+
+Comparison Operators (Section 4.1):
+────────────────────────────────────────────────────────────────────────────
+==          - Equality
+!=          - Inequality
+<           - Less than
+<=          - Less than or equal
+>           - Greater than
+>=          - Greater than or equal
+
+Logical Operators (Section 4.2):
+────────────────────────────────────────────────────────────────────────────
+&           - Short-circuit logical AND
+|           - Short-circuit logical OR
+!           - Logical negation (unary)
+
+Assignment:
+────────────────────────────────────────────────────────────────────────────
+=           - Assignment
+
+
+PUNCTUATION / DELIMITERS
+────────────────────────────────────────────────────────────────────────────
+(           - Left parenthesis (function calls, grouping)
+)           - Right parenthesis
+[           - Left square bracket (array indexing, array type declaration)
+]           - Right square bracket
+{           - Left brace (blocks, array constructors)
+}           - Right brace
+:           - Colon (type annotations in variable/function declarations)
+,           - Comma (separator for arguments, return values, array elements)
+;           - Semicolon (optional statement terminator)
+_           - Underscore (wildcard for discarding values in multiple assignment)
+
+
+LITERALS
+────────────────────────────────────────────────────────────────────────────
+
+Integer Literals (Section 4.1):
+  - Optional minus sign followed by:
+    - A single digit '0', OR
+    - A sequence of digits starting with 1-9
+  - Examples: 0, 42, -123, 9876543210
+
+Character Literals (Section 4.1):
+  - Single character enclosed in single quotes
+  - Examples: 'a', 'Z', '0', '\n'
+  - Must be legal Unicode character (U+000000 to U+10FFFF)
+
+String Literals (Section 4.3, 7):
+  - Sequence of characters enclosed in double quotes
+  - May not span multiple lines
+  - Each character must be legal Unicode
+  - Examples: "Hello", "Hello, World!", ""
+
+
+ESCAPE SEQUENCES (Section 7)
+────────────────────────────────────────────────────────────────────────────
+\\          - Backslash
+\n          - Newline
+\'          - Single quote
+\"          - Double quote (implied from context)
+\x{H...}    - Unicode escape (1-6 hexadecimal digits, upper or lower case)
+              Examples: \x{0a}, \x{1F44B}, \x{10FFFF}
+
+
+IDENTIFIERS (Section 2)
+────────────────────────────────────────────────────────────────────────────
+Pattern: [a-zA-Z][a-zA-Z0-9_']*
+  - Start with any letter (uppercase or lowercase)
+  - Continue with any sequence of:
+    - Letters (a-z, A-Z)
+    - Digits (0-9)
+    - Underscore (_)
+    - Single quote (')
+
+Examples: x, main, myVar, i', var_123, camelCase, snake_case, withPrime'
+
+RESTRICTIONS: Cannot be any keyword or type name:
+  use, if, while, else, return, length, int, bool, true, false
+
+
+COMMENTS (Section 7)
+────────────────────────────────────────────────────────────────────────────
+//          - Single-line comment (from // to end of line)
+              No multi-line comments in eta
+
+
+WHITESPACE
+────────────────────────────────────────────────────────────────────────────
+Space       - ' ' (U+0020)
+Tab         - '\t' (U+0009)
+Newline     - '\n' (U+000A)
+Carriage return - '\r' (U+000D)
+
+Note: Input is UTF-8 encoded Unicode
+
+
+OPERATOR PRECEDENCE (Section 5)
+────────────────────────────────────────────────────────────────────────────
+Highest precedence (evaluated first):
+  1. f(), a[i]          - Function call, array indexing (left associative)
+  2. -, !               - Unary negation (no associativity)
+  3. *, *>>, /, %       - Multiplicative operators (left associative)
+  4. +, -               - Additive operators (left associative)
+  5. <, <=, >=, >       - Comparison operators (left associative)
+  6. ==, !=             - Equality operators (left associative)
+  7. &                  - Logical AND (left associative)
+  8. |                  - Logical OR (left associative)
+Lowest precedence (evaluated last)
+
+
+SPECIAL TOKENS
+────────────────────────────────────────────────────────────────────────────
+EOF         - End of file marker (not a character, but lexer should handle)
+
+
+LEXER IMPLEMENTATION NOTES
+────────────────────────────────────────────────────────────────────────────
+
+1. Multi-character operators must be recognized:
+   - *>> (requires lookahead: *, then >, then >)
+   - == (two equals)
+   - != (! followed by =)
+   - <= (< followed by =)
+   - >= (> followed by =)
+   - // (start of comment)
+
+2. Ambiguity resolution:
+   - Negative integers: Spec suggests parsing as negation of positive literal
+     (so -123 is MINUS INTEGER rather than NEGATIVE_INTEGER)
+
+3. Case sensitivity:
+   - Language is case-sensitive (Section 7)
+   - "True" is not the same as "true"
+
+4. Unicode support:
+   - Input is UTF-8 encoded
+   - Character and string literals support full Unicode (U+000000 to U+10FFFF)
+   - Escape sequences \x{HHHHHH} allow 1-6 hex digits
+
+5. String literal restrictions:
+   - Cannot span multiple lines
+   - Must close on same line
+
+6. Comments:
+   - Only single-line comments with //
+   - Continue to end of line (newline character)
+
+7. Semicolons are OPTIONAL:
+   - May terminate statements but not required
+   - Lexer should recognize them but grammar handles optionality
+
+
+SUMMARY OF TOKEN TYPES FOR LEXER
+────────────────────────────────────────────────────────────────────────────
+
+TOKEN_TYPE              EXAMPLE(S)
+────────────────────────────────────────────────────────────────────────────
+// Keywords
+USE                     use
+IF                      if
+WHILE                   while
+ELSE                    else
+RETURN                  return
+LENGTH                  length
+INT                     int
+BOOL                    bool
+TRUE                    true
+FALSE                   false
+
+// Literals
+INTEGER                 0, 42, 9999
+STRING                  "Hello", "world"
+CHARACTER               'a', 'Z', '\n'
+
+// Identifiers
+IDENTIFIER              main, x, myVar, var'
+
+// Operators
+PLUS                    +
+MINUS                   -
+STAR                    *
+HIGHMULT                *>>
+DIVIDE                  /
+MODULO                  %
+AND                     &
+OR                      |
+NOT                     !
+EQ                      ==
+NEQ                     !=
+LT                      <
+LEQ                     <=
+GT                      >
+GEQ                     >=
+ASSIGN                  =
+
+// Punctuation
+LPAREN                  (
+RPAREN                  )
+LBRACKET                [
+RBRACKET                ]
+LBRACE                  {
+RBRACE                  }
+COLON                   :
+COMMA                   ,
+SEMICOLON               ;
+UNDERSCORE              _
+
+// Special
+COMMENT                 // comment text
+EOF                     (end of file)
+
+// Whitespace (typically ignored)
+WHITESPACE              space, tab, newline
+
+
+TOTAL DISTINCT SYMBOLS TO RECOGNIZE
+────────────────────────────────────────────────────────────────────────────
+Keywords:          10 (use, if, while, else, return, length, int, bool, true, false)
+Operators:         17 (+, -, *, *>>, /, %, &, |, !, ==, !=, <, <=, >, >=, =)
+Punctuation:       10 ((, ), [, ], {, }, :, ,, ;, _)
+Literals:           3 types (integers, strings, characters)
+Identifiers:        1 pattern
+Comments:           1 pattern (//)
+Whitespace:         4 types (space, tab, newline, carriage return)
+────────────────────────────────────────────────────────────────────────────
+TOTAL:             ~46 distinct token types
+
+
+TESTING CONSIDERATIONS
+────────────────────────────────────────────────────────────────────────────
+1. Test all keywords individually
+2. Test operators, especially multi-character ones (*>>, ==, !=, <=, >=, //)
+3. Test integer literals: 0, positive, with leading zeros (invalid), max value
+4. Test string literals: empty "", with escapes, with Unicode
+5. Test character literals: regular chars, escapes, Unicode
+6. Test identifiers: simple, with _, with ', keywords as substrings
+7. Test comments: at end of line, entire line, with special characters
+8. Test whitespace handling
+9. Test error cases: unterminated strings, invalid escapes, invalid characters
+10. Test Unicode: valid range (U+000000 to U+10FFFF), invalid codes
+
+================================================================================
+END OF LEXICAL ELEMENTS LIST
+================================================================================
