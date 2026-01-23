@@ -13,6 +13,9 @@ repositories {
 java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
 }
 
 application {
@@ -27,8 +30,8 @@ configurations {
 
 dependencies {
     // CLI library - picocli is annotation-based and very clean
-    implementation("info.picocli:picocli:4.7.6")
-    annotationProcessor("info.picocli:picocli-codegen:4.7.6")
+    implementation("info.picocli:picocli:4.7.7")
+    annotationProcessor("info.picocli:picocli-codegen:4.7.7")
 
     // JFlex and CUP tools (for code generation)
     "jflex"("de.jflex:jflex:1.9.1")
