@@ -1,5 +1,3 @@
-import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
-
 %%
 
 %public
@@ -71,13 +69,16 @@ import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
     public int column() { return yycolumn + 1; }
 
     StringBuffer string = new StringBuffer();
-    Maybe<Character> chr = Maybe.none();
+    char ch = "\0";
+    boolean characterExists = false;
 
     public void setChr(char ch) {
-        if (chr.isPresent())
+        if (characterExists)
             throw new Error("Invalid Character Constant");
         chr = Maybe.some(ch);
+        characterExists = true;
     }
+
 %}
 
 Whitespace = [ \t\f\r\n]
@@ -162,20 +163,21 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <CHARACTER> {
     \'                    { yybegin(YYINITIAL);
-                            if (chr.isPresent())
-                                Character tmp = chr.get();
-                                chr = Maybe.none();
+                            if (characterExists)
+                                Character tmp = ch;
+                                ch = "\0";
+                                characterExists = false;
                                 return new Token(TokenType.CHARACTER_LITERAL,
                                 tmp);
                             throw new Error("Invalid Character Constant");
       }
-    [^\f\t\n\r\"\\]                { chr = setChr(yycharat(0)); }
-    \\f                            { chr = setChr('\f'); }
-    \\t                            { chr = setChr('\t'); }
-    \\n                            { chr = setChr('\n'); }
-    \\r                            { chr = setChr('\r'); }
-    \\\'                           { chr = setChr('\''); }
-    \\                             { chr = setChr('\\'); }
+    [^\f\t\n\r\"\\]                { setChr(yycharat(0)); }
+    \\f                            { setChr('\f'); }
+    \\t                            { setChr('\t'); }
+    \\n                            { throw new Error("Illegal character <"+yytext()+">"); }
+    \\r                            { setChr('\r'); }
+    \\\'                           { setChr('\''); }
+    \\                             { setChr('\\'); }
 }
 
 /* error fallback */
