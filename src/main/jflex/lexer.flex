@@ -1,7 +1,7 @@
 %%
 
 %public
-%class MyLexer
+%class lexer
 %type Token
 %function nextToken
 %line
@@ -12,11 +12,45 @@
 
 %{
     enum TokenType {
-        IF,
         ID,
+        LPAREN,
+        RPAREN,
+        LBRACE,
+        RBRACE,
+        LBRACKET,
+        RBRACKET,
         INT,
-        FLOAT,
-        DOT
+        BOOL,
+        USE,
+        WHILE,
+        IF,
+        ELSE,
+        RETURN,
+        LENGTH,
+        TRUE,
+        FALSE,
+        COLON,
+        EQUALS,
+        SEMICOLON,
+        COMMA,
+        QUOTE,
+        PLUS,
+        MINUS,
+        TIMES,
+        FSLASH,
+        MOD,
+        HIGH_MULTIPLICATION,
+        NOT,
+        DOUBLE_EQUALS,
+        NE,
+        LT,
+        LEQ,
+        GT,
+        GEQ,
+        AND,
+        OR,
+        NEWLINE,
+        BSLASH
     }
     class Token {
         TokenType type;
@@ -40,7 +74,6 @@ Letter = [a-zA-Z]
 Digit = [0-9]
 Identifier = {Letter}({Digit}|{Letter}|_)*
 Integer = "0"|"-"?[1-9]{Digit}*
-Float = {Digit}+ "." {Digit}+
 
 %%
 
@@ -48,7 +81,5 @@ Float = {Digit}+ "." {Digit}+
 "if"          { return new Token(TokenType.IF); }
 {Identifier}  { return new Token(TokenType.ID, yytext()); }
 {Integer}     { return new Token(TokenType.INT,
-				 Integer.parseInt(yytext())); }
-{Float}       { return new Token(TokenType.FLOAT,
-                                 Float.parseFloat(yytext())); }
+				 Integer.parseInt(yytext())); }\
 "."           { return new Token(TokenType.DOT); }
