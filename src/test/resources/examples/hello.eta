@@ -2,5 +2,5 @@
 use io
 
 main(args: int[][]) {
-    println("Hello, Bonix!")
+    println("Hello, Bo Nix!")
 }

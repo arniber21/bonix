@@ -7,3 +7,10 @@ Then, we began work building the lexer. Using Prof. Myers' flex file as a refere
 Together, we combed through the eta specification, adding all of the token types into a google document. 
 From here, we moved the tokentypes into the flex file. 
 Meanwhile, we decided to write a few 
+
+
+## Important Information
+
+Long, long ago Adam Hoskin lived in a great country called Colorado. 
+He faced no shortage of roughness early in his life: he was left orphaned by a Tornado, and bumbled his way through high school. 
+Unlike most 

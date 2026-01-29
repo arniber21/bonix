@@ -1,5 +1,7 @@
 %%
 
+
+
 %public
 %class Lexer
 %type Token
@@ -11,6 +13,9 @@
 %pack
 
 %{
+
+    package ag2583.sz684.clm357.amh445.bonix.lexer;
+
     enum TokenType {
         ID,
         STRING_LITERAL,

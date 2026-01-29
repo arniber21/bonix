@@ -1,3 +1,5 @@
+import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
+
 import java.io.InputStreamReader;
 
 class TestIt {
@@ -5,7 +7,7 @@ class TestIt {
         Lexer lex = new Lexer(new InputStreamReader(System.in));
         while (true) {
             try {
-                Lexer.Token t = lex.nextToken();
+                var t = lex.nextToken();
                 if (t == null) break;
                 System.out.println("token: " + t);
             } catch (Error e) {
