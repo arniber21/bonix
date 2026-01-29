@@ -1,7 +1,7 @@
 %%
 
 %public
-%class lexer
+%class Lexer
 %type Token
 %function nextToken
 %line
@@ -69,16 +69,22 @@
     public int column() { return yycolumn + 1; }
 
     StringBuffer string = new StringBuffer();
-    char ch = "\0";
+    char ch = '\0';
     boolean characterExists = false;
 
     public void setChr(char ch) {
         if (characterExists)
             throw new Error("Invalid Character Constant");
-        chr = Maybe.some(ch);
+        this.ch = ch;
         characterExists = true;
     }
 
+    public char getAndResetChr() {
+        if (!characterExists)
+            throw new Error("Invalid Character Constant");
+        characterExists = false;
+        return ch;
+    }
 %}
 
 Whitespace = [ \t\f\r\n]
@@ -163,13 +169,8 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <CHARACTER> {
     \'                    { yybegin(YYINITIAL);
-                            if (characterExists)
-                                Character tmp = ch;
-                                ch = "\0";
-                                characterExists = false;
-                                return new Token(TokenType.CHARACTER_LITERAL,
-                                tmp);
-                            throw new Error("Invalid Character Constant");
+                            return new Token(TokenType.CHARACTER_LITERAL,
+                            getAndResetChr());
       }
     [^\f\t\n\r\"\\]                { setChr(yycharat(0)); }
     \\f                            { setChr('\f'); }
