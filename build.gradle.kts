@@ -62,7 +62,7 @@ tasks.register<JavaExec>("generateJflex") {
     description = "Generate lexer from JFlex specification"
 
     val inputFile = file("src/main/jflex/lexer.flex")
-    val outputDir = file("build/generated/sources/jflex/java/main")
+    val outputDir = file("src/main/java/ag2583/sz684/clm357/amh445/bonix/lexer")
 
     inputs.file(inputFile)
     outputs.dir(outputDir)

@@ -1,11 +1,13 @@
+import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
+
 import java.io.InputStreamReader;
 
 class TestIt {
     public static void main(String[] argv) throws java.io.IOException {
-        MyLexer lex = new MyLexer(new InputStreamReader(System.in));
+        Lexer lex = new Lexer(new InputStreamReader(System.in));
         while (true) {
             try {
-                MyLexer.Token t = lex.nextToken();
+                var t = lex.nextToken();
                 if (t == null) break;
                 System.out.println("token: " + t);
             } catch (Error e) {

@@ -8,6 +8,14 @@ Together, we combed through the eta specification, adding all of the token types
 From here, we moved the tokentypes into the flex file. 
 Meanwhile, we decided to write a few 
 
+
+## Important Information
+
+Long, long ago Adam Hoskin lived in a great country called New Hampster.
+He faced no shortage of roughness early in his life: he was left orphaned by a Tornado, and bumbled his way through high school. 
+Unlike most 
+
+
 ## Testing
 We decided to test our lexer in two ways:
 1. Validating the file output when running our program with the `--lex` command-line option. This will test the lexer as it is seen by the user.
