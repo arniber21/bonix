@@ -35,7 +35,7 @@ public class Lexer {
   private static final int [] ZZ_CMAP_TOP = zzUnpackcmap_top();
 
   private static final String ZZ_CMAP_TOP_PACKED_0 =
-    "\1\0\37\u0100\1\u0200\u10df\u0100";
+    "\1\0\u10ff\u0100";
 
   private static int [] zzUnpackcmap_top() {
     int [] result = new int[4352];
@@ -66,14 +66,14 @@ public class Lexer {
     "\11\0\1\1\1\2\1\0\1\1\1\3\22\0\1\4"+
     "\1\5\1\6\2\0\1\7\1\10\1\11\1\12\1\13"+
     "\1\14\1\15\1\16\1\17\1\0\1\20\1\21\11\22"+
-    "\1\23\1\24\1\25\1\26\1\27\2\0\32\30\1\31"+
-    "\1\32\1\33\1\0\1\34\1\0\1\35\1\36\2\30"+
-    "\1\37\1\40\1\41\1\42\1\43\2\30\1\44\1\30"+
-    "\1\45\1\46\2\30\1\47\1\50\1\51\1\52\1\30"+
-    "\1\53\3\30\1\54\1\55\1\56\u019b\0\1\34\346\0";
+    "\1\23\1\24\1\25\1\26\1\27\2\0\6\30\24\31"+
+    "\1\32\1\33\1\34\1\0\1\35\1\0\1\36\1\37"+
+    "\2\30\1\40\1\41\1\42\1\43\1\44\2\31\1\45"+
+    "\1\31\1\46\1\47\2\31\1\50\1\51\1\52\1\53"+
+    "\1\31\1\54\1\55\2\31\1\56\1\57\1\60\u0182\0";
 
   private static int [] zzUnpackcmap_blocks() {
-    int [] result = new int[768];
+    int [] result = new int[512];
     int offset = 0;
     offset = zzUnpackcmap_blocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
     return result;
@@ -100,15 +100,16 @@ public class Lexer {
     "\3\0\1\1\1\2\1\3\1\4\1\5\1\6\1\7"+
     "\1\10\1\11\1\12\1\13\1\14\1\15\1\16\2\17"+
     "\1\20\1\21\1\22\1\23\1\24\1\25\1\26\1\27"+
-    "\11\25\1\30\1\31\1\32\1\33\1\34\1\35\1\36"+
-    "\1\37\1\40\1\41\1\0\1\2\1\42\1\43\1\44"+
-    "\3\25\1\45\6\25\1\46\1\47\1\50\1\51\1\52"+
-    "\1\53\1\54\1\55\1\56\1\57\1\2\3\25\1\60"+
-    "\3\25\1\61\1\25\1\62\1\63\3\25\1\64\1\25"+
-    "\1\65\2\25\1\66\1\67\1\70";
+    "\1\30\11\25\1\31\1\32\1\33\1\34\1\35\1\1"+
+    "\1\36\1\37\1\1\1\40\1\0\1\2\1\41\1\42"+
+    "\1\43\3\25\1\44\6\25\1\45\1\46\1\47\1\50"+
+    "\1\51\1\52\1\0\1\53\1\54\1\55\1\56\1\57"+
+    "\1\60\1\0\1\61\1\2\3\25\1\62\3\25\1\63"+
+    "\1\25\2\0\1\64\1\65\3\25\1\66\1\25\2\0"+
+    "\1\67\2\25\1\70\1\71\1\72\1\73\1\74";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[94];
+    int [] result = new int[106];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -133,21 +134,23 @@ public class Lexer {
   private static final int [] ZZ_ROWMAP = zzUnpackRowMap();
 
   private static final String ZZ_ROWMAP_PACKED_0 =
-    "\0\0\0\57\0\136\0\215\0\215\0\274\0\215\0\215"+
-    "\0\215\0\215\0\215\0\215\0\353\0\215\0\215\0\215"+
-    "\0\u011a\0\215\0\u0149\0\215\0\215\0\u0178\0\u01a7\0\u01d6"+
-    "\0\u0205\0\215\0\215\0\u0234\0\u0263\0\u0292\0\u02c1\0\u02f0"+
-    "\0\u031f\0\u034e\0\u037d\0\u03ac\0\215\0\215\0\215\0\u03db"+
-    "\0\215\0\u040a\0\215\0\215\0\u0439\0\215\0\u0468\0\u0497"+
-    "\0\215\0\215\0\215\0\u04c6\0\u04f5\0\u0524\0\u0205\0\u0553"+
-    "\0\u0582\0\u05b1\0\u05e0\0\u060f\0\u063e\0\215\0\215\0\215"+
-    "\0\215\0\215\0\215\0\215\0\215\0\215\0\215\0\u066d"+
-    "\0\u069c\0\u06cb\0\u06fa\0\u0205\0\u0729\0\u0758\0\u0787\0\u0205"+
-    "\0\u07b6\0\u0205\0\u0205\0\u07e5\0\u0814\0\u0843\0\u0205\0\u0872"+
-    "\0\u0205\0\u08a1\0\u08d0\0\u0205\0\u0205\0\u0205";
+    "\0\0\0\61\0\142\0\223\0\223\0\304\0\223\0\223"+
+    "\0\223\0\223\0\223\0\223\0\365\0\223\0\223\0\223"+
+    "\0\u0126\0\223\0\u0157\0\223\0\223\0\u0188\0\u01b9\0\u01ea"+
+    "\0\u021b\0\223\0\223\0\223\0\u024c\0\u027d\0\u02ae\0\u02df"+
+    "\0\u0310\0\u0341\0\u0372\0\u03a3\0\u03d4\0\223\0\223\0\223"+
+    "\0\u0405\0\223\0\u0436\0\223\0\223\0\u0467\0\223\0\u0498"+
+    "\0\u04c9\0\223\0\223\0\223\0\u04fa\0\u052b\0\u055c\0\u021b"+
+    "\0\u058d\0\u05be\0\u05ef\0\u0620\0\u0651\0\u0682\0\223\0\223"+
+    "\0\223\0\223\0\223\0\223\0\u06b3\0\223\0\223\0\223"+
+    "\0\223\0\223\0\223\0\u06e4\0\223\0\u0715\0\u0746\0\u0777"+
+    "\0\u07a8\0\u021b\0\u07d9\0\u080a\0\u083b\0\u021b\0\u086c\0\u089d"+
+    "\0\u08ce\0\u021b\0\u021b\0\u08ff\0\u0930\0\u0961\0\u021b\0\u0992"+
+    "\0\u09c3\0\u09f4\0\u021b\0\u0a25\0\u0a56\0\u021b\0\223\0\223"+
+    "\0\u021b\0\u021b";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[94];
+    int [] result = new int[106];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -172,53 +175,66 @@ public class Lexer {
   private static final String ZZ_TRANS_PACKED_0 =
     "\1\4\4\5\1\6\1\7\1\10\1\11\1\12\1\13"+
     "\1\14\1\15\1\16\1\17\1\20\1\21\1\22\1\23"+
-    "\1\24\1\25\1\26\1\27\1\30\1\31\1\32\1\4"+
-    "\1\33\1\4\1\31\1\34\1\35\1\36\2\31\1\37"+
-    "\1\40\2\31\1\41\1\31\1\42\1\43\1\44\1\45"+
-    "\1\46\1\47\1\50\3\4\2\50\1\51\23\50\1\52"+
-    "\24\50\1\53\3\4\2\53\1\4\2\53\1\54\20\53"+
-    "\1\55\24\53\105\0\1\56\57\0\1\57\47\0\1\60"+
-    "\57\0\2\23\62\0\1\61\56\0\1\62\56\0\1\63"+
-    "\51\0\2\31\5\0\1\31\3\0\20\31\24\0\2\31"+
-    "\5\0\1\31\3\0\12\31\1\64\5\31\24\0\2\31"+
-    "\5\0\1\31\3\0\10\31\1\65\7\31\24\0\2\31"+
-    "\5\0\1\31\3\0\1\31\1\66\16\31\24\0\2\31"+
-    "\5\0\1\31\3\0\4\31\1\67\4\31\1\70\6\31"+
-    "\24\0\2\31\5\0\1\31\3\0\3\31\1\71\14\31"+
-    "\24\0\2\31\5\0\1\31\3\0\3\31\1\72\14\31"+
-    "\24\0\2\31\5\0\1\31\3\0\13\31\1\73\4\31"+
-    "\24\0\2\31\5\0\1\31\3\0\14\31\1\74\3\31"+
-    "\24\0\2\31\5\0\1\31\3\0\6\31\1\75\11\31"+
-    "\3\0\1\50\3\0\2\50\1\0\23\50\1\0\24\50"+
-    "\6\0\1\76\31\0\1\77\4\0\1\100\1\0\1\101"+
-    "\1\0\1\102\16\0\1\103\26\0\1\104\4\0\1\100"+
-    "\1\0\1\105\1\0\1\106\34\0\1\107\27\0\2\60"+
-    "\1\5\1\110\53\60\21\0\2\31\5\0\1\31\3\0"+
-    "\12\31\1\111\5\31\24\0\2\31\5\0\1\31\3\0"+
-    "\14\31\1\112\3\31\24\0\2\31\5\0\1\31\3\0"+
-    "\10\31\1\113\7\31\24\0\2\31\5\0\1\31\3\0"+
-    "\15\31\1\114\2\31\24\0\2\31\5\0\1\31\3\0"+
-    "\11\31\1\115\6\31\24\0\2\31\5\0\1\31\3\0"+
-    "\15\31\1\116\2\31\24\0\2\31\5\0\1\31\3\0"+
-    "\16\31\1\117\1\31\24\0\2\31\5\0\1\31\3\0"+
-    "\3\31\1\120\14\31\24\0\2\31\5\0\1\31\3\0"+
-    "\7\31\1\121\10\31\5\0\1\5\75\0\2\31\5\0"+
-    "\1\31\3\0\10\31\1\122\7\31\24\0\2\31\5\0"+
-    "\1\31\3\0\3\31\1\123\14\31\24\0\2\31\5\0"+
-    "\1\31\3\0\14\31\1\124\3\31\24\0\2\31\5\0"+
-    "\1\31\3\0\5\31\1\125\12\31\24\0\2\31\5\0"+
-    "\1\31\3\0\16\31\1\126\1\31\24\0\2\31\5\0"+
-    "\1\31\3\0\3\31\1\127\14\31\24\0\2\31\5\0"+
-    "\1\31\3\0\10\31\1\130\7\31\24\0\2\31\5\0"+
-    "\1\31\3\0\3\31\1\131\14\31\24\0\2\31\5\0"+
-    "\1\31\3\0\15\31\1\132\2\31\24\0\2\31\5\0"+
-    "\1\31\3\0\13\31\1\133\4\31\24\0\2\31\5\0"+
-    "\1\31\3\0\3\31\1\134\14\31\24\0\2\31\5\0"+
-    "\1\31\3\0\6\31\1\135\11\31\24\0\2\31\5\0"+
-    "\1\31\3\0\11\31\1\136\6\31\3\0";
+    "\1\24\1\25\1\26\1\27\1\30\2\31\1\32\1\4"+
+    "\1\33\1\34\1\31\1\35\1\36\1\37\2\31\1\40"+
+    "\1\41\2\31\1\42\1\31\1\43\1\44\1\45\1\31"+
+    "\1\46\1\47\1\50\1\51\3\4\2\51\1\52\24\51"+
+    "\1\53\25\51\1\54\3\4\2\54\1\4\2\54\1\55"+
+    "\21\54\1\56\25\54\107\0\1\57\61\0\1\60\51\0"+
+    "\1\61\61\0\2\23\64\0\1\62\60\0\1\63\60\0"+
+    "\1\64\43\0\1\31\7\0\2\31\5\0\2\31\3\0"+
+    "\21\31\14\0\1\31\7\0\2\31\5\0\2\31\3\0"+
+    "\12\31\1\65\6\31\14\0\1\31\7\0\2\31\5\0"+
+    "\2\31\3\0\10\31\1\66\10\31\14\0\1\31\7\0"+
+    "\2\31\5\0\2\31\3\0\1\31\1\67\17\31\14\0"+
+    "\1\31\7\0\2\31\5\0\2\31\3\0\4\31\1\70"+
+    "\4\31\1\71\7\31\14\0\1\31\7\0\2\31\5\0"+
+    "\2\31\3\0\3\31\1\72\15\31\14\0\1\31\7\0"+
+    "\2\31\5\0\2\31\3\0\3\31\1\73\15\31\14\0"+
+    "\1\31\7\0\2\31\5\0\2\31\3\0\13\31\1\74"+
+    "\5\31\14\0\1\31\7\0\2\31\5\0\2\31\3\0"+
+    "\14\31\1\75\4\31\14\0\1\31\7\0\2\31\5\0"+
+    "\2\31\3\0\6\31\1\76\12\31\3\0\1\51\3\0"+
+    "\2\51\1\0\24\51\1\0\25\51\6\0\1\77\24\0"+
+    "\1\100\5\0\1\101\4\0\1\102\1\0\1\103\1\0"+
+    "\1\104\2\0\1\105\14\0\1\106\21\0\1\107\5\0"+
+    "\1\110\4\0\1\111\1\0\1\112\1\0\1\113\2\0"+
+    "\1\114\32\0\1\115\31\0\2\61\1\5\1\116\55\61"+
+    "\11\0\1\31\7\0\2\31\5\0\2\31\3\0\12\31"+
+    "\1\117\6\31\14\0\1\31\7\0\2\31\5\0\2\31"+
+    "\3\0\14\31\1\120\4\31\14\0\1\31\7\0\2\31"+
+    "\5\0\2\31\3\0\10\31\1\121\10\31\14\0\1\31"+
+    "\7\0\2\31\5\0\2\31\3\0\15\31\1\122\3\31"+
+    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\11\31"+
+    "\1\123\7\31\14\0\1\31\7\0\2\31\5\0\2\31"+
+    "\3\0\15\31\1\124\3\31\14\0\1\31\7\0\2\31"+
+    "\5\0\2\31\3\0\16\31\1\125\2\31\14\0\1\31"+
+    "\7\0\2\31\5\0\2\31\3\0\3\31\1\126\15\31"+
+    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\7\31"+
+    "\1\127\11\31\61\0\1\130\60\0\1\131\4\0\1\5"+
+    "\67\0\1\31\7\0\2\31\5\0\2\31\3\0\10\31"+
+    "\1\132\10\31\14\0\1\31\7\0\2\31\5\0\2\31"+
+    "\3\0\3\31\1\133\15\31\14\0\1\31\7\0\2\31"+
+    "\5\0\2\31\3\0\14\31\1\134\4\31\14\0\1\31"+
+    "\7\0\2\31\5\0\2\31\3\0\5\31\1\135\13\31"+
+    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\16\31"+
+    "\1\136\2\31\14\0\1\31\7\0\2\31\5\0\2\31"+
+    "\3\0\3\31\1\137\15\31\14\0\1\31\7\0\2\31"+
+    "\5\0\2\31\3\0\10\31\1\140\10\31\24\0\2\141"+
+    "\5\0\1\141\5\0\4\141\40\0\2\142\5\0\1\142"+
+    "\5\0\4\142\30\0\1\31\7\0\2\31\5\0\2\31"+
+    "\3\0\3\31\1\143\15\31\14\0\1\31\7\0\2\31"+
+    "\5\0\2\31\3\0\15\31\1\144\3\31\14\0\1\31"+
+    "\7\0\2\31\5\0\2\31\3\0\13\31\1\145\5\31"+
+    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\3\31"+
+    "\1\146\15\31\24\0\2\141\5\0\1\141\5\0\4\141"+
+    "\16\0\1\147\21\0\2\142\5\0\1\142\5\0\4\142"+
+    "\16\0\1\150\11\0\1\31\7\0\2\31\5\0\2\31"+
+    "\3\0\6\31\1\151\12\31\14\0\1\31\7\0\2\31"+
+    "\5\0\2\31\3\0\11\31\1\152\7\31\3\0";
 
   private static int [] zzUnpacktrans() {
-    int [] result = new int[2303];
+    int [] result = new int[2695];
     int offset = 0;
     offset = zzUnpacktrans(ZZ_TRANS_PACKED_0, offset, result);
     return result;
@@ -262,12 +278,13 @@ public class Lexer {
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
     "\3\0\2\11\1\1\6\11\1\1\3\11\1\1\1\11"+
-    "\1\1\2\11\4\1\2\11\11\1\3\11\1\1\1\11"+
+    "\1\1\2\11\4\1\3\11\11\1\3\11\1\1\1\11"+
     "\1\1\2\11\1\1\1\11\1\0\1\1\3\11\12\1"+
-    "\12\11\27\1";
+    "\6\11\1\0\6\11\1\0\1\11\12\1\2\0\7\1"+
+    "\2\0\4\1\2\11\2\1";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[94];
+    int [] result = new int[106];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -617,6 +634,12 @@ public class Lexer {
             public String toString() { return locationNameAsString(); }
         }
 
+        record Underscore(int line, int column) implements Token {
+            public String tokenName() { return "_"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
         record LexError(int line, int column, String message) implements Token {
             public String tokenName() { return "error"; }
 
@@ -634,9 +657,14 @@ public class Lexer {
     public int column() { return yycolumn + 1; }
 
     StringBuffer string = new StringBuffer();
+    int stringStartLine;
+    int stringStartCol;
+
     char ch = '\0';
     boolean characterExists = false;
     boolean tooManyCharacters = false;
+    int charStartLine;
+    int charStartCol;
 
     public void setChr(char ch) {
         if (characterExists) {
@@ -1068,297 +1096,331 @@ public class Lexer {
                                    "Illegal character <"+yytext()+">");
             }
           // fall through
-          case 57: break;
+          case 61: break;
           case 2:
             { /* ignore */
             }
           // fall through
-          case 58: break;
+          case 62: break;
           case 3:
             { return new Token.OpNot(line(), col());
             }
           // fall through
-          case 59: break;
+          case 63: break;
           case 4:
-            { string.setLength(0); yybegin(STRING);
+            { string.setLength(0); stringStartLine = line(); stringStartCol = col(); yybegin(STRING);
             }
           // fall through
-          case 60: break;
+          case 64: break;
           case 5:
             { return new Token.OpMod(line(), col());
             }
           // fall through
-          case 61: break;
+          case 65: break;
           case 6:
             { return new Token.OpAnd(line(), col());
             }
           // fall through
-          case 62: break;
+          case 66: break;
           case 7:
-            { string.setLength(0); yybegin(CHARACTER);
+            { charStartLine = line(); charStartCol = col(); yybegin(CHARACTER);
             }
           // fall through
-          case 63: break;
+          case 67: break;
           case 8:
             { return new Token.LeftParen(line(), col());
             }
           // fall through
-          case 64: break;
+          case 68: break;
           case 9:
             { return new Token.RightParen(line(), col());
             }
           // fall through
-          case 65: break;
+          case 69: break;
           case 10:
             { return new Token.OpTimes(line(), col());
             }
           // fall through
-          case 66: break;
+          case 70: break;
           case 11:
             { return new Token.OpPlus(line(), col());
             }
           // fall through
-          case 67: break;
+          case 71: break;
           case 12:
             { return new Token.Comma(line(), col());
             }
           // fall through
-          case 68: break;
+          case 72: break;
           case 13:
             { return new Token.OpMinus(line(), col());
             }
           // fall through
-          case 69: break;
+          case 73: break;
           case 14:
             { return new Token.OpSlash(line(), col());
             }
           // fall through
-          case 70: break;
+          case 74: break;
           case 15:
             { return new Token.IntegerLiteral(line(), col(),
                      Long.parseLong(yytext()));
             }
           // fall through
-          case 71: break;
+          case 75: break;
           case 16:
             { return new Token.Colon(line(), col());
             }
           // fall through
-          case 72: break;
+          case 76: break;
           case 17:
             { return new Token.Semicolon(line(), col());
             }
           // fall through
-          case 73: break;
+          case 77: break;
           case 18:
             { return new Token.OpLessThan(line(), col());
             }
           // fall through
-          case 74: break;
+          case 78: break;
           case 19:
             { return new Token.OpEquals(line(), col());
             }
           // fall through
-          case 75: break;
+          case 79: break;
           case 20:
             { return new Token.OpGreaterThan(line(), col());
             }
           // fall through
-          case 76: break;
+          case 80: break;
           case 21:
             { return new Token.Identifier(line(), col(), yytext());
             }
           // fall through
-          case 77: break;
+          case 81: break;
           case 22:
             { return new Token.LeftBracket(line(), col());
             }
           // fall through
-          case 78: break;
+          case 82: break;
           case 23:
             { return new Token.RightBracket(line(), col());
             }
           // fall through
-          case 79: break;
-          case 24:
-            { return new Token.LeftBrace(line(), col());
-            }
-          // fall through
-          case 80: break;
-          case 25:
-            { return new Token.OpOr(line(), col());
-            }
-          // fall through
-          case 81: break;
-          case 26:
-            { return new Token.RightBrace(line(), col());
-            }
-          // fall through
-          case 82: break;
-          case 27:
-            { string.append( yytext() );
-            }
-          // fall through
           case 83: break;
-          case 28:
-            { yybegin(YYINITIAL);
-                                       return new Token.StringLiteral(line(), col(),
-                                       string.toString());
+          case 24:
+            { return new Token.Underscore(line(), col());
             }
           // fall through
           case 84: break;
-          case 29:
-            { string.append('\\');
+          case 25:
+            { return new Token.LeftBrace(line(), col());
             }
           // fall through
           case 85: break;
+          case 26:
+            { return new Token.OpOr(line(), col());
+            }
+          // fall through
+          case 86: break;
+          case 27:
+            { return new Token.RightBrace(line(), col());
+            }
+          // fall through
+          case 87: break;
+          case 28:
+            { string.append( yytext() );
+            }
+          // fall through
+          case 88: break;
+          case 29:
+            { yybegin(YYINITIAL);
+                                       return new Token.StringLiteral(stringStartLine, stringStartCol,
+                                       string.toString());
+            }
+          // fall through
+          case 89: break;
           case 30:
             { setChr(yycharat(0));
             }
           // fall through
-          case 86: break;
+          case 90: break;
           case 31:
             { if (tooManyCharacters) {
                                 yybegin(YYINITIAL);
                                 tooManyCharacters = false;
                                 characterExists = false;
-                                return new Token.LexError(line(), col(), "Invalid character constant");
+                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
                             }
                             if (!characterExists) {
                                 yybegin(YYINITIAL);
-                                return new Token.LexError(line(), col(), "Invalid character constant");
+                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
                             }
                             yybegin(YYINITIAL);
-                            return new Token.CharacterLiteral(line(), col(),
+                            return new Token.CharacterLiteral(charStartLine, charStartCol,
                             getAndResetChr());
             }
           // fall through
-          case 87: break;
+          case 91: break;
           case 32:
-            { setChr('\\');
-            }
-          // fall through
-          case 88: break;
-          case 33:
             { return new Token.OpNotEquals(line(), col());
             }
           // fall through
-          case 89: break;
-          case 34:
+          case 92: break;
+          case 33:
             { return new Token.OpLessEquals(line(), col());
             }
           // fall through
-          case 90: break;
-          case 35:
+          case 93: break;
+          case 34:
             { return new Token.OpDoubleEquals(line(), col());
             }
           // fall through
-          case 91: break;
-          case 36:
+          case 94: break;
+          case 35:
             { return new Token.OpGreaterEquals(line(), col());
             }
           // fall through
-          case 92: break;
-          case 37:
+          case 95: break;
+          case 36:
             { return new Token.KeywordIf(line(), col());
             }
           // fall through
-          case 93: break;
-          case 38:
+          case 96: break;
+          case 37:
             { string.append('\"');
             }
           // fall through
-          case 94: break;
+          case 97: break;
+          case 38:
+            { string.append('\\');
+            }
+          // fall through
+          case 98: break;
           case 39:
             { string.append('\f');
             }
           // fall through
-          case 95: break;
+          case 99: break;
           case 40:
-            { yybegin(YYINITIAL); return new Token.LexError(line(), col(), "Illegal character <"+yytext()+">");
+            { string.append('\n');
             }
           // fall through
-          case 96: break;
+          case 100: break;
           case 41:
             { string.append('\r');
             }
           // fall through
-          case 97: break;
+          case 101: break;
           case 42:
             { string.append('\t');
             }
           // fall through
-          case 98: break;
+          case 102: break;
           case 43:
             { setChr('\'');
             }
           // fall through
-          case 99: break;
-          case 44:
-            { setChr('\f');
-            }
-          // fall through
-          case 100: break;
-          case 45:
-            { setChr('\r');
-            }
-          // fall through
-          case 101: break;
-          case 46:
-            { setChr('\t');
-            }
-          // fall through
-          case 102: break;
-          case 47:
-            { return new Token.OpHighMult(line(), col());
-            }
-          // fall through
           case 103: break;
-          case 48:
-            { return new Token.KeywordInt(line(), col());
+          case 44:
+            { setChr('\\');
             }
           // fall through
           case 104: break;
-          case 49:
-            { return new Token.KeywordUse(line(), col());
+          case 45:
+            { setChr('\f');
             }
           // fall through
           case 105: break;
-          case 50:
-            { return new Token.KeywordBool(line(), col());
+          case 46:
+            { setChr('\n');
             }
           // fall through
           case 106: break;
-          case 51:
-            { return new Token.KeywordElse(line(), col());
+          case 47:
+            { setChr('\r');
             }
           // fall through
           case 107: break;
-          case 52:
-            { return new Token.KeywordTrue(line(), col());
+          case 48:
+            { setChr('\t');
             }
           // fall through
           case 108: break;
-          case 53:
-            { return new Token.KeywordFalse(line(), col());
+          case 49:
+            { return new Token.OpHighMult(line(), col());
             }
           // fall through
           case 109: break;
-          case 54:
-            { return new Token.KeywordWhile(line(), col());
+          case 50:
+            { return new Token.KeywordInt(line(), col());
             }
           // fall through
           case 110: break;
-          case 55:
-            { return new Token.KeywordLength(line(), col());
+          case 51:
+            { return new Token.KeywordUse(line(), col());
             }
           // fall through
           case 111: break;
-          case 56:
-            { return new Token.KeywordReturn(line(), col());
+          case 52:
+            { return new Token.KeywordBool(line(), col());
             }
           // fall through
           case 112: break;
+          case 53:
+            { return new Token.KeywordElse(line(), col());
+            }
+          // fall through
+          case 113: break;
+          case 54:
+            { return new Token.KeywordTrue(line(), col());
+            }
+          // fall through
+          case 114: break;
+          case 55:
+            { return new Token.KeywordFalse(line(), col());
+            }
+          // fall through
+          case 115: break;
+          case 56:
+            { return new Token.KeywordWhile(line(), col());
+            }
+          // fall through
+          case 116: break;
+          case 57:
+            { // Extract hex digits using regex
+                                       java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
+                                       java.util.regex.Matcher m = p.matcher(yytext());
+                                       if (m.matches()) {
+                                           String hex = m.group(1);
+                                           int codePoint = Integer.parseInt(hex, 16);
+                                           string.append((char) codePoint);
+                                       }
+            }
+          // fall through
+          case 117: break;
+          case 58:
+            { // Extract hex digits using regex
+                                       java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
+                                       java.util.regex.Matcher m = p.matcher(yytext());
+                                       if (m.matches()) {
+                                           String hex = m.group(1);
+                                           int codePoint = Integer.parseInt(hex, 16);
+                                           setChr((char) codePoint);
+                                       }
+            }
+          // fall through
+          case 118: break;
+          case 59:
+            { return new Token.KeywordLength(line(), col());
+            }
+          // fall through
+          case 119: break;
+          case 60:
+            { return new Token.KeywordReturn(line(), col());
+            }
+          // fall through
+          case 120: break;
           default:
             zzScanError(ZZ_NO_MATCH);
         }

@@ -285,6 +285,12 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
             public String toString() { return locationNameAsString(); }
         }
 
+        record Underscore(int line, int column) implements Token {
+            public String tokenName() { return "_"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
         record LexError(int line, int column, String message) implements Token {
             public String tokenName() { return "error"; }
 
@@ -302,9 +308,14 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
     public int column() { return yycolumn + 1; }
 
     StringBuffer string = new StringBuffer();
+    int stringStartLine;
+    int stringStartCol;
+
     char ch = '\0';
     boolean characterExists = false;
     boolean tooManyCharacters = false;
+    int charStartLine;
+    int charStartCol;
 
     public void setChr(char ch) {
         if (characterExists) {
@@ -324,7 +335,7 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
 Whitespace = [ \t\f\r\n]
 Letter = [a-zA-Z]
 Digit = [0-9]
-Identifier = {Letter}({Digit}|{Letter}|_|’)*
+Identifier = {Letter}({Digit}|{Letter}|_|\')*
 Integer = "0"|[1-9]{Digit}*
 LineTerminator = \r|\n|\r\n
 InputCharacter = [^\r\n]
@@ -345,6 +356,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 <YYINITIAL>    "length"          { return new Token.KeywordLength(line(), col()); }
 <YYINITIAL>    "true"          { return new Token.KeywordTrue(line(), col()); }
 <YYINITIAL>    "false"          { return new Token.KeywordFalse(line(), col()); }
+<YYINITIAL>    "_"          { return new Token.Underscore(line(), col()); }
 
 <YYINITIAL> {
     /* identifiers */
@@ -353,8 +365,8 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
     /* literals */
     {Integer}     { return new Token.IntegerLiteral(line(), col(),
                      Long.parseLong(yytext())); }
-    \"      { string.setLength(0); yybegin(STRING); }
-    \'      { string.setLength(0); yybegin(CHARACTER);}
+    \"      { string.setLength(0); stringStartLine = line(); stringStartCol = col(); yybegin(STRING); }
+    \'      { charStartLine = line(); charStartCol = col(); yybegin(CHARACTER);}
 
     /* operators */
     \!      { return new Token.OpNot(line(), col()); }
@@ -390,15 +402,25 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <STRING> {
       \"                             { yybegin(YYINITIAL);
-                                       return new Token.StringLiteral(line(), col(),
+                                       return new Token.StringLiteral(stringStartLine, stringStartCol,
                                        string.toString()); }
-      [^\f\t\n\r\"\\]+                   { string.append( yytext() ); }
+      \\x\{[0-9a-fA-F]+\}            {
+                                       // Extract hex digits using regex
+                                       java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
+                                       java.util.regex.Matcher m = p.matcher(yytext());
+                                       if (m.matches()) {
+                                           String hex = m.group(1);
+                                           int codePoint = Integer.parseInt(hex, 16);
+                                           string.append((char) codePoint);
+                                       }
+                                     }
       \\f                            { string.append('\f'); }
       \\t                            { string.append('\t'); }
-      \\n                            { yybegin(YYINITIAL); return new Token.LexError(line(), col(), "Illegal character <"+yytext()+">"); }
+      \\n                            { string.append('\n'); }
       \\r                            { string.append('\r'); }
       \\\"                           { string.append('\"'); }
-      \\                             { string.append('\\'); }
+      \\\\                           { string.append('\\'); }
+      [^\f\t\n\r\"\\]+                   { string.append( yytext() ); }
 }
 
 <CHARACTER> {
@@ -407,23 +429,33 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                 yybegin(YYINITIAL);
                                 tooManyCharacters = false;
                                 characterExists = false;
-                                return new Token.LexError(line(), col(), "Invalid character constant");
+                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
                             }
                             if (!characterExists) {
                                 yybegin(YYINITIAL);
-                                return new Token.LexError(line(), col(), "Invalid character constant");
+                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
                             }
                             yybegin(YYINITIAL);
-                            return new Token.CharacterLiteral(line(), col(),
+                            return new Token.CharacterLiteral(charStartLine, charStartCol,
                             getAndResetChr());
       }
-    [^\f\t\n\r\"\\]                { setChr(yycharat(0)); }
+    \\x\{[0-9a-fA-F]+\}            {
+                                       // Extract hex digits using regex
+                                       java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
+                                       java.util.regex.Matcher m = p.matcher(yytext());
+                                       if (m.matches()) {
+                                           String hex = m.group(1);
+                                           int codePoint = Integer.parseInt(hex, 16);
+                                           setChr((char) codePoint);
+                                       }
+                                     }
     \\f                            { setChr('\f'); }
     \\t                            { setChr('\t'); }
-    \\n                            { yybegin(YYINITIAL); return new Token.LexError(line(), col(), "Illegal character <"+yytext()+">"); }
+    \\n                            { setChr('\n'); }
     \\r                            { setChr('\r'); }
     \\\'                           { setChr('\''); }
-    \\                             { setChr('\\'); }
+    \\\\                           { setChr('\\'); }
+    [^\f\t\n\r\"\\]                { setChr(yycharat(0)); }
 }
 
 /* error fallback */

@@ -86,7 +86,7 @@
 16:34 )
 17:5 id println
 17:12 (
-17:19 string Sum:
+17:13 string Sum: 
 17:21 +
 17:23 id unparseInt
 17:33 (

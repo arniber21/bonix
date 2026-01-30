@@ -13,6 +13,6 @@
 4:21 {
 5:5 id println
 5:12 (
-5:28 string Hello, Bo Nix!
+5:13 string Hello, Bo Nix!
 5:29 )
 6:1 }
