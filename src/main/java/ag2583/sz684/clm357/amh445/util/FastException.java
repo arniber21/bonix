@@ -2,11 +2,12 @@ package ag2583.sz684.clm357.amh445.util;
 
 /**
  * Exceptions that extend this class will be logged differently to regular exceptions. Specifically, the stack trace of
- * the {@link cms.www.util.ExceptionReporter#report} call will be logged, rather than the exception's stack trace. This
+ * the call will be logged, rather than the exception's stack trace. This
  * allows a {@code FastException} to be a singleton class.
  */
 public abstract class FastException extends Exception {
-    protected FastException() {}
+    protected FastException() {
+    }
 
     protected abstract FastException create();
 

@@ -91,7 +91,7 @@ class CliOptionsTest {
 
             assertEquals(0, exitCode);
             assertEquals(level, options.getOptimizationLevel(),
-                "Optimization level should be " + level);
+                    "Optimization level should be " + level);
         }
     }
 
@@ -105,7 +105,7 @@ class CliOptionsTest {
         cmd.execute(sourceFile.toString());
 
         assertEquals(0, options.getOptimizationLevel(),
-            "Default optimization level should be 0");
+                "Default optimization level should be 0");
     }
 
     @Test
@@ -131,11 +131,11 @@ class CliOptionsTest {
         CommandLine cmd = new CommandLine(options);
 
         int exitCode = cmd.execute(
-            "--lex",
-            "-v",
-            "-O", "2",
-            "-D", diagnosticDir.toString(),
-            sourceFile.toString()
+                "--lex",
+                "-v",
+                "-O", "2",
+                "-D", diagnosticDir.toString(),
+                sourceFile.toString()
         );
 
         assertEquals(0, exitCode);

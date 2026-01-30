@@ -4,24 +4,22 @@ import ag2583.sz684.clm357.amh445.bonix.TestResources;
 import ag2583.sz684.clm357.amh445.bonix.cli.CliOptions;
 import org.graalvm.collections.Pair;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import picocli.CommandLine;
 
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LexingTests {
     private Path tempDir;
+
     /// List of sample programs with expected outputs
     static Stream<Pair<Path, Path>> samplePrograms() {
         return Stream.of(

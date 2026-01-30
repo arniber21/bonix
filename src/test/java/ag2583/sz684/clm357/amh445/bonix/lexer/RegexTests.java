@@ -18,7 +18,7 @@ public class RegexTests {
         // Positive tests
         boolean allLowercase = "gaysex".matches(identifierRegex);
         boolean allowsNumbersAndUnderscoreAndPrime = "gaysex123_prime’".matches(identifierRegex);
-        boolean allowsAllNumbersAfterFirstChar= "g2753".matches(identifierRegex);
+        boolean allowsAllNumbersAfterFirstChar = "g2753".matches(identifierRegex);
         boolean allowsUppercase = "LESBIANSEX_IS_COOL".matches(identifierRegex);
         boolean uppercaseLowercaseNumbersUnderscoreTogether = "gAYSEX_and_lesbiansex_is_c00l".matches(identifierRegex);
 

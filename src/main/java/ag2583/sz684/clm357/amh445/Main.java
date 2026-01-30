@@ -5,7 +5,7 @@ import picocli.CommandLine;
 
 /// Program Entrypoint
 public class Main {
-    public static void main(String[] args) {
+    static void main(String[] args) {
         int exitCode = new CommandLine(new CliOptions()).execute(args);
         System.exit(exitCode);
     }

@@ -20,8 +20,7 @@ public class UnsafeUtils {
      * @throws T the parameter {@code throwable}, with the (incorrectly and unsafely) inferred type of {@link RuntimeException}
      */
     @SuppressWarnings("unchecked")
-    public static <T extends Throwable> void unsafeThrowUnchecked(Throwable throwable) throws T
-    {
+    public static <T extends Throwable> void unsafeThrowUnchecked(Throwable throwable) throws T {
         throw (T) throwable;
     }
 }

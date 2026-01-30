@@ -29,6 +29,7 @@ public enum TestResources {
     }
 
     /// Resolve a file relative to this resource directory
+    ///
     /// @param fileName the file name to resolve
     /// @return the full path as a Path object
     public Path resolve(String fileName) {

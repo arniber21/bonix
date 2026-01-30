@@ -6,12 +6,30 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-@SuppressWarnings ("NullableProblems") // IntelliJ complains about lack of `@NotNull`,
-                                       // but we don't use IntelliJ annotations
+@SuppressWarnings("NullableProblems") // IntelliJ complains about lack of `@NotNull`,
+// but we don't use IntelliJ annotations
 public class Maybes {
 
     @SuppressWarnings("rawtypes")
     private static final None theNone = new None();
+
+    @SuppressWarnings("unchecked")
+    static <T> Maybe<T> none() {
+        return (Maybe<T>) Maybes.theNone;
+    }
+
+    /**
+     * Creates a Maybe from a non-null argument.
+     *
+     * @param v must be non-null
+     * @throws IllegalArgumentException if a null value is passed to it.
+     */
+    static <T> Maybe<T> some(T v) {
+        if (v == null) {
+            throw new IllegalArgumentException("Maybe.some() requires a non-null argument");
+        }
+        return new Maybes.Some<>(v);
+    }
 
     public static final class None<T> implements Maybe<T> {
         private None() { // Use Maybe.none() instead
@@ -31,7 +49,7 @@ public class Maybes {
         public T orElse(T other) {
             return other;
         }
-        
+
         @Override
         public T orElseGet(Supplier<? extends T> other) {
             return other.get();
@@ -69,8 +87,13 @@ public class Maybes {
         @Override
         public Iterator<T> iterator() {
             return new Iterator<>() {
-                public T next() { throw new NoSuchElementException(); }
-                public boolean hasNext() { return false; }
+                public T next() {
+                    throw new NoSuchElementException();
+                }
+
+                public boolean hasNext() {
+                    return false;
+                }
             };
         }
 
@@ -139,12 +162,12 @@ public class Maybes {
         public Maybe<T> orElseMaybe(Supplier<? extends Maybe<? extends T>> other) {
             return Maybe.cast(other.get());
         }
-        
+
         @Override
         public String toString() {
             return "none";
         }
-        
+
         @Override
         public int hashCode() {
             return 0;
@@ -161,12 +184,12 @@ public class Maybes {
         public T get() {
             return value;
         }
-        
+
         @Override
         public T orElse(T other) {
             return value;
         }
-        
+
         @Override
         public T orElseGet(Supplier<? extends T> other) {
             return value;
@@ -210,11 +233,13 @@ public class Maybes {
         public Iterator<T> iterator() {
             return new Iterator<>() {
                 boolean yielded = false;
+
                 public T next() {
                     if (yielded) throw new NoSuchElementException();
                     yielded = true;
                     return value;
                 }
+
                 public boolean hasNext() {
                     return !yielded;
                 }
@@ -290,26 +315,10 @@ public class Maybes {
         public Maybe<T> orElseMaybe(Supplier<? extends Maybe<? extends T>> other) {
             return this;
         }
-        
+
         @Override
         public String toString() {
             return value.toString();
         }
-    }
-
-    @SuppressWarnings("unchecked")
-    static <T> Maybe<T> none() {
-        return (Maybe<T>) Maybes.theNone;
-    }
-
-    /** Creates a Maybe from a non-null argument.
-     * @param v must be non-null
-     * @throws IllegalArgumentException if a null value is passed to it.
-     */
-    static <T> Maybe<T> some(T v) {
-        if (v == null) {
-            throw new IllegalArgumentException("Maybe.some() requires a non-null argument");
-        }
-        return new Maybes.Some<>(v);
     }
 }
