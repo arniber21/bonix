@@ -1,7 +1,9 @@
 package ag2583.sz684.clm357.amh445.bonix.lexer;
 
+import ag2583.sz684.clm357.amh445.bonix.TestResources;
 import ag2583.sz684.clm357.amh445.bonix.cli.CliOptions;
 import org.graalvm.collections.Pair;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -19,15 +21,14 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LexingTests {
-    static final String RESOURCES = "src/test/resources/";
-
+    private Path tempDir;
     /// List of sample programs with expected outputs
     static Stream<Pair<Path, Path>> samplePrograms() {
         return Stream.of(
-                Pair.create(Paths.get(RESOURCES + "examples/hello.eta"), Paths.get(RESOURCES + "examples/hello.expected")),
-                Pair.create(Paths.get(RESOURCES + "examples/arrays.eta"), Paths.get(RESOURCES + "examples/arrays.expected")),
-                Pair.create(Paths.get(RESOURCES + "examples/fibonacci.eta"), Paths.get(RESOURCES + "examples/fibonacci.expected")),
-                Pair.create(Paths.get(RESOURCES + "examples/unicode.eta"), Paths.get(RESOURCES + "examples/unicode.expected"))
+                Pair.create(TestResources.EXAMPLES.resolve("hello.eta"), TestResources.EXAMPLES.resolve("hello.expected")),
+                Pair.create(TestResources.EXAMPLES.resolve("arrays.eta"), TestResources.EXAMPLES.resolve("arrays.expected")),
+                Pair.create(TestResources.EXAMPLES.resolve("fibonacci.eta"), TestResources.EXAMPLES.resolve("fibonacci.expected")),
+                Pair.create(TestResources.EXAMPLES.resolve("unicode.eta"), TestResources.EXAMPLES.resolve("unicode.expected"))
         );
     }
 
@@ -49,55 +50,56 @@ public class LexingTests {
     @ParameterizedTest
     @MethodSource("samplePrograms")
     public void testLexerViaCLI(Pair<Path, Path> testCase) throws IOException {
-        Path tempDir = Path.of(System.getProperty("java.io.tmpdir"), "bonix-test-" + System.currentTimeMillis());
-        try {
-            java.nio.file.Files.createDirectories(tempDir);
-            CliOptions options = new CliOptions();
-            CommandLine cmd = new CommandLine(options);
+        tempDir = Path.of(System.getProperty("java.io.tmpdir"), "bonix-test-" + System.currentTimeMillis());
+        Files.createDirectories(tempDir);
 
-            int exitCode = cmd.execute(
-                    "--lex",
-                    "-D", tempDir.toString(),
-                    testCase.getLeft().toString()
-            );
+        CliOptions options = new CliOptions();
+        CommandLine cmd = new CommandLine(options);
 
-            // Verify CLI succeeded
-            assertEquals(0, exitCode, "CLI should return success exit code");
-            String sourceFileName = testCase.getLeft().getFileName().toString();
-            String baseName = sourceFileName.substring(0, sourceFileName.lastIndexOf('.'));
-            Path outputFile = tempDir.resolve(baseName + ".lexed");
+        int exitCode = cmd.execute(
+                "--lex",
+                "-D", tempDir.toString(),
+                testCase.getLeft().toString()
+        );
 
-            // Verify output file was created
-            assertTrue(Files.exists(outputFile));
+        // Verify CLI succeeded
+        assertEquals(0, exitCode, "CLI should return success exit code");
+        String sourceFileName = testCase.getLeft().getFileName().toString();
+        String baseName = sourceFileName.substring(0, sourceFileName.lastIndexOf('.'));
+        Path outputFile = tempDir.resolve(baseName + ".lexed");
 
-            // Compare output with expected
-            try (BufferedReader actualReader = new BufferedReader(new FileReader(outputFile.toFile()));
-                 BufferedReader expectedReader = new BufferedReader(new FileReader(testCase.getRight().toFile()))) {
+        // Verify output file was created
+        assertTrue(Files.exists(outputFile));
 
-                String expectedLine;
-                int lineNumber = 1;
-                while ((expectedLine = expectedReader.readLine()) != null) {
-                    String actualLine = actualReader.readLine();
-                    // Trim trailing spaces to avoid sensitivity to whitespace differences
-                    assertEquals(expectedLine.stripTrailing(), actualLine.stripTrailing(), "Mismatch at line " + lineNumber);
-                    lineNumber++;
-                }
+        // Compare output with expected
+        try (BufferedReader actualReader = new BufferedReader(new FileReader(outputFile.toFile()));
+             BufferedReader expectedReader = new BufferedReader(new FileReader(testCase.getRight().toFile()))) {
 
-                assertNull(actualReader.readLine(), "Output file has extra lines");
+            String expectedLine;
+            int lineNumber = 1;
+            while ((expectedLine = expectedReader.readLine()) != null) {
+                String actualLine = actualReader.readLine();
+                // Trim trailing spaces to avoid sensitivity to whitespace differences
+                assertEquals(expectedLine.stripTrailing(), actualLine.stripTrailing(), "Mismatch at line " + lineNumber);
+                lineNumber++;
             }
-        } finally {
-            // Cleanup temp directory
-            if (java.nio.file.Files.exists(tempDir)) {
-                java.nio.file.Files.walk(tempDir)
-                        .sorted(java.util.Comparator.reverseOrder())
-                        .forEach(path -> {
-                            try {
-                                java.nio.file.Files.delete(path);
-                            } catch (IOException e) {
-                                // Ignore cleanup errors
-                            }
-                        });
-            }
+
+            assertNull(actualReader.readLine(), "Output file has extra lines");
+        }
+    }
+
+    @AfterEach
+    void cleanupTempDir() throws IOException {
+        if (tempDir != null && Files.exists(tempDir)) {
+            Files.walk(tempDir)
+                    .sorted(java.util.Comparator.reverseOrder())
+                    .forEach(path -> {
+                        try {
+                            Files.delete(path);
+                        } catch (IOException e) {
+                            // Ignore cleanup errors
+                        }
+                    });
         }
     }
 }

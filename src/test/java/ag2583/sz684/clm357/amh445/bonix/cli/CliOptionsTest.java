@@ -1,11 +1,10 @@
 package ag2583.sz684.clm357.amh445.bonix.cli;
 
+import ag2583.sz684.clm357.amh445.bonix.TestResources;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,10 +36,8 @@ class CliOptionsTest {
     }
 
     @Test
-    void testLexOnlyFlag(@TempDir Path tempDir) throws IOException {
-        // Create a dummy source file
-        Path sourceFile = tempDir.resolve("test.eta");
-        Files.writeString(sourceFile, "use io\nmain() { println(\"test\") }");
+    void testLexOnlyFlag() {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple_program.eta");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -54,11 +51,9 @@ class CliOptionsTest {
     }
 
     @Test
-    void testMultipleSourceFiles(@TempDir Path tempDir) throws IOException {
-        Path file1 = tempDir.resolve("test1.eta");
-        Path file2 = tempDir.resolve("test2.eta");
-        Files.writeString(file1, "use io\n");
-        Files.writeString(file2, "use io\n");
+    void testMultipleSourceFiles() {
+        Path file1 = TestResources.EXAMPLES.resolve("simple.eta");
+        Path file2 = TestResources.EXAMPLES.resolve("simple2.eta");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -70,9 +65,8 @@ class CliOptionsTest {
     }
 
     @Test
-    void testDiagnosticDirOption(@TempDir Path tempDir) throws IOException {
-        Path sourceFile = tempDir.resolve("test.eta");
-        Files.writeString(sourceFile, "use io\n");
+    void testDiagnosticDirOption(@TempDir Path tempDir) {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
         Path diagnosticDir = tempDir.resolve("diagnostics");
 
         CliOptions options = new CliOptions();
@@ -85,9 +79,8 @@ class CliOptionsTest {
     }
 
     @Test
-    void testOptimizationLevels(@TempDir Path tempDir) throws IOException {
-        Path sourceFile = tempDir.resolve("test.eta");
-        Files.writeString(sourceFile, "use io\n");
+    void testOptimizationLevels() {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
 
         // Test each optimization level
         for (int level = 0; level <= 3; level++) {
@@ -103,9 +96,8 @@ class CliOptionsTest {
     }
 
     @Test
-    void testDefaultOptimizationLevel(@TempDir Path tempDir) throws IOException {
-        Path sourceFile = tempDir.resolve("test.eta");
-        Files.writeString(sourceFile, "use io\n");
+    void testDefaultOptimizationLevel() {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -117,9 +109,8 @@ class CliOptionsTest {
     }
 
     @Test
-    void testVerboseFlag(@TempDir Path tempDir) throws IOException {
-        Path sourceFile = tempDir.resolve("test.eta");
-        Files.writeString(sourceFile, "use io\n");
+    void testVerboseFlag() {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -131,10 +122,9 @@ class CliOptionsTest {
     }
 
     @Test
-    void testCombinedOptions(@TempDir Path tempDir) throws IOException {
+    void testCombinedOptions(@TempDir Path tempDir) {
         // Test multiple options combined
-        Path sourceFile = tempDir.resolve("test.eta");
-        Files.writeString(sourceFile, "use io\nmain() { println(\"test\") }");
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple_program.eta");
         Path diagnosticDir = tempDir.resolve("out");
 
         CliOptions options = new CliOptions();
