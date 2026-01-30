@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build a runnable distribution under build/install/etac/
+./gradlew --no-daemon installDist

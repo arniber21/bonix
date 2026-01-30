@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Eth will call ./etac with various args; forward them to the Gradle-installed launcher.
+exec "$(dirname "$0")/build/install/etac/bin/etac" "$@"

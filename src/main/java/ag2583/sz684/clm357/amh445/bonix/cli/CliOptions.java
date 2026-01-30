@@ -3,6 +3,8 @@ package ag2583.sz684.clm357.amh445.bonix.cli;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
+import picocli.CommandLine.Model.CommandSpec;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -11,6 +13,9 @@ import java.util.concurrent.Callable;
 @Command(name = "etac", description = "The Bo Nix Campiler for the Eta language. ", mixinStandardHelpOptions = true,  // Adds --help and --version
         version = "Bo Nix 1.0")
 public class CliOptions implements Callable<Integer> {
+    @Spec
+    CommandSpec spec;
+
     @Parameters(description = "Source files to compile (.eta, .eti)")
     private List<Path> sourceFiles;
 
@@ -29,8 +34,8 @@ public class CliOptions implements Callable<Integer> {
     @Override
     public Integer call() {
         if (sourceFiles == null || sourceFiles.isEmpty()) {
-            System.err.println("Error: No source files specified");
-            return 1;
+            spec.commandLine().usage(System.out);
+            return 0;
         }
         return new CliController().run(this);
     }

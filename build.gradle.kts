@@ -20,6 +20,7 @@ java {
 
 application {
     mainClass.set("ag2583.sz684.clm357.amh445.Main")
+    applicationName = "etac"
 }
 
 // Configuration for JFlex and CUP tools
