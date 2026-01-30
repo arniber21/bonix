@@ -48,6 +48,12 @@ public class CliController {
                 while (token != null) {
                     writer.write(token.toString());
                     writer.newLine();
+
+                    // Stop if we hit an error
+                    if (token instanceof Lexer.Token.LexError) {
+                        break;
+                    }
+
                     token = lexer.nextToken();
                 }
 

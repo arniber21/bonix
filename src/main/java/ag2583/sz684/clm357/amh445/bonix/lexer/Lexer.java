@@ -616,6 +616,15 @@ public class Lexer {
             @Override
             public String toString() { return locationNameAsString(); }
         }
+
+        record LexError(int line, int column, String message) implements Token {
+            public String tokenName() { return "error"; }
+
+            @Override
+            public String toString() {
+                return line() + ":" + column() + " error:" + message;
+            }
+        }
     }
 
     private int line() { return yyline + 1; }
@@ -627,17 +636,18 @@ public class Lexer {
     StringBuffer string = new StringBuffer();
     char ch = '\0';
     boolean characterExists = false;
+    boolean tooManyCharacters = false;
 
     public void setChr(char ch) {
-        if (characterExists)
-            throw new Error("Invalid Character Constant");
+        if (characterExists) {
+            tooManyCharacters = true;
+            return;
+        }
         this.ch = ch;
         characterExists = true;
     }
 
     public char getAndResetChr() {
-        if (!characterExists)
-            throw new Error("Invalid Character Constant");
         characterExists = false;
         return ch;
     }
@@ -1054,8 +1064,8 @@ public class Lexer {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            { throw new Error("Illegal character <"+
-                                                    yytext()+">");
+            { return new Token.LexError(line(), col(),
+                                   "Illegal character <"+yytext()+">");
             }
           // fall through
           case 57: break;
@@ -1208,7 +1218,17 @@ public class Lexer {
           // fall through
           case 86: break;
           case 31:
-            { yybegin(YYINITIAL);
+            { if (tooManyCharacters) {
+                                yybegin(YYINITIAL);
+                                tooManyCharacters = false;
+                                characterExists = false;
+                                return new Token.LexError(line(), col(), "Invalid character constant");
+                            }
+                            if (!characterExists) {
+                                yybegin(YYINITIAL);
+                                return new Token.LexError(line(), col(), "Invalid character constant");
+                            }
+                            yybegin(YYINITIAL);
                             return new Token.CharacterLiteral(line(), col(),
                             getAndResetChr());
             }
@@ -1255,7 +1275,7 @@ public class Lexer {
           // fall through
           case 95: break;
           case 40:
-            { throw new Error("Illegal character <"+yytext()+">");
+            { yybegin(YYINITIAL); return new Token.LexError(line(), col(), "Illegal character <"+yytext()+">");
             }
           // fall through
           case 96: break;

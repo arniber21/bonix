@@ -284,6 +284,15 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
             @Override
             public String toString() { return locationNameAsString(); }
         }
+
+        record LexError(int line, int column, String message) implements Token {
+            public String tokenName() { return "error"; }
+
+            @Override
+            public String toString() {
+                return line() + ":" + column() + " error:" + message;
+            }
+        }
     }
 
     private int line() { return yyline + 1; }
@@ -295,17 +304,18 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
     StringBuffer string = new StringBuffer();
     char ch = '\0';
     boolean characterExists = false;
+    boolean tooManyCharacters = false;
 
     public void setChr(char ch) {
-        if (characterExists)
-            throw new Error("Invalid Character Constant");
+        if (characterExists) {
+            tooManyCharacters = true;
+            return;
+        }
         this.ch = ch;
         characterExists = true;
     }
 
     public char getAndResetChr() {
-        if (!characterExists)
-            throw new Error("Invalid Character Constant");
         characterExists = false;
         return ch;
     }
@@ -385,26 +395,37 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
       [^\f\t\n\r\"\\]+                   { string.append( yytext() ); }
       \\f                            { string.append('\f'); }
       \\t                            { string.append('\t'); }
-      \\n                            { throw new Error("Illegal character <"+yytext()+">"); }
+      \\n                            { yybegin(YYINITIAL); return new Token.LexError(line(), col(), "Illegal character <"+yytext()+">"); }
       \\r                            { string.append('\r'); }
       \\\"                           { string.append('\"'); }
       \\                             { string.append('\\'); }
 }
 
 <CHARACTER> {
-    \'                    { yybegin(YYINITIAL);
+    \'                    {
+                            if (tooManyCharacters) {
+                                yybegin(YYINITIAL);
+                                tooManyCharacters = false;
+                                characterExists = false;
+                                return new Token.LexError(line(), col(), "Invalid character constant");
+                            }
+                            if (!characterExists) {
+                                yybegin(YYINITIAL);
+                                return new Token.LexError(line(), col(), "Invalid character constant");
+                            }
+                            yybegin(YYINITIAL);
                             return new Token.CharacterLiteral(line(), col(),
                             getAndResetChr());
       }
     [^\f\t\n\r\"\\]                { setChr(yycharat(0)); }
     \\f                            { setChr('\f'); }
     \\t                            { setChr('\t'); }
-    \\n                            { throw new Error("Illegal character <"+yytext()+">"); }
+    \\n                            { yybegin(YYINITIAL); return new Token.LexError(line(), col(), "Illegal character <"+yytext()+">"); }
     \\r                            { setChr('\r'); }
     \\\'                           { setChr('\''); }
     \\                             { setChr('\\'); }
 }
 
 /* error fallback */
-[^]                              { throw new Error("Illegal character <"+
-                                                    yytext()+">"); }
+[^]                              { return new Token.LexError(line(), col(),
+                                   "Illegal character <"+yytext()+">"); }
