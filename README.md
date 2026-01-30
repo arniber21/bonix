@@ -4,6 +4,29 @@ Bo Nix is a Campiler.\
 **Build System:** Gradle\
 **Language:** Java
 
+## Building and Running
+First, Build: 
+```bash
+./gradlew build
+```
+
+```bash
+# Using Gradle
+./gradlew run --args="--lex -D output_dir input.eta"
+
+# Or use the installed distribution
+./build/install/etac/bin/etac --lex -D output_dir input.eta
+
+# Show help
+./build/install/etac/bin/etac --help
+```
+
+### Run tests
+```bash
+./gradlew test
+```
+
+## Design Documents
 - [PA1 Design Doc](docs/pa/dd1.md)
 - [PA2 Design Doc](docs/pa/dd2.md)
 - [PA3 Design Doc](docs/pa/dd3.md)
