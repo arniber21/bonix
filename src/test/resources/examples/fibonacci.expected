@@ -1,63 +1,63 @@
-USE(null)
-ID(io)
-ID(fib)
-LPAREN(null)
-ID(n)
-COLON(null)
-INT(null)
-RPAREN(null)
-COLON(null)
-INT(null)
-LBRACE(null)
-IF(null)
-LPAREN(null)
-ID(n)
-LEQ(null)
-INT_VALUE(1)
-RPAREN(null)
-LBRACE(null)
-RETURN(null)
-ID(n)
-RBRACE(null)
-RETURN(null)
-ID(fib)
-LPAREN(null)
-ID(n)
-MINUS(null)
-INT_VALUE(1)
-RPAREN(null)
-PLUS(null)
-ID(fib)
-LPAREN(null)
-ID(n)
-MINUS(null)
-INT_VALUE(2)
-RPAREN(null)
-RBRACE(null)
-ID(main)
-LPAREN(null)
-ID(args)
-COLON(null)
-INT(null)
-LBRACKET(null)
-RBRACKET(null)
-LBRACKET(null)
-RBRACKET(null)
-RPAREN(null)
-LBRACE(null)
-ID(result)
-COLON(null)
-INT(null)
-EQUALS(null)
-ID(fib)
-LPAREN(null)
-INT_VALUE(10)
-RPAREN(null)
-ID(println)
-LPAREN(null)
-ID(unparseInt)
-LPAREN(null)
-ID(result)
-RPAREN(null)
-RPAREN(null)
-RBRACE(null)
+2:1 use
+2:5 id io
+4:1 id fib
+4:4 (
+4:5 id n
+4:6 :
+4:8 int
+4:11 )
+4:12 :
+4:14 int
+4:18 {
+5:5 if
+5:8 (
+5:9 id n
+5:11 <=
+5:14 integer 1
+5:15 )
+5:17 {
+6:9 return
+6:16 id n
+7:5 }
+8:5 return
+8:12 id fib
+8:15 (
+8:16 id n
+8:18 -
+8:20 integer 1
+8:21 )
+8:23 +
+8:25 id fib
+8:28 (
+8:29 id n
+8:31 -
+8:33 integer 2
+8:34 )
+9:1 }
+11:1 id main
+11:5 (
+11:6 id args
+11:10 :
+11:12 int
+11:15 [
+11:16 ]
+11:17 [
+11:18 ]
+11:19 )
+11:21 {
+12:5 id result
+12:11 :
+12:13 int
+12:17 =
+12:19 id fib
+12:22 (
+12:23 integer 10
+12:25 )
+13:5 id println
+13:12 (
+13:13 id unparseInt
+13:23 (
+13:24 id result
+13:30 )
+13:31 )
+14:1 }
