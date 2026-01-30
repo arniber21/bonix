@@ -1,4 +1,4 @@
-# Design Document
+# PA1 Design Document
 TLDR: First, we bootstrapped the repo with Java 25, Gradle, JFlex, CUP, and PicoCLI. 
 We also copied over the CS 2112 Maybe into our codebase.
 That completed the "repo setup" portion of the project. 
