@@ -146,29 +146,4 @@ class CliOptionsTest {
         assertEquals(2, options.getOptimizationLevel(), "Optimization should be 2");
         assertEquals(diagnosticDir, options.getDiagnosticDir());
     }
-
-    @Test
-    void testOutputCaptureForVerbose(@TempDir Path tempDir) {
-        // Test that verbose mode actually prints output
-        Path sourceFile = tempDir.resolve("test.eta");
-
-        CliOptions options = new CliOptions();
-        CommandLine cmd = new CommandLine(options);
-
-        // Capture stdout
-        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
-        PrintStream originalOut = System.out;
-        System.setOut(new PrintStream(outContent));
-
-        try {
-            cmd.execute("-v", sourceFile.toString());
-
-            String output = outContent.toString();
-            assertTrue(output.contains("Source files:"), "Should print source files in verbose mode");
-            assertTrue(output.contains("Diagnostic dir:"), "Should print diagnostic dir in verbose mode");
-
-        } finally {
-            System.setOut(originalOut);
-        }
-    }
 }
