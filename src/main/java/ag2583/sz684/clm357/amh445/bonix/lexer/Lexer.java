@@ -345,61 +345,282 @@ public class Lexer {
   private boolean zzEOFDone;
 
   /* user code: */
+    public sealed interface Token {
+        int line();
+        int column();
+        String tokenName();
 
-    enum TokenType {
-        ID,
-        STRING_LITERAL,
-        CHARACTER_LITERAL,
-        LPAREN,
-        RPAREN,
-        LBRACE,
-        RBRACE,
-        LBRACKET,
-        RBRACKET,
-        INT,
-        INT_VALUE,
-        BOOL,
-        USE,
-        WHILE,
-        IF,
-        ELSE,
-        RETURN,
-        LENGTH,
-        TRUE,
-        FALSE,
-        COLON,
-        EQUALS,
-        SEMICOLON,
-        COMMA,
-        PLUS,
-        MINUS,
-        TIMES,
-        SLASH,
-        MOD,
-        HIGH_MULTIPLICATION,
-        NOT,
-        DOUBLE_EQUALS,
-        NE,
-        LT,
-        LEQ,
-        GT,
-        GEQ,
-        AND,
-        OR,
+        /// Helper method to format location and token name
+        /// @return formatted string "line:column tokenname"
+        default String locationNameAsString() {
+            return line() + ":" + column() + " " + tokenName();
+        }
+
+        record KeywordUse(int line, int column) implements Token {
+            public String tokenName() { return "use"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordIf(int line, int column) implements Token {
+            public String tokenName() { return "if"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordInt(int line, int column) implements Token {
+            public String tokenName() { return "int"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordBool(int line, int column) implements Token {
+            public String tokenName() { return "bool"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordWhile(int line, int column) implements Token {
+            public String tokenName() { return "while"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordElse(int line, int column) implements Token {
+            public String tokenName() { return "else"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordReturn(int line, int column) implements Token {
+            public String tokenName() { return "return"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordLength(int line, int column) implements Token {
+            public String tokenName() { return "length"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordTrue(int line, int column) implements Token {
+            public String tokenName() { return "true"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordFalse(int line, int column) implements Token {
+            public String tokenName() { return "false"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record Identifier(int line, int column, String name) implements Token {
+            public String tokenName() { return "id"; }
+            @Override
+            public String toString() { return locationNameAsString() + " " + name; }
+        }
+
+        record StringLiteral(int line, int column, String value) implements Token {
+            public String tokenName() { return "string"; }
+            @Override
+            public String toString() {
+                return locationNameAsString() + " " + escapeString(value);
+            }
+
+            /// Escapes special characters in strings for display purposes.
+            /// This ensures that newlines, tabs, etc. appear as \n, \t rather than actual characters.
+            private static String escapeString(String s) {
+                return s.replace("\\", "\\\\")
+                        .replace("\n", "\\n")
+                        .replace("\t", "\\t")
+                        .replace("\r", "\\r")
+                        .replace("\f", "\\f")
+                        .replace("\"", "\\\"");
+            }
+        }
+
+        record CharacterLiteral(int line, int column, char value) implements Token {
+            public String tokenName() { return "character"; }
+            @Override
+            public String toString() {
+                return locationNameAsString() + " " + escapeChar(value);
+            }
+
+            private static String escapeChar(char c) {
+                return switch (c) {
+                    case '\n' -> "\\n";
+                    case '\t' -> "\\t";
+                    case '\r' -> "\\r";
+                    case '\f' -> "\\f";
+                    case '\\' -> "\\\\";
+                    case '\'' -> "\\'";
+                    default -> String.valueOf(c);
+                };
+            }
+        }
+
+        record IntegerLiteral(int line, int column, long value) implements Token {
+            public String tokenName() { return "integer"; }
+            @Override
+            public String toString() { return locationNameAsString() + " " + value; }
+        }
+
+        record OpPlus(int line, int column) implements Token {
+            public String tokenName() { return "+"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpMinus(int line, int column) implements Token {
+            public String tokenName() { return "-"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpTimes(int line, int column) implements Token {
+            public String tokenName() { return "*"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpSlash(int line, int column) implements Token {
+            public String tokenName() { return "/"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpMod(int line, int column) implements Token {
+            public String tokenName() { return "%"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpHighMult(int line, int column) implements Token {
+            public String tokenName() { return "*>>"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpNot(int line, int column) implements Token {
+            public String tokenName() { return "!"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpEquals(int line, int column) implements Token {
+            public String tokenName() { return "="; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpDoubleEquals(int line, int column) implements Token {
+            public String tokenName() { return "=="; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpNotEquals(int line, int column) implements Token {
+            public String tokenName() { return "!="; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpLessThan(int line, int column) implements Token {
+            public String tokenName() { return "<"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpLessEquals(int line, int column) implements Token {
+            public String tokenName() { return "<="; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpGreaterThan(int line, int column) implements Token {
+            public String tokenName() { return ">"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpGreaterEquals(int line, int column) implements Token {
+            public String tokenName() { return ">="; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpAnd(int line, int column) implements Token {
+            public String tokenName() { return "&"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record OpOr(int line, int column) implements Token {
+            public String tokenName() { return "|"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record LeftParen(int line, int column) implements Token {
+            public String tokenName() { return "("; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record RightParen(int line, int column) implements Token {
+            public String tokenName() { return ")"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record LeftBrace(int line, int column) implements Token {
+            public String tokenName() { return "{"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record RightBrace(int line, int column) implements Token {
+            public String tokenName() { return "}"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record LeftBracket(int line, int column) implements Token {
+            public String tokenName() { return "["; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record RightBracket(int line, int column) implements Token {
+            public String tokenName() { return "]"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record Colon(int line, int column) implements Token {
+            public String tokenName() { return ":"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record Semicolon(int line, int column) implements Token {
+            public String tokenName() { return ";"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record Comma(int line, int column) implements Token {
+            public String tokenName() { return ","; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
     }
-    class Token {
-        TokenType type;
-        Object attribute;
-        Token(TokenType tt) {
-            type = tt; attribute = null;
-        }
-        Token(TokenType tt, Object attr) {
-            type = tt; attribute = attr;
-        }
-        public String toString() {
-            return "" + type + "(" + attribute + ")";
-        }
-    }
+
+    private int line() { return yyline + 1; }
+    private int col() { return yycolumn + 1; }
+
     public int lineNumber() { return yyline + 1; }
     public int column() { return yycolumn + 1; }
 
@@ -844,7 +1065,7 @@ public class Lexer {
           // fall through
           case 58: break;
           case 3:
-            { return new Token(TokenType.NOT);
+            { return new Token.OpNot(line(), col());
             }
           // fall through
           case 59: break;
@@ -854,12 +1075,12 @@ public class Lexer {
           // fall through
           case 60: break;
           case 5:
-            { return new Token(TokenType.MOD);
+            { return new Token.OpMod(line(), col());
             }
           // fall through
           case 61: break;
           case 6:
-            { return new Token(TokenType.AND);
+            { return new Token.OpAnd(line(), col());
             }
           // fall through
           case 62: break;
@@ -869,98 +1090,98 @@ public class Lexer {
           // fall through
           case 63: break;
           case 8:
-            { return new Token(TokenType.LPAREN);
+            { return new Token.LeftParen(line(), col());
             }
           // fall through
           case 64: break;
           case 9:
-            { return new Token(TokenType.RPAREN);
+            { return new Token.RightParen(line(), col());
             }
           // fall through
           case 65: break;
           case 10:
-            { return new Token(TokenType.TIMES);
+            { return new Token.OpTimes(line(), col());
             }
           // fall through
           case 66: break;
           case 11:
-            { return new Token(TokenType.PLUS);
+            { return new Token.OpPlus(line(), col());
             }
           // fall through
           case 67: break;
           case 12:
-            { return new Token(TokenType.COMMA);
+            { return new Token.Comma(line(), col());
             }
           // fall through
           case 68: break;
           case 13:
-            { return new Token(TokenType.MINUS);
+            { return new Token.OpMinus(line(), col());
             }
           // fall through
           case 69: break;
           case 14:
-            { return new Token(TokenType.SLASH);
+            { return new Token.OpSlash(line(), col());
             }
           // fall through
           case 70: break;
           case 15:
-            { return new Token(TokenType.INT_VALUE,
-                     Integer.parseInt(yytext()));
+            { return new Token.IntegerLiteral(line(), col(),
+                     Long.parseLong(yytext()));
             }
           // fall through
           case 71: break;
           case 16:
-            { return new Token(TokenType.COLON);
+            { return new Token.Colon(line(), col());
             }
           // fall through
           case 72: break;
           case 17:
-            { return new Token(TokenType.SEMICOLON);
+            { return new Token.Semicolon(line(), col());
             }
           // fall through
           case 73: break;
           case 18:
-            { return new Token(TokenType.LT);
+            { return new Token.OpLessThan(line(), col());
             }
           // fall through
           case 74: break;
           case 19:
-            { return new Token(TokenType.EQUALS);
+            { return new Token.OpEquals(line(), col());
             }
           // fall through
           case 75: break;
           case 20:
-            { return new Token(TokenType.GT);
+            { return new Token.OpGreaterThan(line(), col());
             }
           // fall through
           case 76: break;
           case 21:
-            { return new Token(TokenType.ID, yytext());
+            { return new Token.Identifier(line(), col(), yytext());
             }
           // fall through
           case 77: break;
           case 22:
-            { return new Token(TokenType.LBRACKET);
+            { return new Token.LeftBracket(line(), col());
             }
           // fall through
           case 78: break;
           case 23:
-            { return new Token(TokenType.RBRACKET);
+            { return new Token.RightBracket(line(), col());
             }
           // fall through
           case 79: break;
           case 24:
-            { return new Token(TokenType.LBRACE);
+            { return new Token.LeftBrace(line(), col());
             }
           // fall through
           case 80: break;
           case 25:
-            { return new Token(TokenType.OR);
+            { return new Token.OpOr(line(), col());
             }
           // fall through
           case 81: break;
           case 26:
-            { return new Token(TokenType.RBRACE);
+            { return new Token.RightBrace(line(), col());
             }
           // fall through
           case 82: break;
@@ -971,7 +1192,7 @@ public class Lexer {
           case 83: break;
           case 28:
             { yybegin(YYINITIAL);
-                                       return new Token(TokenType.STRING_LITERAL,
+                                       return new Token.StringLiteral(line(), col(),
                                        string.toString());
             }
           // fall through
@@ -988,7 +1209,7 @@ public class Lexer {
           case 86: break;
           case 31:
             { yybegin(YYINITIAL);
-                            return new Token(TokenType.CHARACTER_LITERAL,
+                            return new Token.CharacterLiteral(line(), col(),
                             getAndResetChr());
             }
           // fall through
@@ -999,27 +1220,27 @@ public class Lexer {
           // fall through
           case 88: break;
           case 33:
-            { return new Token(TokenType.NE);
+            { return new Token.OpNotEquals(line(), col());
             }
           // fall through
           case 89: break;
           case 34:
-            { return new Token(TokenType.LEQ);
+            { return new Token.OpLessEquals(line(), col());
             }
           // fall through
           case 90: break;
           case 35:
-            { return new Token(TokenType.DOUBLE_EQUALS);
+            { return new Token.OpDoubleEquals(line(), col());
             }
           // fall through
           case 91: break;
           case 36:
-            { return new Token(TokenType.GEQ);
+            { return new Token.OpGreaterEquals(line(), col());
             }
           // fall through
           case 92: break;
           case 37:
-            { return new Token(TokenType.IF);
+            { return new Token.KeywordIf(line(), col());
             }
           // fall through
           case 93: break;
@@ -1069,52 +1290,52 @@ public class Lexer {
           // fall through
           case 102: break;
           case 47:
-            { return new Token(TokenType.HIGH_MULTIPLICATION);
+            { return new Token.OpHighMult(line(), col());
             }
           // fall through
           case 103: break;
           case 48:
-            { return new Token(TokenType.INT);
+            { return new Token.KeywordInt(line(), col());
             }
           // fall through
           case 104: break;
           case 49:
-            { return new Token(TokenType.USE);
+            { return new Token.KeywordUse(line(), col());
             }
           // fall through
           case 105: break;
           case 50:
-            { return new Token(TokenType.BOOL);
+            { return new Token.KeywordBool(line(), col());
             }
           // fall through
           case 106: break;
           case 51:
-            { return new Token(TokenType.ELSE);
+            { return new Token.KeywordElse(line(), col());
             }
           // fall through
           case 107: break;
           case 52:
-            { return new Token(TokenType.TRUE);
+            { return new Token.KeywordTrue(line(), col());
             }
           // fall through
           case 108: break;
           case 53:
-            { return new Token(TokenType.FALSE);
+            { return new Token.KeywordFalse(line(), col());
             }
           // fall through
           case 109: break;
           case 54:
-            { return new Token(TokenType.WHILE);
+            { return new Token.KeywordWhile(line(), col());
             }
           // fall through
           case 110: break;
           case 55:
-            { return new Token(TokenType.LENGTH);
+            { return new Token.KeywordLength(line(), col());
             }
           // fall through
           case 111: break;
           case 56:
-            { return new Token(TokenType.RETURN);
+            { return new Token.KeywordReturn(line(), col());
             }
           // fall through
           case 112: break;
