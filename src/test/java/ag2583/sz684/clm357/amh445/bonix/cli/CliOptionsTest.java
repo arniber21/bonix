@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,9 +37,10 @@ class CliOptionsTest {
     }
 
     @Test
-    void testLexOnlyFlag(@TempDir Path tempDir) {
+    void testLexOnlyFlag(@TempDir Path tempDir) throws IOException {
         // Create a dummy source file
         Path sourceFile = tempDir.resolve("test.eta");
+        Files.writeString(sourceFile, "use io\nmain() { println(\"test\") }");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -53,9 +54,11 @@ class CliOptionsTest {
     }
 
     @Test
-    void testMultipleSourceFiles(@TempDir Path tempDir) {
+    void testMultipleSourceFiles(@TempDir Path tempDir) throws IOException {
         Path file1 = tempDir.resolve("test1.eta");
         Path file2 = tempDir.resolve("test2.eta");
+        Files.writeString(file1, "use io\n");
+        Files.writeString(file2, "use io\n");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -67,8 +70,9 @@ class CliOptionsTest {
     }
 
     @Test
-    void testDiagnosticDirOption(@TempDir Path tempDir) {
+    void testDiagnosticDirOption(@TempDir Path tempDir) throws IOException {
         Path sourceFile = tempDir.resolve("test.eta");
+        Files.writeString(sourceFile, "use io\n");
         Path diagnosticDir = tempDir.resolve("diagnostics");
 
         CliOptions options = new CliOptions();
@@ -81,8 +85,9 @@ class CliOptionsTest {
     }
 
     @Test
-    void testOptimizationLevels(@TempDir Path tempDir) {
+    void testOptimizationLevels(@TempDir Path tempDir) throws IOException {
         Path sourceFile = tempDir.resolve("test.eta");
+        Files.writeString(sourceFile, "use io\n");
 
         // Test each optimization level
         for (int level = 0; level <= 3; level++) {
@@ -98,8 +103,9 @@ class CliOptionsTest {
     }
 
     @Test
-    void testDefaultOptimizationLevel(@TempDir Path tempDir) {
+    void testDefaultOptimizationLevel(@TempDir Path tempDir) throws IOException {
         Path sourceFile = tempDir.resolve("test.eta");
+        Files.writeString(sourceFile, "use io\n");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -111,8 +117,9 @@ class CliOptionsTest {
     }
 
     @Test
-    void testVerboseFlag(@TempDir Path tempDir) {
+    void testVerboseFlag(@TempDir Path tempDir) throws IOException {
         Path sourceFile = tempDir.resolve("test.eta");
+        Files.writeString(sourceFile, "use io\n");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -124,9 +131,10 @@ class CliOptionsTest {
     }
 
     @Test
-    void testCombinedOptions(@TempDir Path tempDir) {
+    void testCombinedOptions(@TempDir Path tempDir) throws IOException {
         // Test multiple options combined
         Path sourceFile = tempDir.resolve("test.eta");
+        Files.writeString(sourceFile, "use io\nmain() { println(\"test\") }");
         Path diagnosticDir = tempDir.resolve("out");
 
         CliOptions options = new CliOptions();
