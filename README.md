@@ -27,7 +27,7 @@ First, Build:
 ```
 
 ## Design Documents
-- [PA1 Design Doc](docs/pa/dd1.md)
+- [PA1 Design Doc](docs/pa/overview)
 - [PA2 Design Doc](docs/pa/dd2.md)
 - [PA3 Design Doc](docs/pa/dd3.md)
 - [PA4 Design Doc](docs/pa/dd4.md)
