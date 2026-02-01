@@ -648,6 +648,15 @@ public class Lexer {
                 return line() + ":" + column() + " error:" + message;
             }
         }
+
+        record IntegerError(int line, int column) implements Token {
+            public String tokenName() { return "error"; }
+
+            @Override
+            public String toString() {
+                return line() + ":" + column() + " error: Invalid Integer Constant";
+            }
+        }
     }
 
     private int line() { return yyline + 1; }
@@ -655,6 +664,8 @@ public class Lexer {
 
     public int lineNumber() { return yyline + 1; }
     public int column() { return yycolumn + 1; }
+
+    final int MAX_UNICODE = Integer.parseInt("10FFFF", 16);
 
     StringBuffer string = new StringBuffer();
     int stringStartLine;
@@ -1163,8 +1174,12 @@ public class Lexer {
           // fall through
           case 74: break;
           case 15:
-            { return new Token.IntegerLiteral(line(), col(),
-                     Long.parseLong(yytext()));
+            { try {
+              return new Token.IntegerLiteral(line(), col(),
+                         Long.parseLong(yytext()));
+          } catch (NumberFormatException e) {
+              return new Token.IntegerError(line(), col());
+          }
             }
           // fall through
           case 75: break;
@@ -1393,7 +1408,13 @@ public class Lexer {
                                        java.util.regex.Matcher m = p.matcher(yytext());
                                        if (m.matches()) {
                                            String hex = m.group(1);
+                                           if (hex.length() > 6) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            int codePoint = Integer.parseInt(hex, 16);
+                                           if (codePoint > MAX_UNICODE) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            string.append((char) codePoint);
                                        }
             }
@@ -1405,7 +1426,13 @@ public class Lexer {
                                        java.util.regex.Matcher m = p.matcher(yytext());
                                        if (m.matches()) {
                                            String hex = m.group(1);
+                                           if (hex.length() > 6) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            int codePoint = Integer.parseInt(hex, 16);
+                                           if (codePoint > MAX_UNICODE) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            setChr((char) codePoint);
                                        }
             }

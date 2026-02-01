@@ -299,6 +299,15 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
                 return line() + ":" + column() + " error:" + message;
             }
         }
+
+        record IntegerError(int line, int column) implements Token {
+            public String tokenName() { return "error"; }
+
+            @Override
+            public String toString() {
+                return line() + ":" + column() + " error: Invalid Integer Constant";
+            }
+        }
     }
 
     private int line() { return yyline + 1; }
@@ -306,6 +315,8 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
 
     public int lineNumber() { return yyline + 1; }
     public int column() { return yycolumn + 1; }
+
+    final int MAX_UNICODE = Integer.parseInt("10FFFF", 16);
 
     StringBuffer string = new StringBuffer();
     int stringStartLine;
@@ -363,8 +374,12 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
     {Identifier}  { return new Token.Identifier(line(), col(), yytext()); }
 
     /* literals */
-    {Integer}     { return new Token.IntegerLiteral(line(), col(),
-                     Long.parseLong(yytext())); }
+    {Integer}     { try {
+              return new Token.IntegerLiteral(line(), col(),
+                         Long.parseLong(yytext()));
+          } catch (NumberFormatException e) {
+              return new Token.IntegerError(line(), col());
+          } }
     \"      { string.setLength(0); stringStartLine = line(); stringStartCol = col(); yybegin(STRING); }
     \'      { charStartLine = line(); charStartCol = col(); yybegin(CHARACTER);}
 
@@ -410,7 +425,13 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                        java.util.regex.Matcher m = p.matcher(yytext());
                                        if (m.matches()) {
                                            String hex = m.group(1);
+                                           if (hex.length() > 6) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            int codePoint = Integer.parseInt(hex, 16);
+                                           if (codePoint > MAX_UNICODE) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            string.append((char) codePoint);
                                        }
                                      }
@@ -445,7 +466,13 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                        java.util.regex.Matcher m = p.matcher(yytext());
                                        if (m.matches()) {
                                            String hex = m.group(1);
+                                           if (hex.length() > 6) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            int codePoint = Integer.parseInt(hex, 16);
+                                           if (codePoint > MAX_UNICODE) {
+                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           }
                                            setChr((char) codePoint);
                                        }
                                      }
