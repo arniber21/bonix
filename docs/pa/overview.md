@@ -1,4 +1,11 @@
-# PA1 Design Document
+# Programming Assignment 1 - Implementing Lexical Analysis
+
+## Metadata 
+Authors: Arnab Ghosh (ag2583), Adam Hoskin (amh445), Cam Mazzacane (clm357), Shawn Zou (sz684)
+
+Instructions to run the program:
+
+## Summary
 TLDR: First, we bootstrapped the repo with Java 25, Gradle, JFlex, CUP, and PicoCLI. 
 We also copied over the CS 2112 Maybe into our codebase.
 That completed the "repo setup" portion of the project. 
@@ -7,6 +14,17 @@ Then, we began work building the lexer. Using Prof. Myers' flex file as a refere
 Together, we combed through the eta specification, adding all of the token types into a google document. 
 From here, we moved the tokentypes into the flex file. 
 Meanwhile, we decided to write a few tests for a few sample eta programs.
+
+## Specification
+
+## Design and Implementation
+### Architecture
+### Code design
+### Programming
+
+### Data structures
+
+### Algorithms and implementation challenges
 
 ## Testing
 We decided to test our lexer in two ways:
@@ -24,6 +42,13 @@ The following table describes each test case and its purpose.
 | hello.eta     | Token coverage  |
 | unicode.eta   | Token coverage  |
 
+## Work plan
+
+## AI usage
+
+## Known problems
+
+## Comments
 
 ## Important Information
 
