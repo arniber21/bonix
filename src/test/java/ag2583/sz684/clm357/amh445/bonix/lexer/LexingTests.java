@@ -27,6 +27,39 @@ public class LexingTests {
                 Pair.create(TestResources.EXAMPLES.resolve("arrays.eta"), TestResources.EXAMPLES.resolve("arrays.expected")),
                 Pair.create(TestResources.EXAMPLES.resolve("fibonacci.eta"), TestResources.EXAMPLES.resolve("fibonacci.expected")),
                 Pair.create(TestResources.EXAMPLES.resolve("unicode.eta"), TestResources.EXAMPLES.resolve("unicode.expected"))
+                /*
+                * String begin but EOF (ILLEGAL)
+                * String broken by \n (ILLEGAL)
+                * Empty string
+                * String with escape
+                * String with escape backslash
+                * String with escape "
+                * String with unicode escape
+                * Var with single quote
+                * Var with double quote (ILLEGAL)
+                * Var with apostrophe (ILLEGAL)
+                * _something_illegal_staring_with_underscore (ILLEGAL)
+                * something_not_illegal
+                * _
+                * Char begin by EOF (ILLEGAL)
+                * Char broken by \n (ILLEGAL)
+                * Char that is 0 char long
+                * Char that is >1 char long
+                * Char with escape
+                * Char with escape backslash
+                * Char with escape \'
+                * Char with unicode escape
+                * Comment
+                * Keywords
+                * Numbers
+                * Negative Numbers
+                * Operators
+                * Lots of weird whitespace
+                * EOF immediately
+                * Illegal unicode escape (too big)
+                * Illegal unicode escape (invalid char)
+                * Larger than long
+                * */
         );
     }
 
