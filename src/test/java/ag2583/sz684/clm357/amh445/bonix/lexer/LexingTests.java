@@ -30,6 +30,7 @@ public class LexingTests {
                 /*
                 * String begin but EOF (ILLEGAL)
                 * String broken by \n (ILLEGAL)
+                * String with only one backslash (ILLEGAL)
                 * Empty string
                 * String with escape
                 * String with escape backslash
@@ -43,6 +44,7 @@ public class LexingTests {
                 * _
                 * Char begin by EOF (ILLEGAL)
                 * Char broken by \n (ILLEGAL)
+                * Char with only one backslash (ILLEGAL)
                 * Char that is 0 char long
                 * Char that is >1 char long
                 * Char with escape
@@ -56,8 +58,10 @@ public class LexingTests {
                 * Operators
                 * Lots of weird whitespace
                 * EOF immediately
-                * Illegal unicode escape (too big)
-                * Illegal unicode escape (invalid char)
+                 * Illegal unicode escape (too big) (String)
+                 * Illegal unicode escape (too big) (char)
+                 * Illegal unicode escape (invalid char) (String)
+                 * Illegal unicode escape (invalid char) (char)
                 * Larger than long
                 * */
         );
