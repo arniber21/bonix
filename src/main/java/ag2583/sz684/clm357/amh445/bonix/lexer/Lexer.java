@@ -364,8 +364,8 @@ public class Lexer {
 
   /* user code: */
     public sealed interface Token {
-        int line();
-        int column();
+        public int line();
+        public int column();
         String tokenName();
 
         /// Helper method to format location and token name
@@ -653,10 +653,7 @@ public class Lexer {
         }
     }
 
-    private int line() { return yyline + 1; }
-    private int col() { return yycolumn + 1; }
-
-    public int lineNumber() { return yyline + 1; }
+    public int line() { return yyline + 1; }
     public int column() { return yycolumn + 1; }
 
     final int MAX_UNICODE = Integer.parseInt("10FFFF", 16);
@@ -1098,7 +1095,7 @@ public class Lexer {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
             { yybegin(ERROR);
-                                    return new Token.LexError(line(), col(),
+                                    return new Token.LexError(line(), column(),
                                    "illegal character <"+yytext()+">");
             }
           // fall through
@@ -1109,133 +1106,133 @@ public class Lexer {
           // fall through
           case 62: break;
           case 3:
-            { return new Token.OpNot(line(), col());
+            { return new Token.OpNot(line(), column());
             }
           // fall through
           case 63: break;
           case 4:
-            { string.setLength(0); stringStartLine = line(); stringStartCol = col(); yybegin(STRING);
+            { string.setLength(0); stringStartLine = line(); stringStartCol = column(); yybegin(STRING);
             }
           // fall through
           case 64: break;
           case 5:
-            { return new Token.OpMod(line(), col());
+            { return new Token.OpMod(line(), column());
             }
           // fall through
           case 65: break;
           case 6:
-            { return new Token.OpAnd(line(), col());
+            { return new Token.OpAnd(line(), column());
             }
           // fall through
           case 66: break;
           case 7:
-            { charStartLine = line(); charStartCol = col(); yybegin(CHARACTER);
+            { charStartLine = line(); charStartCol = column(); yybegin(CHARACTER);
             }
           // fall through
           case 67: break;
           case 8:
-            { return new Token.LeftParen(line(), col());
+            { return new Token.LeftParen(line(), column());
             }
           // fall through
           case 68: break;
           case 9:
-            { return new Token.RightParen(line(), col());
+            { return new Token.RightParen(line(), column());
             }
           // fall through
           case 69: break;
           case 10:
-            { return new Token.OpTimes(line(), col());
+            { return new Token.OpTimes(line(), column());
             }
           // fall through
           case 70: break;
           case 11:
-            { return new Token.OpPlus(line(), col());
+            { return new Token.OpPlus(line(), column());
             }
           // fall through
           case 71: break;
           case 12:
-            { return new Token.Comma(line(), col());
+            { return new Token.Comma(line(), column());
             }
           // fall through
           case 72: break;
           case 13:
-            { return new Token.OpMinus(line(), col());
+            { return new Token.OpMinus(line(), column());
             }
           // fall through
           case 73: break;
           case 14:
-            { return new Token.OpSlash(line(), col());
+            { return new Token.OpSlash(line(), column());
             }
           // fall through
           case 74: break;
           case 15:
             { try {
-                return new Token.IntegerLiteral(line(), col(),
+                return new Token.IntegerLiteral(line(), column(),
                          Long.parseLong(yytext()));
             } catch (NumberFormatException e) {
                 yybegin(ERROR);
-                return new Token.LexError(line(), col(), "invalid integer literal");
+                return new Token.LexError(line(), column(), "invalid integer literal");
             }
             }
           // fall through
           case 75: break;
           case 16:
-            { return new Token.Colon(line(), col());
+            { return new Token.Colon(line(), column());
             }
           // fall through
           case 76: break;
           case 17:
-            { return new Token.Semicolon(line(), col());
+            { return new Token.Semicolon(line(), column());
             }
           // fall through
           case 77: break;
           case 18:
-            { return new Token.OpLessThan(line(), col());
+            { return new Token.OpLessThan(line(), column());
             }
           // fall through
           case 78: break;
           case 19:
-            { return new Token.OpEquals(line(), col());
+            { return new Token.OpEquals(line(), column());
             }
           // fall through
           case 79: break;
           case 20:
-            { return new Token.OpGreaterThan(line(), col());
+            { return new Token.OpGreaterThan(line(), column());
             }
           // fall through
           case 80: break;
           case 21:
-            { return new Token.Identifier(line(), col(), yytext());
+            { return new Token.Identifier(line(), column(), yytext());
             }
           // fall through
           case 81: break;
           case 22:
-            { return new Token.LeftBracket(line(), col());
+            { return new Token.LeftBracket(line(), column());
             }
           // fall through
           case 82: break;
           case 23:
-            { return new Token.RightBracket(line(), col());
+            { return new Token.RightBracket(line(), column());
             }
           // fall through
           case 83: break;
           case 24:
-            { return new Token.Underscore(line(), col());
+            { return new Token.Underscore(line(), column());
             }
           // fall through
           case 84: break;
           case 25:
-            { return new Token.LeftBrace(line(), col());
+            { return new Token.LeftBrace(line(), column());
             }
           // fall through
           case 85: break;
           case 26:
-            { return new Token.OpOr(line(), col());
+            { return new Token.OpOr(line(), column());
             }
           // fall through
           case 86: break;
           case 27:
-            { return new Token.RightBrace(line(), col());
+            { return new Token.RightBrace(line(), column());
             }
           // fall through
           case 87: break;
@@ -1274,27 +1271,27 @@ public class Lexer {
           // fall through
           case 91: break;
           case 32:
-            { return new Token.OpNotEquals(line(), col());
+            { return new Token.OpNotEquals(line(), column());
             }
           // fall through
           case 92: break;
           case 33:
-            { return new Token.OpLessEquals(line(), col());
+            { return new Token.OpLessEquals(line(), column());
             }
           // fall through
           case 93: break;
           case 34:
-            { return new Token.OpDoubleEquals(line(), col());
+            { return new Token.OpDoubleEquals(line(), column());
             }
           // fall through
           case 94: break;
           case 35:
-            { return new Token.OpGreaterEquals(line(), col());
+            { return new Token.OpGreaterEquals(line(), column());
             }
           // fall through
           case 95: break;
           case 36:
-            { return new Token.KeywordIf(line(), col());
+            { return new Token.KeywordIf(line(), column());
             }
           // fall through
           case 96: break;
@@ -1359,42 +1356,42 @@ public class Lexer {
           // fall through
           case 108: break;
           case 49:
-            { return new Token.OpHighMult(line(), col());
+            { return new Token.OpHighMult(line(), column());
             }
           // fall through
           case 109: break;
           case 50:
-            { return new Token.KeywordInt(line(), col());
+            { return new Token.KeywordInt(line(), column());
             }
           // fall through
           case 110: break;
           case 51:
-            { return new Token.KeywordUse(line(), col());
+            { return new Token.KeywordUse(line(), column());
             }
           // fall through
           case 111: break;
           case 52:
-            { return new Token.KeywordBool(line(), col());
+            { return new Token.KeywordBool(line(), column());
             }
           // fall through
           case 112: break;
           case 53:
-            { return new Token.KeywordElse(line(), col());
+            { return new Token.KeywordElse(line(), column());
             }
           // fall through
           case 113: break;
           case 54:
-            { return new Token.KeywordTrue(line(), col());
+            { return new Token.KeywordTrue(line(), column());
             }
           // fall through
           case 114: break;
           case 55:
-            { return new Token.KeywordFalse(line(), col());
+            { return new Token.KeywordFalse(line(), column());
             }
           // fall through
           case 115: break;
           case 56:
-            { return new Token.KeywordWhile(line(), col());
+            { return new Token.KeywordWhile(line(), column());
             }
           // fall through
           case 116: break;
@@ -1428,23 +1425,27 @@ public class Lexer {
                                                yybegin(ERROR);
                                                return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
-                                           int codePoint = Integer.parseInt(hex, 16);
-                                           if (codePoint > MAX_UNICODE) { 
-                                               yybegin(ERROR);
+                                           try {
+                                               int codePoint = Integer.parseInt(hex, 16);           
+                                               if (codePoint > MAX_UNICODE) { 
+                                                  yybegin(ERROR);
+                                                  return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
+                                              }
+                                              setChr((char) codePoint);
+                                           } catch (NumberFormatException e) {
                                                return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
-                                           setChr((char) codePoint);
                                        }
             }
           // fall through
           case 118: break;
           case 59:
-            { return new Token.KeywordLength(line(), col());
+            { return new Token.KeywordLength(line(), column());
             }
           // fall through
           case 119: break;
           case 60:
-            { return new Token.KeywordReturn(line(), col());
+            { return new Token.KeywordReturn(line(), column());
             }
           // fall through
           case 120: break;

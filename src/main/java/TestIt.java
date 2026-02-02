@@ -11,7 +11,7 @@ class TestIt {
                 if (t == null) break;
                 System.out.println("token: " + t);
             } catch (Error e) {
-                System.out.println("lexical error at line " + lex.lineNumber() +
+                System.out.println("lexical error at line " + lex.line() +
                         ", column " + lex.column());
                 break;
             }
