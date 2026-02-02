@@ -71,7 +71,10 @@ tokens and edge cases. The purpose of each test case is documented in `TODO`.
 
 ## AI usage
 
-We used ChatGPT and Claude Code to write our Dockerfile.
+We used ChatGPT and Claude Code to write our Dockerfile. We chose to do this
+because the validity of a Dockerfile is an eaily verified (just by building and
+running it) and writing it is not particularly interesting or challenging
+compared to the rest of the program.
 
 ## Known problems
 
