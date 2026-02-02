@@ -3,7 +3,14 @@
 ## Metadata 
 Authors: Arnab Ghosh (ag2583), Adam Hoskin (amh445), Cam Mazzacane (clm357), Shawn Zou (sz684)
 
-Instructions to run the program:
+Instructions to run the program: 
+
+Complete the following instructions from the project root directory (`campiler`).
+Ensure that you have Docker installed with the Docker Daemon running.
+
+1. Build our Docker image using our custom `Dockerfile` built on top of charlessherk/cs4120-vm: `docker build -t campiler-4120 .`
+2. Run the image: `docker run -it -v <absolute path to project root>:/home/student/shared campiler-4120`
+3. Enjoy your virtual experience
 
 ## Summary
 TLDR: First, we bootstrapped the repo with Java 25, Gradle, JFlex, CUP, and PicoCLI. 
@@ -45,6 +52,8 @@ The following table describes each test case and its purpose.
 ## Work plan
 
 ## AI usage
+
+We used ChatGPT and Claude Code to write our Dockerfile.
 
 ## Known problems
 
