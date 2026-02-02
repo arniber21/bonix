@@ -2,25 +2,31 @@
 
 ## Metadata
 
-Authors: Arnab Ghosh (ag2583), Adam Hoskin (amh445), Cam Mazzacane (clm357), Shawn Zou (sz684)
+Authors: Arnab Ghosh (ag2583), Adam Hoskin (amh445), Cam Mazzacane (clm357),
+Shawn Zou (sz684)
 
 ### Running the Program:
 
 #### Using Gradle (preferred)
 
-On your local machine, ensure you have installed the **Java 25** runtime. Then, in our directory,
+On your local machine, ensure you have installed the **Java 25** runtime. Then,
+in our directory,
 run the
-`./etac-build` script (which just runs the `./gradlew installDist` command). Then, you can run the
+`./etac-build` script (which just runs the `./gradlew installDist` command).
+Then, you can run the
 compiler using
-`./etac`, which is a script that just redirects output to the compiled executable. That actual
+`./etac`, which is a script that just redirects output to the compiled
+executable. That actual
 generated executable lives in `/build/install/etac/bin/etac`.
 
 #### Using Docker / the Test Harness
 
-Complete the following instructions from the project root directory (`campiler`).
+Complete the following instructions from the project root directory (
+`campiler`).
 Ensure that you have Docker installed with the Docker Daemon running.
 
-1. Build our Docker image using our custom `Dockerfile` built on top of charlessherk/cs4120-vm:
+1. Build our Docker image using our custom `Dockerfile` built on top of
+   charlessherk/cs4120-vm:
    `docker build -t campiler-4120 .`
 2. Run the image:
    `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
@@ -29,12 +35,16 @@ Ensure that you have Docker installed with the Docker Daemon running.
 
 ## Summary
 
-We used PicoCLI to set up the CLI. Wrapper code around PicoCLI lives in `CliOptions.java`, which
+We used PicoCLI to set up the CLI. Wrapper code around PicoCLI lives in
+`CliOptions.java`, which
 tracks what options the user specifies through the CLI.
-The CLI's business logic lives in `CliController.java` (decides which branch to execute based on the
+The CLI's business logic lives in `CliController.java` (decides which branch to
+execute based on the
 options).
-We used JFlex to generate our lexer. The specification lives in `src/main/jflex/lexer.jflex`.
-The `CliController` directly instantiates a Lexer on the input stream and writes token-by-token the
+We used JFlex to generate our lexer. The specification lives in
+`src/main/jflex/lexer.jflex`.
+The `CliController` directly instantiates a Lexer on the input stream and writes
+token-by-token the
 lexed output, breaking on error.
 
 Then, we began work building the lexer. Using Prof. Myers' flex file as a
@@ -50,8 +60,10 @@ Meanwhile, we decided to write a few tests for a few sample eta programs.
 
 ### Lexer
 
-Each different token variant is a record class that extends the sealed `Token` interface.
-This allows us to granularly specify what attributes the different tokens have while letting us take
+Each different token variant is a record class that extends the sealed `Token`
+interface.
+This allows us to granularly specify what attributes the different tokens have
+while letting us take
 advantage of modern Java's exhaustiveness checker (and pattern matching).
 
 ### Architecture
@@ -67,7 +79,8 @@ We also copied over the CS 2112 Maybe into our codebase. -->
 
 ### Algorithms and implementation challenges
 
-Much of the difficulty for this stage of the assignment centered on bootstrapping the repository
+Much of the difficulty for this stage of the assignment centered on
+bootstrapping the repository
 with an efficient structure and good tooling to make future projects easier.
 
 ## Testing
@@ -96,24 +109,32 @@ tokens and edge cases. The purpose of each test case is documented in `TODO`.
 
 We broke the assignment into three main tasks:
 
-1. Environment work (writing the Dockerfile, CLI, and test harness; starting the
+1. Environment work (writing the Dockerfile, CLI, and test harness;
+   starting/bootstrapping the
    repo)
 2. Writing the lexer (i.e. using a lexer generator)
 3. Identifying ambiguities and writing corresponding tests
 
-We completed the majority of the work for this project in work session where 3-4
-members were physically present in the same room. This gave us the luxury of
-pair-programming the core parts of the lexer.
+Beginning step 2 depends on the partial completion of step 1. After these
+initial blocks of work, the rest of
+the project can be completed independently; the lexer is updated as tests are
+made, and the Dockerfile for Java 25 is made to work with the given `eth` test
+harness.
 
-As a group, we bootstrapped the repo with Java 25, Gradle, JFlex, CUP, and
-PicoCLI. Together we combed through the eta specification and added all the
-token types and possible ambiguities into a Google document.
+With this in mind, we decided to complete the
+majority of the initial work in work sessions where 3-4
+members were physically present in the same room. This allowed us to
+pair-program the core parts of the assignment so that all group members are
+capable of working on their own time.
 
-Then, we began work building the lexer. Using Prof. Myers' flex file as a
-reference, we first created a skeleton Flex file.
+These initial sessions consisted of:
 
-From here, we moved the tokentypes into the flex file.
-Meanwhile, we decided to write a few tests for a few sample eta programs.
+- Bootstrapping the repo with Java 25, Gradle, JFlex, CUP, and
+  PicoCLI.
+- Combing through the eta specification and added all the
+  token types into a Google document.
+- Creating a skeleton flex file based on Prof. Myers' flex file as a
+  reference, then filling it in
 
 ## AI usage
 
