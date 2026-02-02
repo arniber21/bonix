@@ -8,9 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import picocli.CommandLine;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
@@ -20,14 +18,29 @@ import static org.junit.jupiter.api.Assertions.*;
 public class LexingTests {
     private Path tempDir;
 
-    /// List of sample programs with expected outputs
+    /**
+     * Returns a stream of pairs of paths. The left of the pair is the input file, and the right is the expected output.
+     *
+     * @return Stream of pairs (PathToInputFile, PathToExpectedOutput)
+     */
     static Stream<Pair<Path, Path>> samplePrograms() {
-        return Stream.of(
-                Pair.create(TestResources.EXAMPLES.resolve("hello.eta"), TestResources.EXAMPLES.resolve("hello.expected")),
-                Pair.create(TestResources.EXAMPLES.resolve("arrays.eta"), TestResources.EXAMPLES.resolve("arrays.expected")),
-                Pair.create(TestResources.EXAMPLES.resolve("fibonacci.eta"), TestResources.EXAMPLES.resolve("fibonacci.expected")),
-                Pair.create(TestResources.EXAMPLES.resolve("unicode.eta"), TestResources.EXAMPLES.resolve("unicode.expected"))
-        );
+        File[] tests = new File(TestResources.EXAMPLES.path()).listFiles();
+        Stream.Builder<Pair<Path, Path>> builder = Stream.builder();
+        if (tests == null) {
+            return builder.build();
+        }
+
+        for (File test : tests) {
+            if (test.isFile() && test.getName().endsWith(".eta")) {
+                String filename = test.getPath().substring(0, test.getPath().length() - 4);
+                String expected = filename + ".lexedsol";
+                File expectedFile = new File(expected);
+                if (expectedFile.exists()) {
+                    builder.add(Pair.create(test.toPath(), expectedFile.toPath()));
+                }
+            }
+        }
+        return builder.build();
     }
 
     @ParameterizedTest
@@ -35,14 +48,21 @@ public class LexingTests {
     public void testLexerOnSamplePrograms(Pair<Path, Path> testCase) throws IOException {
         Lexer lexer = new Lexer(new FileReader(testCase.getLeft().toFile()));
         BufferedReader reader = new BufferedReader(new FileReader(testCase.getRight().toFile()));
-
         while (true) {
             var token = lexer.nextToken();
-            String expectedToken = reader.readLine();
             if (token == null) break;
-            // Trim trailing spaces to avoid sensitivity to whitespace differences
-            assertEquals(token.toString().stripTrailing(), expectedToken.stripTrailing());
+
+            // compare char by char, better than line by line due to 1:1 string \n shenanigans
+            for (int actualChar : token.toString().toCharArray()) {
+                int expectedChar = reader.read();
+                assertEquals(expectedChar, actualChar);
+            }
+            
+            // skip the newline in the output file
+            reader.read();
         }
+
+        assertNull(reader.readLine(), "Output file has extra lines");
     }
 
     @ParameterizedTest
@@ -73,13 +93,17 @@ public class LexingTests {
         try (BufferedReader actualReader = new BufferedReader(new FileReader(outputFile.toFile()));
              BufferedReader expectedReader = new BufferedReader(new FileReader(testCase.getRight().toFile()))) {
 
-            String expectedLine;
             int lineNumber = 1;
-            while ((expectedLine = expectedReader.readLine()) != null) {
-                String actualLine = actualReader.readLine();
-                // Trim trailing spaces to avoid sensitivity to whitespace differences
-                assertEquals(expectedLine.stripTrailing(), actualLine.stripTrailing(), "Mismatch at line " + lineNumber);
-                lineNumber++;
+            while (true) {
+                int expectedChar = expectedReader.read();
+                int actualChar = actualReader.read();
+                assertEquals(expectedChar, actualChar, "Mismatch at line " + lineNumber);
+                
+                if (actualChar == '\n') {
+                    lineNumber++;
+                } else if (actualChar == -1) {
+                    break;
+                }
             }
 
             assertNull(actualReader.readLine(), "Output file has extra lines");
