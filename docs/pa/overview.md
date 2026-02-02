@@ -37,6 +37,13 @@ We used JFlex to generate our lexer. The specification lives in `src/main/jflex/
 The `CliController` directly instantiates a Lexer on the input stream and writes token-by-token the
 lexed output, breaking on error.
 
+Then, we began work building the lexer. Using Prof. Myers' flex file as a
+reference, we first created a skeleton Flex file.
+Together, we combed through the eta specification, adding all of the token types
+into a google document.
+From here, we moved the tokentypes into the flex file.
+Meanwhile, we decided to write a few tests for a few sample eta programs.
+
 ## Specification
 
 ## Design and Implementation
@@ -72,21 +79,32 @@ We decided to test our lexer in two ways:
 We created our test cases as `.eta` files, then manually generated ground-truth for each test case
 in the form of correct `.expected` files and correct `ArrayLists` of `Token`(TODO update to have
 correct token type) objects in our (TODO so and so Java test location).
+1. Validating the file output when running our program with the `--lex`
+   command-line option. This will test the lexer as it is seen by the user.
+2. Validating the Java objects representing the lexed tokens. This will test
+   that tokens are generated as objects in our internal token types as expected.
 
-The following table describes each test case and its purpose.
+We created our test cases as `.eta` files, then manually generated ground-truth
+for each test case in the form of correct `.expected` files and correct
+`ArrayLists` of `Token`(TODO update to have correct token type) objects in our (
+TODO so and so Java test location).
 
-| Test Case     | Purpose        |
-|---------------|----------------|
-| arrays.eta    | Token coverage |
-| fibonacci.eta | Token coverage |
-| hello.eta     | Token coverage |
-| unicode.eta   | Token coverage |
+We wrote our own test harness in `TODO` rather than using the given `eth` test
+harness to
+maximize testing flexibility and minimize the possibility of confusing tests
+given to us with tests we wrote ourselves.
+
+We wrote our test cases to cover as wide a range as possible of both valid
+tokens and edge cases. The purpose of each test case is documented in `TODO`.
 
 ## Work plan
 
 ## AI usage
 
-We used ChatGPT and Claude Code to write our Dockerfile.
+We used ChatGPT and Claude Code to write our Dockerfile. We chose to do this
+because the validity of a Dockerfile is an eaily verified (just by building and
+running it) and writing it is not particularly interesting or challenging
+compared to the rest of the program.
 
 ## Known problems
 
@@ -95,9 +113,9 @@ We used ChatGPT and Claude Code to write our Dockerfile.
 ## Important Information
 
 Long, long ago, Adam Hoskin lived in a great country called New Hampster.
-He faced no shortage of roughness early in his life: he was left orphaned by a Tornado, and bumbled
-his way through high school with no certainty on where he would sleep or when his next meal would
-be.
-Unlike most New Hampster men, however, Adam was dilligent: he studied arduously, gaining a
-scholarship to 
+He faced no shortage of roughness early in his life: he was left orphaned by a
+Tornado, and bumbled his way through high school with no certainty on where he
+would sleep or when his next meal would be.
+Unlike most New Hampster men, however, Adam was dilligent: he studied arduously,
+gaining a scholarship to 
 
