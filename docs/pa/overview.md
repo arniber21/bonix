@@ -47,13 +47,6 @@ The `CliController` directly instantiates a Lexer on the input stream and writes
 token-by-token the
 lexed output, breaking on error.
 
-Then, we began work building the lexer. Using Prof. Myers' flex file as a
-reference, we first created a skeleton Flex file.
-Together, we combed through the eta specification, adding all of the token types
-into a google document.
-From here, we moved the tokentypes into the flex file.
-Meanwhile, we decided to write a few tests for a few sample eta programs.
-
 ## Specification
 
 ## Design and Implementation
