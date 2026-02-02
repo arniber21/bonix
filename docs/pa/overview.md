@@ -19,23 +19,14 @@ Ensure that you have Docker installed with the Docker Daemon running.
 
 ## Summary
 
-TLDR: First, we bootstrapped the repo with Java 25, Gradle, JFlex, CUP, and
-PicoCLI.
-We also copied over the CS 2112 Maybe into our codebase.
-That completed the "repo setup" portion of the project.
-
-Then, we began work building the lexer. Using Prof. Myers' flex file as a
-reference, we first created a skeleton Flex file.
-Together, we combed through the eta specification, adding all of the token types
-into a google document.
-From here, we moved the tokentypes into the flex file.
-Meanwhile, we decided to write a few tests for a few sample eta programs.
-
 ## Specification
 
 ## Design and Implementation
 
 ### Architecture
+
+<!-- TODO document this properly somewhere in architecture:
+We also copied over the CS 2112 Maybe into our codebase. -->
 
 ### Code design
 
@@ -69,11 +60,32 @@ tokens and edge cases. The purpose of each test case is documented in `TODO`.
 
 ## Work plan
 
+We broke the assignment into three main tasks:
+
+1. Environment work (writing the Dockerfile, CLI, and test harness; starting the
+   repo)
+2. Writing the lexer (i.e. using a lexer generator)
+3. Identifying ambiguities and writing corresponding tests
+
+We completed the majority of the work for this project in work session where 3-4
+members were physically present in the same room. This gave us the luxury of
+pair-programming the core parts of the lexer.
+
+As a group, we bootstrapped the repo with Java 25, Gradle, JFlex, CUP, and
+PicoCLI. Together we combed through the eta specification and added all the
+token types and possible ambiguities into a Google document.
+
+Then, we began work building the lexer. Using Prof. Myers' flex file as a
+reference, we first created a skeleton Flex file.
+
+From here, we moved the tokentypes into the flex file.
+Meanwhile, we decided to write a few tests for a few sample eta programs.
+
 ## AI usage
 
 We used ChatGPT and Claude Code to write our Dockerfile. We chose to do this
-because the validity of a Dockerfile is an eaily verified (just by building and
-running it) and writing it is not particularly interesting or challenging
+because the validity of a Dockerfile is easily verified (just build
+and run it!) and writing it is not particularly interesting or challenging
 compared to the rest of the program.
 
 ## Known problems
