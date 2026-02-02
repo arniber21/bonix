@@ -52,14 +52,10 @@ public class LexingTests {
             var token = lexer.nextToken();
             if (token == null) break;
 
-            // compare char by char, better than line by line due to 1:1 string \n shenanigans
-            for (int actualChar : token.toString().toCharArray()) {
-                int expectedChar = reader.read();
-                assertEquals(expectedChar, actualChar);
-            }
-            
-            // skip the newline in the output file
-            reader.read();
+            String actualLine = token.toString();
+            String expectedLine = reader.readLine();
+
+            assertEquals(expectedLine, actualLine);
         }
 
         assertNull(reader.readLine(), "Output file has extra lines");
@@ -93,17 +89,12 @@ public class LexingTests {
         try (BufferedReader actualReader = new BufferedReader(new FileReader(outputFile.toFile()));
              BufferedReader expectedReader = new BufferedReader(new FileReader(testCase.getRight().toFile()))) {
 
+            String expectedLine;
             int lineNumber = 1;
-            while (true) {
-                int expectedChar = expectedReader.read();
-                int actualChar = actualReader.read();
-                assertEquals(expectedChar, actualChar, "Mismatch at line " + lineNumber);
-                
-                if (actualChar == '\n') {
-                    lineNumber++;
-                } else if (actualChar == -1) {
-                    break;
-                }
+            while ((expectedLine = expectedReader.readLine()) != null) {
+                String actualLine = actualReader.readLine();
+                assertEquals(expectedLine, actualLine, "Mismatch at line " + lineNumber);
+                lineNumber++;
             }
 
             assertNull(actualReader.readLine(), "Output file has extra lines");
