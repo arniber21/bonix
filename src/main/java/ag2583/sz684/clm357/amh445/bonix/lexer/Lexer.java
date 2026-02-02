@@ -18,6 +18,7 @@ public class Lexer {
   public static final int YYINITIAL = 0;
   public static final int STRING = 2;
   public static final int CHARACTER = 4;
+  public static final int ERROR = 6;
 
   /**
    * ZZ_LEXSTATE[l] is the state in the DFA for the lexical state l
@@ -26,7 +27,7 @@ public class Lexer {
    * l is of the form l = 2*k, k a non negative integer
    */
   private static final int ZZ_LEXSTATE[] = {
-     0,  0,  1,  1,  2, 2
+     0,  0,  1,  1,  2,  2,  3, 3
   };
 
   /**
@@ -97,7 +98,7 @@ public class Lexer {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\3\0\1\1\1\2\1\3\1\4\1\5\1\6\1\7"+
+    "\4\0\1\1\1\2\1\3\1\4\1\5\1\6\1\7"+
     "\1\10\1\11\1\12\1\13\1\14\1\15\1\16\2\17"+
     "\1\20\1\21\1\22\1\23\1\24\1\25\1\26\1\27"+
     "\1\30\11\25\1\31\1\32\1\33\1\34\1\35\1\1"+
@@ -109,7 +110,7 @@ public class Lexer {
     "\1\67\2\25\1\70\1\71\1\72\1\73\1\74";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[106];
+    int [] result = new int[107];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -134,23 +135,23 @@ public class Lexer {
   private static final int [] ZZ_ROWMAP = zzUnpackRowMap();
 
   private static final String ZZ_ROWMAP_PACKED_0 =
-    "\0\0\0\61\0\142\0\223\0\223\0\304\0\223\0\223"+
-    "\0\223\0\223\0\223\0\223\0\365\0\223\0\223\0\223"+
-    "\0\u0126\0\223\0\u0157\0\223\0\223\0\u0188\0\u01b9\0\u01ea"+
-    "\0\u021b\0\223\0\223\0\223\0\u024c\0\u027d\0\u02ae\0\u02df"+
-    "\0\u0310\0\u0341\0\u0372\0\u03a3\0\u03d4\0\223\0\223\0\223"+
-    "\0\u0405\0\223\0\u0436\0\223\0\223\0\u0467\0\223\0\u0498"+
-    "\0\u04c9\0\223\0\223\0\223\0\u04fa\0\u052b\0\u055c\0\u021b"+
-    "\0\u058d\0\u05be\0\u05ef\0\u0620\0\u0651\0\u0682\0\223\0\223"+
-    "\0\223\0\223\0\223\0\223\0\u06b3\0\223\0\223\0\223"+
-    "\0\223\0\223\0\223\0\u06e4\0\223\0\u0715\0\u0746\0\u0777"+
-    "\0\u07a8\0\u021b\0\u07d9\0\u080a\0\u083b\0\u021b\0\u086c\0\u089d"+
-    "\0\u08ce\0\u021b\0\u021b\0\u08ff\0\u0930\0\u0961\0\u021b\0\u0992"+
-    "\0\u09c3\0\u09f4\0\u021b\0\u0a25\0\u0a56\0\u021b\0\223\0\223"+
-    "\0\u021b\0\u021b";
+    "\0\0\0\61\0\142\0\223\0\304\0\304\0\365\0\304"+
+    "\0\304\0\304\0\304\0\304\0\304\0\u0126\0\304\0\304"+
+    "\0\304\0\u0157\0\304\0\u0188\0\304\0\304\0\u01b9\0\u01ea"+
+    "\0\u021b\0\u024c\0\304\0\304\0\304\0\u027d\0\u02ae\0\u02df"+
+    "\0\u0310\0\u0341\0\u0372\0\u03a3\0\u03d4\0\u0405\0\304\0\304"+
+    "\0\304\0\u0436\0\304\0\u0467\0\304\0\304\0\u0498\0\304"+
+    "\0\u04c9\0\u04fa\0\304\0\304\0\304\0\u052b\0\u055c\0\u058d"+
+    "\0\u024c\0\u05be\0\u05ef\0\u0620\0\u0651\0\u0682\0\u06b3\0\304"+
+    "\0\304\0\304\0\304\0\304\0\304\0\u06e4\0\304\0\304"+
+    "\0\304\0\304\0\304\0\304\0\u0715\0\304\0\u0746\0\u0777"+
+    "\0\u07a8\0\u07d9\0\u024c\0\u080a\0\u083b\0\u086c\0\u024c\0\u089d"+
+    "\0\u08ce\0\u08ff\0\u024c\0\u024c\0\u0930\0\u0961\0\u0992\0\u024c"+
+    "\0\u09c3\0\u09f4\0\u0a25\0\u024c\0\u0a56\0\u0a87\0\u024c\0\304"+
+    "\0\304\0\u024c\0\u024c";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[106];
+    int [] result = new int[107];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -173,68 +174,68 @@ public class Lexer {
   private static final int [] ZZ_TRANS = zzUnpacktrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\1\4\4\5\1\6\1\7\1\10\1\11\1\12\1\13"+
-    "\1\14\1\15\1\16\1\17\1\20\1\21\1\22\1\23"+
-    "\1\24\1\25\1\26\1\27\1\30\2\31\1\32\1\4"+
-    "\1\33\1\34\1\31\1\35\1\36\1\37\2\31\1\40"+
-    "\1\41\2\31\1\42\1\31\1\43\1\44\1\45\1\31"+
-    "\1\46\1\47\1\50\1\51\3\4\2\51\1\52\24\51"+
-    "\1\53\25\51\1\54\3\4\2\54\1\4\2\54\1\55"+
-    "\21\54\1\56\25\54\107\0\1\57\61\0\1\60\51\0"+
-    "\1\61\61\0\2\23\64\0\1\62\60\0\1\63\60\0"+
-    "\1\64\43\0\1\31\7\0\2\31\5\0\2\31\3\0"+
-    "\21\31\14\0\1\31\7\0\2\31\5\0\2\31\3\0"+
-    "\12\31\1\65\6\31\14\0\1\31\7\0\2\31\5\0"+
-    "\2\31\3\0\10\31\1\66\10\31\14\0\1\31\7\0"+
-    "\2\31\5\0\2\31\3\0\1\31\1\67\17\31\14\0"+
-    "\1\31\7\0\2\31\5\0\2\31\3\0\4\31\1\70"+
-    "\4\31\1\71\7\31\14\0\1\31\7\0\2\31\5\0"+
-    "\2\31\3\0\3\31\1\72\15\31\14\0\1\31\7\0"+
-    "\2\31\5\0\2\31\3\0\3\31\1\73\15\31\14\0"+
-    "\1\31\7\0\2\31\5\0\2\31\3\0\13\31\1\74"+
-    "\5\31\14\0\1\31\7\0\2\31\5\0\2\31\3\0"+
-    "\14\31\1\75\4\31\14\0\1\31\7\0\2\31\5\0"+
-    "\2\31\3\0\6\31\1\76\12\31\3\0\1\51\3\0"+
-    "\2\51\1\0\24\51\1\0\25\51\6\0\1\77\24\0"+
-    "\1\100\5\0\1\101\4\0\1\102\1\0\1\103\1\0"+
-    "\1\104\2\0\1\105\14\0\1\106\21\0\1\107\5\0"+
-    "\1\110\4\0\1\111\1\0\1\112\1\0\1\113\2\0"+
-    "\1\114\32\0\1\115\31\0\2\61\1\5\1\116\55\61"+
-    "\11\0\1\31\7\0\2\31\5\0\2\31\3\0\12\31"+
-    "\1\117\6\31\14\0\1\31\7\0\2\31\5\0\2\31"+
-    "\3\0\14\31\1\120\4\31\14\0\1\31\7\0\2\31"+
-    "\5\0\2\31\3\0\10\31\1\121\10\31\14\0\1\31"+
-    "\7\0\2\31\5\0\2\31\3\0\15\31\1\122\3\31"+
-    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\11\31"+
-    "\1\123\7\31\14\0\1\31\7\0\2\31\5\0\2\31"+
-    "\3\0\15\31\1\124\3\31\14\0\1\31\7\0\2\31"+
-    "\5\0\2\31\3\0\16\31\1\125\2\31\14\0\1\31"+
-    "\7\0\2\31\5\0\2\31\3\0\3\31\1\126\15\31"+
-    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\7\31"+
-    "\1\127\11\31\61\0\1\130\60\0\1\131\4\0\1\5"+
-    "\67\0\1\31\7\0\2\31\5\0\2\31\3\0\10\31"+
-    "\1\132\10\31\14\0\1\31\7\0\2\31\5\0\2\31"+
-    "\3\0\3\31\1\133\15\31\14\0\1\31\7\0\2\31"+
-    "\5\0\2\31\3\0\14\31\1\134\4\31\14\0\1\31"+
-    "\7\0\2\31\5\0\2\31\3\0\5\31\1\135\13\31"+
-    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\16\31"+
-    "\1\136\2\31\14\0\1\31\7\0\2\31\5\0\2\31"+
-    "\3\0\3\31\1\137\15\31\14\0\1\31\7\0\2\31"+
-    "\5\0\2\31\3\0\10\31\1\140\10\31\24\0\2\141"+
-    "\5\0\1\141\5\0\4\141\40\0\2\142\5\0\1\142"+
-    "\5\0\4\142\30\0\1\31\7\0\2\31\5\0\2\31"+
-    "\3\0\3\31\1\143\15\31\14\0\1\31\7\0\2\31"+
-    "\5\0\2\31\3\0\15\31\1\144\3\31\14\0\1\31"+
-    "\7\0\2\31\5\0\2\31\3\0\13\31\1\145\5\31"+
-    "\14\0\1\31\7\0\2\31\5\0\2\31\3\0\3\31"+
-    "\1\146\15\31\24\0\2\141\5\0\1\141\5\0\4\141"+
-    "\16\0\1\147\21\0\2\142\5\0\1\142\5\0\4\142"+
-    "\16\0\1\150\11\0\1\31\7\0\2\31\5\0\2\31"+
-    "\3\0\6\31\1\151\12\31\14\0\1\31\7\0\2\31"+
-    "\5\0\2\31\3\0\11\31\1\152\7\31\3\0";
+    "\1\5\4\6\1\7\1\10\1\11\1\12\1\13\1\14"+
+    "\1\15\1\16\1\17\1\20\1\21\1\22\1\23\1\24"+
+    "\1\25\1\26\1\27\1\30\1\31\2\32\1\33\1\5"+
+    "\1\34\1\35\1\32\1\36\1\37\1\40\2\32\1\41"+
+    "\1\42\2\32\1\43\1\32\1\44\1\45\1\46\1\32"+
+    "\1\47\1\50\1\51\1\52\3\5\2\52\1\53\24\52"+
+    "\1\54\25\52\1\55\3\5\2\55\1\5\2\55\1\56"+
+    "\21\55\1\57\25\55\61\6\107\0\1\60\61\0\1\61"+
+    "\51\0\1\62\61\0\2\24\64\0\1\63\60\0\1\64"+
+    "\60\0\1\65\43\0\1\32\7\0\2\32\5\0\2\32"+
+    "\3\0\21\32\14\0\1\32\7\0\2\32\5\0\2\32"+
+    "\3\0\12\32\1\66\6\32\14\0\1\32\7\0\2\32"+
+    "\5\0\2\32\3\0\10\32\1\67\10\32\14\0\1\32"+
+    "\7\0\2\32\5\0\2\32\3\0\1\32\1\70\17\32"+
+    "\14\0\1\32\7\0\2\32\5\0\2\32\3\0\4\32"+
+    "\1\71\4\32\1\72\7\32\14\0\1\32\7\0\2\32"+
+    "\5\0\2\32\3\0\3\32\1\73\15\32\14\0\1\32"+
+    "\7\0\2\32\5\0\2\32\3\0\3\32\1\74\15\32"+
+    "\14\0\1\32\7\0\2\32\5\0\2\32\3\0\13\32"+
+    "\1\75\5\32\14\0\1\32\7\0\2\32\5\0\2\32"+
+    "\3\0\14\32\1\76\4\32\14\0\1\32\7\0\2\32"+
+    "\5\0\2\32\3\0\6\32\1\77\12\32\3\0\1\52"+
+    "\3\0\2\52\1\0\24\52\1\0\25\52\6\0\1\100"+
+    "\24\0\1\101\5\0\1\102\4\0\1\103\1\0\1\104"+
+    "\1\0\1\105\2\0\1\106\14\0\1\107\21\0\1\110"+
+    "\5\0\1\111\4\0\1\112\1\0\1\113\1\0\1\114"+
+    "\2\0\1\115\32\0\1\116\31\0\2\62\1\6\1\117"+
+    "\55\62\11\0\1\32\7\0\2\32\5\0\2\32\3\0"+
+    "\12\32\1\120\6\32\14\0\1\32\7\0\2\32\5\0"+
+    "\2\32\3\0\14\32\1\121\4\32\14\0\1\32\7\0"+
+    "\2\32\5\0\2\32\3\0\10\32\1\122\10\32\14\0"+
+    "\1\32\7\0\2\32\5\0\2\32\3\0\15\32\1\123"+
+    "\3\32\14\0\1\32\7\0\2\32\5\0\2\32\3\0"+
+    "\11\32\1\124\7\32\14\0\1\32\7\0\2\32\5\0"+
+    "\2\32\3\0\15\32\1\125\3\32\14\0\1\32\7\0"+
+    "\2\32\5\0\2\32\3\0\16\32\1\126\2\32\14\0"+
+    "\1\32\7\0\2\32\5\0\2\32\3\0\3\32\1\127"+
+    "\15\32\14\0\1\32\7\0\2\32\5\0\2\32\3\0"+
+    "\7\32\1\130\11\32\61\0\1\131\60\0\1\132\4\0"+
+    "\1\6\67\0\1\32\7\0\2\32\5\0\2\32\3\0"+
+    "\10\32\1\133\10\32\14\0\1\32\7\0\2\32\5\0"+
+    "\2\32\3\0\3\32\1\134\15\32\14\0\1\32\7\0"+
+    "\2\32\5\0\2\32\3\0\14\32\1\135\4\32\14\0"+
+    "\1\32\7\0\2\32\5\0\2\32\3\0\5\32\1\136"+
+    "\13\32\14\0\1\32\7\0\2\32\5\0\2\32\3\0"+
+    "\16\32\1\137\2\32\14\0\1\32\7\0\2\32\5\0"+
+    "\2\32\3\0\3\32\1\140\15\32\14\0\1\32\7\0"+
+    "\2\32\5\0\2\32\3\0\10\32\1\141\10\32\24\0"+
+    "\2\142\5\0\1\142\5\0\4\142\40\0\2\143\5\0"+
+    "\1\143\5\0\4\143\30\0\1\32\7\0\2\32\5\0"+
+    "\2\32\3\0\3\32\1\144\15\32\14\0\1\32\7\0"+
+    "\2\32\5\0\2\32\3\0\15\32\1\145\3\32\14\0"+
+    "\1\32\7\0\2\32\5\0\2\32\3\0\13\32\1\146"+
+    "\5\32\14\0\1\32\7\0\2\32\5\0\2\32\3\0"+
+    "\3\32\1\147\15\32\24\0\2\142\5\0\1\142\5\0"+
+    "\4\142\16\0\1\150\21\0\2\143\5\0\1\143\5\0"+
+    "\4\143\16\0\1\151\11\0\1\32\7\0\2\32\5\0"+
+    "\2\32\3\0\6\32\1\152\12\32\14\0\1\32\7\0"+
+    "\2\32\5\0\2\32\3\0\11\32\1\153\7\32\3\0";
 
   private static int [] zzUnpacktrans() {
-    int [] result = new int[2695];
+    int [] result = new int[2744];
     int offset = 0;
     offset = zzUnpacktrans(ZZ_TRANS_PACKED_0, offset, result);
     return result;
@@ -277,14 +278,14 @@ public class Lexer {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\3\0\2\11\1\1\6\11\1\1\3\11\1\1\1\11"+
+    "\4\0\2\11\1\1\6\11\1\1\3\11\1\1\1\11"+
     "\1\1\2\11\4\1\3\11\11\1\3\11\1\1\1\11"+
     "\1\1\2\11\1\1\1\11\1\0\1\1\3\11\12\1"+
     "\6\11\1\0\6\11\1\0\1\11\12\1\2\0\7\1"+
     "\2\0\4\1\2\11\2\1";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[106];
+    int [] result = new int[107];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -454,7 +455,8 @@ public class Lexer {
                         .replace("\t", "\\t")
                         .replace("\r", "\\r")
                         .replace("\f", "\\f")
-                        .replace("\"", "\\\"");
+                        .replace("\"", "\\\"")
+                        .replace("\'", "\\'");
             }
         }
 
@@ -473,6 +475,7 @@ public class Lexer {
                     case '\f' -> "\\f";
                     case '\\' -> "\\\\";
                     case '\'' -> "\\'";
+                    case '\"' -> "\\\"";
                     default -> String.valueOf(c);
                 };
             }
@@ -646,15 +649,6 @@ public class Lexer {
             @Override
             public String toString() {
                 return line() + ":" + column() + " error:" + message;
-            }
-        }
-
-        record IntegerError(int line, int column) implements Token {
-            public String tokenName() { return "error"; }
-
-            @Override
-            public String toString() {
-                return line() + ":" + column() + " error: Invalid Integer Constant";
             }
         }
     }
@@ -1103,8 +1097,9 @@ public class Lexer {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            { return new Token.LexError(line(), col(),
-                                   "Illegal character <"+yytext()+">");
+            { yybegin(ERROR);
+                                    return new Token.LexError(line(), col(),
+                                   "illegal character <"+yytext()+">");
             }
           // fall through
           case 61: break;
@@ -1175,11 +1170,12 @@ public class Lexer {
           case 74: break;
           case 15:
             { try {
-              return new Token.IntegerLiteral(line(), col(),
+                return new Token.IntegerLiteral(line(), col(),
                          Long.parseLong(yytext()));
-          } catch (NumberFormatException e) {
-              return new Token.IntegerError(line(), col());
-          }
+            } catch (NumberFormatException e) {
+                yybegin(ERROR);
+                return new Token.LexError(line(), col(), "invalid integer literal");
+            }
             }
           // fall through
           case 75: break;
@@ -1262,14 +1258,14 @@ public class Lexer {
           case 90: break;
           case 31:
             { if (tooManyCharacters) {
-                                yybegin(YYINITIAL);
                                 tooManyCharacters = false;
                                 characterExists = false;
-                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
+                                yybegin(ERROR);
+                                return new Token.LexError(charStartLine, charStartCol, "invalid character literal");
                             }
                             if (!characterExists) {
-                                yybegin(YYINITIAL);
-                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
+                                yybegin(ERROR);
+                                return new Token.LexError(charStartLine, charStartCol, "empty character literal");
                             }
                             yybegin(YYINITIAL);
                             return new Token.CharacterLiteral(charStartLine, charStartCol,
@@ -1409,11 +1405,13 @@ public class Lexer {
                                        if (m.matches()) {
                                            String hex = m.group(1);
                                            if (hex.length() > 6) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            int codePoint = Integer.parseInt(hex, 16);
                                            if (codePoint > MAX_UNICODE) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            string.append((char) codePoint);
                                        }
@@ -1427,11 +1425,13 @@ public class Lexer {
                                        if (m.matches()) {
                                            String hex = m.group(1);
                                            if (hex.length() > 6) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            int codePoint = Integer.parseInt(hex, 16);
-                                           if (codePoint > MAX_UNICODE) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           if (codePoint > MAX_UNICODE) { 
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            setChr((char) codePoint);
                                        }

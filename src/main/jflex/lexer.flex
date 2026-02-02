@@ -105,7 +105,8 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
                         .replace("\t", "\\t")
                         .replace("\r", "\\r")
                         .replace("\f", "\\f")
-                        .replace("\"", "\\\"");
+                        .replace("\"", "\\\"")
+                        .replace("\'", "\\'");
             }
         }
 
@@ -124,6 +125,7 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
                     case '\f' -> "\\f";
                     case '\\' -> "\\\\";
                     case '\'' -> "\\'";
+                    case '\"' -> "\\\"";
                     default -> String.valueOf(c);
                 };
             }
@@ -299,15 +301,6 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
                 return line() + ":" + column() + " error:" + message;
             }
         }
-
-        record IntegerError(int line, int column) implements Token {
-            public String tokenName() { return "error"; }
-
-            @Override
-            public String toString() {
-                return line() + ":" + column() + " error: Invalid Integer Constant";
-            }
-        }
     }
 
     private int line() { return yyline + 1; }
@@ -354,6 +347,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 %state STRING
 %state CHARACTER
+%state ERROR
 %%
 
 /* keywords */
@@ -374,13 +368,16 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
     {Identifier}  { return new Token.Identifier(line(), col(), yytext()); }
 
     /* literals */
-    {Integer}     { try {
-              return new Token.IntegerLiteral(line(), col(),
+    {Integer}     { 
+            try {
+                return new Token.IntegerLiteral(line(), col(),
                          Long.parseLong(yytext()));
-          } catch (NumberFormatException e) {
-              return new Token.IntegerError(line(), col());
-          } }
-    \"      { string.setLength(0); stringStartLine = line(); stringStartCol = col(); yybegin(STRING); }
+            } catch (NumberFormatException e) {
+                yybegin(ERROR);
+                return new Token.LexError(line(), col(), "invalid integer literal");
+            } 
+      }
+    \"      { string.setLength(0); stringStartLine = line(); stringStartCol = col(); yybegin(STRING);}
     \'      { charStartLine = line(); charStartCol = col(); yybegin(CHARACTER);}
 
     /* operators */
@@ -426,11 +423,13 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                        if (m.matches()) {
                                            String hex = m.group(1);
                                            if (hex.length() > 6) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            int codePoint = Integer.parseInt(hex, 16);
                                            if (codePoint > MAX_UNICODE) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            string.append((char) codePoint);
                                        }
@@ -447,14 +446,14 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 <CHARACTER> {
     \'                    {
                             if (tooManyCharacters) {
-                                yybegin(YYINITIAL);
                                 tooManyCharacters = false;
                                 characterExists = false;
-                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
+                                yybegin(ERROR);
+                                return new Token.LexError(charStartLine, charStartCol, "invalid character literal");
                             }
                             if (!characterExists) {
-                                yybegin(YYINITIAL);
-                                return new Token.LexError(charStartLine, charStartCol, "Invalid character constant");
+                                yybegin(ERROR);
+                                return new Token.LexError(charStartLine, charStartCol, "empty character literal");
                             }
                             yybegin(YYINITIAL);
                             return new Token.CharacterLiteral(charStartLine, charStartCol,
@@ -467,11 +466,13 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                        if (m.matches()) {
                                            String hex = m.group(1);
                                            if (hex.length() > 6) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            int codePoint = Integer.parseInt(hex, 16);
-                                           if (codePoint > MAX_UNICODE) {
-                                                return new Token.LexError(stringStartLine, stringStartCol, "Invalid escape sequence");
+                                           if (codePoint > MAX_UNICODE) { 
+                                               yybegin(ERROR);
+                                               return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            setChr((char) codePoint);
                                        }
@@ -485,6 +486,11 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
     [^\f\t\n\r\"\\]                { setChr(yycharat(0)); }
 }
 
+<ERROR> {
+[^]                               { /* ignore */}
+}
+
 /* error fallback */
-[^]                              { return new Token.LexError(line(), col(),
-                                   "Illegal character <"+yytext()+">"); }
+[^]                              {  yybegin(ERROR);
+                                    return new Token.LexError(line(), col(),
+                                   "illegal character <"+yytext()+">"); }
