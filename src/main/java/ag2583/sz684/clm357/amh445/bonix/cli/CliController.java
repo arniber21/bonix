@@ -1,8 +1,11 @@
 package ag2583.sz684.clm357.amh445.bonix.cli;
 
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
-
-import java.io.*;
+import java.io.BufferedWriter;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -25,7 +28,8 @@ public class CliController {
                 System.out.println("Processing: " + sourceFile);
             }
 
-            boolean fileSuccess = options.isLexOnly() ? runLexPhase(sourceFile, options) : runFullCompilation(sourceFile, options);
+            boolean fileSuccess = options.isLexOnly() ? runLexPhase(sourceFile, options)
+                : runFullCompilation(sourceFile, options);
 
             // super tuff bitwise and
             success &= fileSuccess;
@@ -41,7 +45,9 @@ public class CliController {
         try {
             Path outputFile = createLexedOutputPath(sourceFile, options.getDiagnosticDir());
 
-            try (FileReader reader = new FileReader(sourceFile.toFile()); BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile.toFile()))) {
+            try (FileReader reader = new FileReader(
+                sourceFile.toFile()); BufferedWriter writer = new BufferedWriter(
+                new FileWriter(outputFile.toFile()))) {
 
                 Lexer lexer = new Lexer(reader);
                 var token = lexer.nextToken();
@@ -75,7 +81,8 @@ public class CliController {
     /// Bo Nix
     private boolean runFullCompilation(Path sourceFile, CliOptions options) {
         if (options.isVerbose()) {
-            System.out.println("Bo Nix will reunite with his father Adam Hoskin when he finds the promsied land.");
+            System.out.println(
+                "Bo Nix will reunite with his father Adam Hoskin when he finds the promsied land.");
         }
         return true;
     }
