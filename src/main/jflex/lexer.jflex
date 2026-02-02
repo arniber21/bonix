@@ -348,76 +348,79 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 %%
 
 /* keywords */
-<YYINITIAL>    "if"          { return new Token.KeywordIf(line(), column()); }
-<YYINITIAL>    "int"          { return new Token.KeywordInt(line(), column()); }
-<YYINITIAL>    "bool"          { return new Token.KeywordBool(line(), column()); }
-<YYINITIAL>    "use"          { return new Token.KeywordUse(line(), column()); }
+<YYINITIAL>    "if"             { return new Token.KeywordIf(line(), column()); }
+<YYINITIAL>    "int"            { return new Token.KeywordInt(line(), column()); }
+<YYINITIAL>    "bool"           { return new Token.KeywordBool(line(), column()); }
+<YYINITIAL>    "use"            { return new Token.KeywordUse(line(), column()); }
 <YYINITIAL>    "while"          { return new Token.KeywordWhile(line(), column()); }
-<YYINITIAL>    "else"          { return new Token.KeywordElse(line(), column()); }
-<YYINITIAL>    "return"          { return new Token.KeywordReturn(line(), column()); }
-<YYINITIAL>    "length"          { return new Token.KeywordLength(line(), column()); }
-<YYINITIAL>    "true"          { return new Token.KeywordTrue(line(), column()); }
+<YYINITIAL>    "else"           { return new Token.KeywordElse(line(), column()); }
+<YYINITIAL>    "return"         { return new Token.KeywordReturn(line(), column()); }
+<YYINITIAL>    "length"         { return new Token.KeywordLength(line(), column()); }
+<YYINITIAL>    "true"           { return new Token.KeywordTrue(line(), column()); }
 <YYINITIAL>    "false"          { return new Token.KeywordFalse(line(), column()); }
-<YYINITIAL>    "_"          { return new Token.Underscore(line(), column()); }
+<YYINITIAL>    "_"              { return new Token.Underscore(line(), column()); }
 
 <YYINITIAL> {
     /* identifiers */
-    {Identifier}  { return new Token.Identifier(line(), column(), yytext()); }
+    {Identifier}    { return new Token.Identifier(line(), column(), yytext()); }
 
     /* literals */
-    {Integer}     { 
-            try {
-                return new Token.IntegerLiteral(line(), column(),
-                         Long.parseLong(yytext()));
-            } catch (NumberFormatException e) {
-                yybegin(ERROR);
-                return new Token.LexError(line(), column(), "invalid integer literal");
-            } 
-      }
-    \"      { string.setLength(0); stringStartLine = line(); stringStartCol = column(); yybegin(STRING);}
-    \'      { charStartLine = line(); charStartCol = column(); yybegin(CHARACTER);}
+    {Integer}       { 
+                        try {
+                            return new Token.IntegerLiteral(line(), column(),
+                                     Long.parseLong(yytext()));
+                        } catch (NumberFormatException e) {
+                            yybegin(ERROR);
+                            return new Token.LexError(line(), column(), "invalid integer literal");
+                        } 
+                    }
+    \"              { string.setLength(0); stringStartLine = line(); stringStartCol = column(); yybegin(STRING);}
+    \'              { charStartLine = line(); charStartCol = column(); yybegin(CHARACTER);}
 
     /* operators */
-    \!      { return new Token.OpNot(line(), column()); }
-    \*>>      { return new Token.OpHighMult(line(), column()); }
-    \*          { return new Token.OpTimes(line(), column()); }
-    \/          { return new Token.OpSlash(line(), column()); }
-    %             { return new Token.OpMod(line(), column()); }
-    \+          { return new Token.OpPlus(line(), column()); }
-    -          { return new Token.OpMinus(line(), column()); }
-    =          { return new Token.OpEquals(line(), column()); }
-    >=          { return new Token.OpGreaterEquals(line(), column()); }
-    >          { return new Token.OpGreaterThan(line(), column()); }
-    \<=          { return new Token.OpLessEquals(line(), column()); }
-    \<          { return new Token.OpLessThan(line(), column()); }
-    ==      { return new Token.OpDoubleEquals(line(), column()); }
-    \!=      { return new Token.OpNotEquals(line(), column()); }
-    &          { return new Token.OpAnd(line(), column()); }
-    \|          { return new Token.OpOr(line(), column()); }
-    :          { return new Token.Colon(line(), column()); }
-    ;          { return new Token.Semicolon(line(), column()); }
-    ,          { return new Token.Comma(line(), column()); }
-    \[ { return new Token.LeftBracket(line(), column()); }
-     ] { return new Token.RightBracket(line(), column()); }
-    \( { return new Token.LeftParen(line(), column()); }
-    \) { return new Token.RightParen(line(), column()); }
-    \{ { return new Token.LeftBrace(line(), column()); }
-    \} { return new Token.RightBrace(line(), column()); }
+    \!              { return new Token.OpNot(line(), column()); }
+    \*>>            { return new Token.OpHighMult(line(), column()); }
+    \*              { return new Token.OpTimes(line(), column()); }
+    \/              { return new Token.OpSlash(line(), column()); }
+    %               { return new Token.OpMod(line(), column()); }
+    \+              { return new Token.OpPlus(line(), column()); }
+    -               { return new Token.OpMinus(line(), column()); }
+    =               { return new Token.OpEquals(line(), column()); }
+    >=              { return new Token.OpGreaterEquals(line(), column()); }
+    >               { return new Token.OpGreaterThan(line(), column()); }
+    \<=             { return new Token.OpLessEquals(line(), column()); }
+    \<              { return new Token.OpLessThan(line(), column()); }
+    ==              { return new Token.OpDoubleEquals(line(), column()); }
+    \!=             { return new Token.OpNotEquals(line(), column()); }
+    &               { return new Token.OpAnd(line(), column()); }
+    \|              { return new Token.OpOr(line(), column()); }
+    :               { return new Token.Colon(line(), column()); }
+    ;               { return new Token.Semicolon(line(), column()); }
+    ,               { return new Token.Comma(line(), column()); }
+    \[              { return new Token.LeftBracket(line(), column()); }
+     ]              { return new Token.RightBracket(line(), column()); }
+    \(              { return new Token.LeftParen(line(), column()); }
+    \)              { return new Token.RightParen(line(), column()); }
+    \{              { return new Token.LeftBrace(line(), column()); }
+    \}              { return new Token.RightBrace(line(), column()); }
 
     /* comments and whitespace */
-    {EndOfLineComment} { /* ignore */ }
-    {Whitespace}  { /* ignore */ }
+    {EndOfLineComment}  { /* ignore */ }
+    {Whitespace}        { /* ignore */ }
 }
 
 <STRING> {
-      \"                             { yybegin(YYINITIAL);
-                                       return new Token.StringLiteral(stringStartLine, stringStartCol,
-                                       string.toString()); }
-      \\x\{[0-9a-fA-F]+\}            {
-                                       // Extract hex digits using regex
-                                       java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
-                                       java.util.regex.Matcher m = p.matcher(yytext());
-                                       if (m.matches()) {
+  \n                                {   yybegin(ERROR);
+                                        return new Token.LexError(stringStartLine, stringStartCol, 
+                                        "multiline string disallowed"); }
+  \"                                {   yybegin(YYINITIAL);
+                                        return new Token.StringLiteral(stringStartLine, stringStartCol,
+                                        string.toString()); }
+  \\x\{[0-9a-fA-F]+\}               {
+                                        // Extract hex digits using regex
+                                        java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
+                                        java.util.regex.Matcher m = p.matcher(yytext());
+                                        if (m.matches()) {
                                            String hex = m.group(1);
                                            if (hex.length() > 6) {
                                                yybegin(ERROR);
@@ -429,38 +432,41 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                                return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
                                            string.append((char) codePoint);
-                                       }
-                                     }
-      \\f                            { string.append('\f'); }
-      \\t                            { string.append('\t'); }
-      \\n                            { string.append('\n'); }
-      \\r                            { string.append('\r'); }
-      \\\"                           { string.append('\"'); }
-      \\\\                           { string.append('\\'); }
-      [^\f\t\n\r\"\\]+                   { string.append( yytext() ); }
+                                        }
+                                    }
+      \\f                           { string.append('\f'); }
+      \\t                           { string.append('\t'); }
+      \\n                           { string.append('\n'); }
+      \\r                           { string.append('\r'); }
+      \\\"                          { string.append('\"'); }
+      \\\\                          { string.append('\\'); }
+      [^\f\t\n\r\"\\]+              { string.append( yytext() ); }
 }
 
 <CHARACTER> {
-    \'                    {
-                            if (tooManyCharacters) {
-                                tooManyCharacters = false;
-                                characterExists = false;
-                                yybegin(ERROR);
-                                return new Token.LexError(charStartLine, charStartCol, "invalid character literal");
-                            }
-                            if (!characterExists) {
-                                yybegin(ERROR);
-                                return new Token.LexError(charStartLine, charStartCol, "empty character literal");
-                            }
-                            yybegin(YYINITIAL);
-                            return new Token.CharacterLiteral(charStartLine, charStartCol,
-                            getAndResetChr());
-      }
-    \\x\{[0-9a-fA-F]+\}            {
-                                       // Extract hex digits using regex
-                                       java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
-                                       java.util.regex.Matcher m = p.matcher(yytext());
-                                       if (m.matches()) {
+    \n                              {   yybegin(ERROR);
+                                        return new Token.LexError(charStartLine, charStartCol, 
+                                        "multiline character disallowed"); }
+    \'                              {
+                                        if (tooManyCharacters) {
+                                            tooManyCharacters = false;
+                                            characterExists = false;
+                                            yybegin(ERROR);
+                                            return new Token.LexError(charStartLine, charStartCol, "invalid character literal");
+                                        }
+                                        if (!characterExists) {
+                                            yybegin(ERROR);
+                                            return new Token.LexError(charStartLine, charStartCol, "empty character literal");
+                                        }
+                                        yybegin(YYINITIAL);
+                                        return new Token.CharacterLiteral(charStartLine, charStartCol,
+                                        getAndResetChr());
+                                    }
+    \\x\{[0-9a-fA-F]+\}             {
+                                        // Extract hex digits using regex
+                                        java.util.regex.Pattern p = java.util.regex.Pattern.compile("\\\\x\\{([0-9a-fA-F]+)\\}");
+                                        java.util.regex.Matcher m = p.matcher(yytext());
+                                        if (m.matches()) {
                                            String hex = m.group(1);
                                            if (hex.length() > 6) {
                                                yybegin(ERROR);
@@ -476,22 +482,22 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                            } catch (NumberFormatException e) {
                                                return new Token.LexError(stringStartLine, stringStartCol, "invalid escape sequence");
                                            }
-                                       }
+                                        }
                                      }
-    \\f                            { setChr('\f'); }
-    \\t                            { setChr('\t'); }
-    \\n                            { setChr('\n'); }
-    \\r                            { setChr('\r'); }
-    \\\'                           { setChr('\''); }
-    \\\\                           { setChr('\\'); }
-    [^\f\t\n\r\"\\]                { setChr(yycharat(0)); }
+    \\f                              { setChr('\f'); }
+    \\t                              { setChr('\t'); }
+    \\n                              { setChr('\n'); }
+    \\r                              { setChr('\r'); }
+    \\\'                             { setChr('\''); }
+    \\\\                             { setChr('\\'); }
+    [^\f\t\n\r\"\\]                  { setChr(yycharat(0)); }
 }
 
 <ERROR> {
-[^]                               { /* ignore */}
+[^]                                 { /* ignore */}
 }
 
 /* error fallback */
-[^]                              {  yybegin(ERROR);
-                                    return new Token.LexError(line(), column(),
-                                   "illegal character <"+yytext()+">"); }
+[^]                                 {   yybegin(ERROR);
+                                        return new Token.LexError(line(), column(),
+                                       "illegal character <"+yytext()+">"); }
