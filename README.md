@@ -1,5 +1,5 @@
 # Bo Nix
-![images](https://github.coecis.cornell.edu/user-attachments/assets/22d41c49-98ef-40cd-a7ac-edf59103fccd)
+![images](https://github.coecis.cornell.edu/user-attachments/assets/22d41c49-98ef-40cd-a7ac-edf59103fccd)\
 **NetIDs:** ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane), sz684 (Shawn Zou)\
 Bo Nix is a Campiler.\
 **Build System:** Gradle\
