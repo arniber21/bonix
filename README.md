@@ -1,5 +1,7 @@
 # Bo Nix
-![images](https://github.coecis.cornell.edu/user-attachments/assets/22d41c49-98ef-40cd-a7ac-edf59103fccd)\
+![images](https://github.coecis.cornell.edu/user-attachments/assets/22d41c49-98ef-40cd-a7ac-edf59103fccd)
+![F-ujycv2_400x400](https://github.coecis.cornell.edu/user-attachments/assets/682968af-376a-4357-9fc3-5a582c17ff67)
+![my-cat-is-so-cute-v0-at5ivl55oioa1 jpg copy](https://github.coecis.cornell.edu/user-attachments/assets/c708c5d8-4536-4249-89d9-f9d393656a20)\
 **NetIDs:** ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane), sz684 (Shawn Zou)\
 Bo Nix is a Campiler.\
 **Build System:** Gradle\
