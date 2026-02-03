@@ -19,6 +19,7 @@ eth/tests/**/*.results
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
+*Lexer.java
 
 ### Eclipse ###
 .apt_generated

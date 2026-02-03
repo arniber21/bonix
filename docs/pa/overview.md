@@ -146,6 +146,3 @@ Long, long ago, Adam Hoskin lived in a great country called New Hampster.
 He faced no shortage of roughness early in his life: he was left orphaned by a
 Tornado, and bumbled his way through high school with no certainty on where he
 would sleep or when his next meal would be.
-Unlike most New Hampster men, however, Adam was dilligent: he studied arduously,
-gaining a scholarship to 
-
