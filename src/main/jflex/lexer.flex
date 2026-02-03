@@ -141,7 +141,7 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
             }
         }
 
-        record IntegerLiteral(int line, int column, long value) implements Token {
+        record IntegerLiteral(int line, int column, Long value) implements Token {
             public String tokenName() { return "integer"; }
             @Override
             public String toString() { return locationNameAsString() + " " + value; }
