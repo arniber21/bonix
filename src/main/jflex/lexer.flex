@@ -144,7 +144,7 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
         record IntegerLiteral(int line, int column, Long value) implements Token {
             public String tokenName() { return "integer"; }
             @Override
-            public String toString() { return locationNameAsString() + " " + value; }
+            public String toString() { return locationNameAsString() + " " + Long.toUnsignedString(value); }
         }
 
         record OpPlus(int line, int column) implements Token {
@@ -378,7 +378,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
     {Integer}       { 
                         try {
                             return new Token.IntegerLiteral(line(), column(),
-                                     Long.parseLong(yytext()));
+                                     Long.parseUnsignedLong(yytext()));
                         } catch (NumberFormatException e) {
                             yybegin(ERROR);
                             return new Token.LexError(line(), column(), 
