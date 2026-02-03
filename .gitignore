@@ -19,6 +19,8 @@ eth/tests/**/*.results
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
+
+### Test
 *Lexer.java
 
 ### Eclipse ###
