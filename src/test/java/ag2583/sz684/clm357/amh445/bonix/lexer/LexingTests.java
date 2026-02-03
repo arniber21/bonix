@@ -54,7 +54,7 @@ public class LexingTests {
 
             String actualLine = token.toString();
             String expectedLine = reader.readLine();
-
+            
             assertEquals(expectedLine, actualLine);
         }
 
