@@ -33,6 +33,10 @@ Ensure that you have Docker installed with the Docker Daemon running.
     1. Ensure that the shared folder contains the compiler (this directory).
 3. Enjoy your virtual experience (using the test harness)
 
+To run the test harness from inside the Docker image, run:
+
+`eth -compilerpath shared/<project root> eth/tests/pa1/ethScript`
+
 ## Summary
 
 We used PicoCLI to set up the CLI. Wrapper code around PicoCLI lives in
