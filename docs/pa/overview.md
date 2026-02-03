@@ -66,6 +66,24 @@ We also copied over the CS 2112 Maybe into our codebase. -->
 
 ### Code design
 
+#### Number Tokens
+
+The $\eta$ specification gives the valid range of integers as numbers
+between $-2^{63}$ and $2^{63}-1$. Since the lexer will interpret all `-` symbols
+as separate tokens, we need a data type for integer tokens that can hold numbers
+between $0$ and $2^{63}$ inclusive.
+
+The `long` primitive in Java is able to hold numbers up to $2^{63}-1$, which is
+one less than what we need. Fortunately, the Java standard library has methods
+in the `Long` class to treat the `long` type as a 64-bit unsigned integer. This
+gives us room to use the `long` primitive, saving us space and time as compared
+to using `BigInt` or `String` to store numbers.
+
+For numbers too large to be stored in `long` after lexing, we catch such
+errors in the lexer and represent them with a special
+`NAN` token. This follows the principle of lexing as much as possible and
+allowing the parser to decide whether lexed constructs are valid in $\eta$.
+
 ### Programming
 
 ### Data structures
