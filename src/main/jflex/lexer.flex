@@ -101,8 +101,9 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
             /// This ensures that newlines, tabs, etc. appear as \n, \t rather than actual characters.
             private static String escapeString(String s) {
                 StringBuilder sb = new StringBuilder();
-                for (char c : s.toCharArray()) {
-                    sb.append(switch (c) {
+                for (int cp : s.codePoints().toArray()) {
+                    System.out.println(String.format("\\x{%x}", cp));
+                    sb.append(switch (cp) {
                         case '\n' -> "\\n";
                         case '\t' -> "\\t";
                         case '\r' -> "\\r";
@@ -110,33 +111,33 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
                         case '\\' -> "\\";
                         case '\'' -> "'";
                         case '\"' -> "\"";
-                        default -> c < 256 ? String.valueOf(c) 
-                                    : String.format("\\x{%x}", (int) c);
+                        default -> cp < 256 ? String.valueOf((char) cp) 
+                                    : String.format("\\x{%x}", cp);
                     });
                 }
                 return sb.toString();
             }
         }
 
-        record CharacterLiteral(int line, int column, char value) implements Token {
+        record CharacterLiteral(int line, int column, int value) implements Token {
             public String tokenName() { return "character"; }
             @Override
             public String toString() {
                 return locationNameAsString() + " " + escapeChar(value);
             }
 
-            private static String escapeChar(char c) {
-                return switch (c) {
-                    case '\n' -> "\\n";
-                    case '\t' -> "\\t";
-                    case '\r' -> "\\r";
-                    case '\f' -> "\\f";
-                    case '\\' -> "\\";
-                    case '\'' -> "'";
-                    case '\"' -> "\"";
-                    default -> c < 256 ? String.valueOf(c) 
-                                : String.format("\\x{%x}", (int) c);
-                };
+            private static String escapeChar(int cp) {
+                return switch (cp) {
+                   case '\n' -> "\\n";
+                   case '\t' -> "\\t";
+                   case '\r' -> "\\r";
+                   case '\f' -> "\\f";
+                   case '\\' -> "\\";
+                   case '\'' -> "'";
+                   case '\"' -> "\"";
+                   default -> cp < 256 ? String.valueOf((char) cp) 
+                               : String.format("\\x{%x}", cp);
+               };
             }
         }
 
@@ -321,13 +322,13 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
     int stringStartLine;
     int stringStartCol;
 
-    char ch = '\0';
+    int ch = '\0';
     boolean characterExists = false;
     boolean tooManyCharacters = false;
     int charStartLine;
     int charStartCol;
 
-    public void setChr(char ch) {
+    public void setChr(int ch) {
         if (characterExists) {
             tooManyCharacters = true;
             return;
@@ -336,7 +337,7 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
         characterExists = true;
     }
 
-    public char getAndResetChr() {
+    public int getAndResetChr() {
         characterExists = false;
         return ch;
     }
@@ -453,7 +454,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                                        stringStartCol, 
                                                "Invalid escape sequence");
                                            }
-                                           string.append((char) codePoint);
+                                           string.appendCodePoint(codePoint);
                                         }
                                     }
       \\x                            { yybegin(ERROR);
