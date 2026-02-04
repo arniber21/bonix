@@ -17,6 +17,8 @@
 <p align=center>
 <i align=center>Bo Nix is a Campiler.</i>
 </p>
+## About
+Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to Campilers) course. 
 
 ## Building and Running
 
