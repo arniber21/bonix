@@ -10,24 +10,32 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
 
+/// Entrypoint for PicoCLI.
+/// Stores user input from CLI and handles execution.
+/// Execution logic is delegated to CliController
 @Command(name = "etac", description = "The Bo Nix Campiler for the Eta language. ", mixinStandardHelpOptions = true,  // Adds --help and --version
         version = "Bo Nix 1.0")
 public class CliOptions implements Callable<Integer> {
     @Spec
     CommandSpec spec;
 
+    /// List of source files to compile
     @Parameters(description = "Source files to compile (.eta, .eti)")
     private List<Path> sourceFiles;
 
+    /// Whether we should lex only or not
     @Option(names = {"-L", "--lex"}, description = "Generate lexical analysis output (.lexed)")
     private boolean lexOnly;
 
+    /// Base directory for diagnostics
     @Option(names = {"-D", "--diagnostic-dir"}, description = "Directory for diagnostic output", defaultValue = ".")
     private Path diagnosticDir;
 
+    /// Optimization level. Does nothing at the moment, but will soon.
     @Option(names = {"-O", "--optimize"}, description = "Optimization level (0-3)", defaultValue = "0")
     private int optimizationLevel;
 
+    /// Enable verbose mode, which just prints more things.
     @Option(names = {"-v", "--verbose"}, description = "Verbose output")
     private boolean verbose;
 

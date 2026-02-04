@@ -84,7 +84,7 @@ tasks.register<JavaExec>("generateCup") {
     description = "Generate parser from CUP specification"
 
     val inputFile = file("src/main/cup/parser.cup")
-    val outputDir = file("build/generated/sources/cup/java/main")
+    val outputDir = file("src/main/java/ag2583/sz684/clm357/amh445/bonix/parser")
 
     inputs.file(inputFile)
     outputs.dir(outputDir)

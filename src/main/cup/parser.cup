@@ -1,0 +1,53 @@
+/*
+   Toy grammar for demonstrating CUP parser generation
+   Simple arithmetic expression language with basic operators
+*/
+
+package ag2583.sz684.clm357.amh445.bonix.parser;
+
+import java_cup.runtime.*;
+
+/* Terminals (tokens returned by the scanner) */
+terminal            PLUS, MINUS, TIMES, SLASH;
+terminal            LPAREN, RPAREN, SEMICOLON;
+terminal            INTEGER, IDENTIFIER;
+terminal            WHILE, RETURN;
+terminal            LBRACE, RBRACE;
+terminal            EQUALS;
+
+/* Non-terminals */
+non terminal program;
+non terminal stmt_list;
+non terminal stmt;
+non terminal expr;
+
+/* Precedence declarations (lowest to highest) */
+precedence left PLUS, MINUS;
+precedence left TIMES, SLASH;
+
+/* Grammar rules */
+
+program ::= stmt_list
+          | /* empty */
+          ;
+
+stmt_list ::= stmt_list stmt
+            | stmt
+            ;
+
+stmt ::= expr SEMICOLON
+       | WHILE LPAREN expr RPAREN stmt
+       | RETURN expr SEMICOLON
+       | LBRACE stmt_list RBRACE
+       | LBRACE RBRACE
+       ;
+
+expr ::= expr PLUS expr
+       | expr MINUS expr
+       | expr TIMES expr
+       | expr SLASH expr
+       | LPAREN expr RPAREN
+       | INTEGER
+       | IDENTIFIER
+       | IDENTIFIER EQUALS expr
+       ;

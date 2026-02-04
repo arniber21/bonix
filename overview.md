@@ -39,17 +39,12 @@ To run the test harness from inside the Docker image, run:
 
 ## Summary
 
-We used PicoCLI to set up the CLI. Wrapper code around PicoCLI lives in
-`CliOptions.java`, which
-tracks what options the user specifies through the CLI.
-The CLI's business logic lives in `CliController.java` (decides which branch to
-execute based on the
-options).
-We used JFlex to generate our lexer. The specification lives in
-`src/main/jflex/lexer.jflex`.
-The `CliController` directly instantiates a Lexer on the input stream and writes
-token-by-token the
-lexed output, breaking on error.
+We wrote the Lexer to be as simple as possible. From the $\eta$ specification, we wrote a JFlex file
+using Prof. Myers' as a reference.
+Where conflicts arose, we opted to rely on Java's built-in data types as much as possible (e.g. `codePoint`, unsigned `Long`s). 
+The JFlex file uses sealed interfaces to manage the Token hierarchy.
+We wrote the CLI using PicoCLI, which sits on a thin wrapper which calls the lexer on the input
+stream and prints each token to an output stream. 
 
 ## Specification
 
@@ -62,13 +57,44 @@ interface.
 This allows us to granularly specify what attributes the different tokens have
 while letting us take
 advantage of modern Java's exhaustiveness checker (and pattern matching).
+Token types were extracted from the $\eta$ specification. We decided to keep the lexer as simple
+as possible and forward most complexity to the parser.
 
 ### Architecture
 
-<!-- TODO document this properly somewhere in architecture:
-We also copied over the CS 2112 Maybe into our codebase. -->
+We used PicoCLI to set up the CLI. Wrapper code around PicoCLI lives in
+`CliOptions.java`, which
+tracks what options the user specifies through the CLI.
+The CLI's business logic lives in `CliController.java` (decides which branch to
+execute based on the
+options).
+We used JFlex to generate our lexer. The specification lives in
+`src/main/jflex/lexer.jflex`.
+The `CliController` directly instantiates a Lexer on the input stream and writes
+token-by-token the
+lexed output, breaking on error.
 
 ### Code design
+
+#### Maybe
+
+In order to eliminate Null-Pointer Exceptions, we have decided to copy over the `Maybe` monad from
+CS2112 into our project. Ironically, our use of JFlex precludes the lexer from `Maybe` (since the
+generated code wouldn't handle the NoMaybeException, and extending JFlex's code generation is not a
+worthwhile endeavor).
+
+#### Token Type Hierarchy
+
+The `Token` sealed interface allows us to specify precisely what attributes each lexeme stores
+depending on token type.
+Crucially, it also allows us to easily customize `toString()` behavior, which heavily simplifies and
+modularizes the implementation of the lexing-only mode. Each token type is a record that extends
+`Token`. A few special token types, such as the `CharacterLiteral` or `StringLiteral` have a few
+other methods (i.e. for escaping characters).
+
+Unfortunately, sealed interfaces don't allow default implementations for the `toString()` method.
+So, we defined an inherited `String locationNameAsString()` default method in the interface and have
+each token type override their `toString()` method with `locationAsString` accordingly.
 
 #### Number Tokens
 
