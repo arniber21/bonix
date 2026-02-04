@@ -22,6 +22,8 @@ out/
 
 ### Test
 *Lexer.java
+*Parser.java
+*Symbols.java
 
 ### Eclipse ###
 .apt_generated
