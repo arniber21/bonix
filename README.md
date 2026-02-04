@@ -1,14 +1,22 @@
-# Bo Nix
 
+<h1 align=center> 
+   Bo Nix
+</h1>
+
+<p align=center>
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/22d41c49-98ef-40cd-a7ac-edf59103fccd" width="200px" alt="images">
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/682968af-376a-4357-9fc3-5a582c17ff67" width="200px" alt="F-ujycv2_400x400">
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/c708c5d8-4536-4249-89d9-f9d393656a20" width="200px" alt="my-cat-is-so-cute-v0-at5ivl55oioa1 jpg copy">
+</p>
 
-**NetIDs:** ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane),
-sz684 (Shawn Zou)\
-Bo Nix is a Campiler.\
-**Build System:** Gradle\
-**Language:** Java
+<p align=center>
+<strong>NetIDs:</strong> ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane), sz684 (Shawn Zou)
+<strong>Build System:</strong> Gradle
+<strong>Java</strong>
+</p>
+<p align=center>
+<i align=center>Bo Nix is a Campiler.</i>
+</p>
 
 ## Building and Running
 
