@@ -2,8 +2,6 @@
 <h1 align=center> 
    Bo Nix
 </h1>
-<i align=center>Bo Nix is a Campiler.</i>
-
 
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/22d41c49-98ef-40cd-a7ac-edf59103fccd" width="200px" alt="images">
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/682968af-376a-4357-9fc3-5a582c17ff67" width="200px" alt="F-ujycv2_400x400">
@@ -13,6 +11,9 @@
 <strong>NetIDs:</strong> ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane), sz684 (Shawn Zou)
 <strong>Build System:</strong> Gradle
 <strong>Java</strong>
+</p>
+<p align=center>
+<i align=center>Bo Nix is a Campiler.</i>
 </p>
 
 ## Building and Running
