@@ -5,11 +5,10 @@
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/c708c5d8-4536-4249-89d9-f9d393656a20" width="200px" alt="my-cat-is-so-cute-v0-at5ivl55oioa1 jpg copy">
 
 <p align=center>
-**NetIDs:** ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane),
-sz684 (Shawn Zou)\
-Bo Nix is a Campiler.\
-**Build System:** Gradle\
-**Language:** Java
+<strong>NetIDs:</strong> ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane), sz684 (Shawn Zou)
+<i>Bo Nix is a Campiler.</i>
+<strong>Build System:</strong> Gradle
+<strong>Java</strong>
 </p>
 
 ## Building and Running
