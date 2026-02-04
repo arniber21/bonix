@@ -49,6 +49,9 @@ stream and prints each token to an output stream.
 
 ## Specification
 
+When lexing `"_bonix"`, the lexer returns `"_"` and then `"id bonix"`.
+This is intentional (Ed); we chose to have the parser will raise the alarm, not the lexer, to keep the lexer simple.
+
 ## Design and Implementation
 
 ### Lexer
@@ -144,17 +147,25 @@ We decided to test our lexer in two ways:
    that tokens are generated as objects in our internal token types as expected.
 
 We created our test cases as `.eta` files, then manually generated ground-truth
-for each test case in the form of correct `.expected` files and correct
-`ArrayLists` of `Token`(TODO update to have correct token type) objects in our (
-TODO so and so Java test location).
+for each test case in the form of correct `.lexedsol` files and correct
+`ArrayLists` of `Token` objects in `tests/resources/examples`.
 
-We wrote our own test harness in `TODO` rather than using the given `eth` test
-harness to
-maximize testing flexibility and minimize the possibility of confusing tests
+We wrote our own test harness in `tests/resources/examples` rather than using the given `eth` test
+harness to maximize testing flexibility and minimize the possibility of confusing tests
 given to us with tests we wrote ourselves.
 
 We wrote our test cases to cover as wide a range as possible of both valid
-tokens and edge cases. The purpose of each test case is documented in `TODO`.
+tokens and edge cases. The purpose of each test case should be
+related to the name of the test in `tests/resources/examples`.
+
+Of note were the complex test cases on escape handling in characters in strings,
+whether they be a simple `\n` or an invalid hex code. These test cases passed
+through making lexing more vigilant.
+
+We also discovered through testing that the lexer would continue to output lexed tokens despite
+having already encountered an error. To remedy this (since the `eth` test cases output the error and then stop),
+we created an error state in the lexer (like a dead state in a DFA) that prevents it from doing any action once it
+encounters an error, ensuring that if an error is encountered, the last token is a `LexError` token.
 
 ## Work plan
 
