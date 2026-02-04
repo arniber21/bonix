@@ -41,10 +41,11 @@ To run the test harness from inside the Docker image, run:
 
 We wrote the Lexer to be as simple as possible. From the $\eta$ specification, we wrote a JFlex file
 using Prof. Myers' as a reference.
-Where conflicts arose, we opted to rely on Java's built-in data types as much as possible (e.g. `codePoint`, unsigned `Long`s). 
+Where conflicts arose, we opted to rely on Java's built-in data types as much as possible (e.g. `codePoint`, unsigned
+`Long`s).
 The JFlex file uses sealed interfaces to manage the Token hierarchy.
 We wrote the CLI using PicoCLI, which sits on a thin wrapper which calls the lexer on the input
-stream and prints each token to an output stream. 
+stream and prints each token to an output stream.
 
 ## Specification
 
@@ -116,13 +117,22 @@ allowing the parser to decide whether lexed constructs are valid in $\eta$.
 
 ### Programming
 
+We implemented our Lexer bottom-up; first defining the tokens and then writing the states.
+This made it easier to keep track of what tokens we still had to handle.
+Afterwards, writing the states was comparatively simpler, since
+we just needed to focus on handling lexing errors.
+
 ### Data structures
+
+We used a StringBuilder to handle special characters while scanning strings.
 
 ### Algorithms and implementation challenges
 
 Much of the difficulty for this stage of the assignment centered on
 bootstrapping the repository
 with an efficient structure and good tooling to make future projects easier.
+
+Codepoints were used to handle Unicode rather than chars.
 
 ## Testing
 
@@ -186,7 +196,11 @@ compared to the rest of the program.
 
 ## Known problems
 
+N/A
+
 ## Comments
+
+N/A
 
 ## Important Information
 
