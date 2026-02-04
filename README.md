@@ -1,4 +1,4 @@
-<p align=center># Bo Nix</p>
+<h1 align=center> Bo Nix</h1>
 
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/22d41c49-98ef-40cd-a7ac-edf59103fccd" width="200px" alt="images">
 <img src="https://github.coecis.cornell.edu/user-attachments/assets/682968af-376a-4357-9fc3-5a582c17ff67" width="200px" alt="F-ujycv2_400x400">
