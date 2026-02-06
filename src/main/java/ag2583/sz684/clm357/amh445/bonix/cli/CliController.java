@@ -51,12 +51,13 @@ public class CliController {
 
                 Lexer lexer = new Lexer(reader);
                 var token = lexer.nextToken();
+
                 while (token != null) {
-                    writer.write(token.toString());
+                    writer.write(token.value.toString());
                     writer.newLine();
 
                     // Stop if we hit an error
-                    if (token instanceof Lexer.Token.LexError) {
+                    if (token.value instanceof Lexer.Token.LexError) {
                         break;
                     }
 

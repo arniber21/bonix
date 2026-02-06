@@ -96,6 +96,7 @@ tasks.register<JavaExec>("generateCup") {
         "-parser", "Parser",
         "-symbols", "Symbols",
         "-package", "ag2583.sz684.clm357.amh445.bonix.parser",
+        "-expect", "2",
         inputFile.absolutePath
     )
 

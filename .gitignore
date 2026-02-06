@@ -8,6 +8,8 @@ build/
 # test results
 eth/tests/**/*.results
 
+docs/pa/pa2-release
+
 ### IntelliJ IDEA ###
 .idea/modules.xml
 .idea/jarRepositories.xml
