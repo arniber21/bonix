@@ -1,53 +1,146 @@
-/*
-   Toy grammar for demonstrating CUP parser generation
-   Simple arithmetic expression language with basic operators
-*/
+// TODO: array def, f vs p (to be solved in AST?)
 
-package ag2583.sz684.clm357.amh445.bonix.parser;
+// ETA CUP Specification
+
+package ag2583.sz684.clm357.amh445.bonix.cup;
 
 import java_cup.runtime.*;
 
-/* Terminals (tokens returned by the scanner) */
-terminal            PLUS, MINUS, TIMES, SLASH;
-terminal            LPAREN, RPAREN, SEMICOLON;
-terminal            INTEGER, IDENTIFIER;
-terminal            WHILE, RETURN;
-terminal            LBRACE, RBRACE;
-terminal            EQUALS;
+terminal IDENTIFIER;
+terminal STRING_LITERAL;
+terminal CHARACTER_LITERAL;
+terminal INTEGER_LITERAL;
+terminal TRUE, FALSE;
+terminal INT, BOOL;
+
+terminal IF, ELSE, WHILE, BREAK, RETURN, USE, LENGTH, PLUS, MINUS, TIMES,
+  DIVIDE, HIGH_MULT, MODULO, NOT, LT, LEQ, GT, GEQ, AND, OR, EQUAL, NOT_EQUAL, GETS,
+  LBRACKET, RBRACKET, LPAREN, RPAREN, LBRACE, RBRACE,
+  COLON, COMMA, SEMICOLON, UNDERSCORE;
 
 /* Non-terminals */
 non terminal program;
+non terminal use_list, use, def_list, def, method, globdecl;
+non terminal decl_list, decl, type_list, type, array_list, array, access_list, access, expr_list, expr;
 non terminal stmt_list;
-non terminal stmt;
-non terminal expr;
+non terminal stmt, ret, block, assignment, id_list;
+non terminal interface_list, interface;
 
 /* Precedence declarations (lowest to highest) */
+precedence nonassoc IF;
+precedence nonassoc ELSE;
+precedence left OR;
+precedence left AND;
+precedence left EQUAL, NOT_EQUAL;
+precedence left LT, LEQ, GT, GEQ;
 precedence left PLUS, MINUS;
-precedence left TIMES, SLASH;
+precedence left TIMES, DIVIDE, MODULO, HIGH_MULT;
+precedence nonassoc NOT;
+
+start with program;
 
 /* Grammar rules */
 
-program ::= stmt_list
-          | /* empty */
-          ;
+program ::= use_list | use_list def_list | use_list interface_list;
 
+use_list ::= use_list use | ;
+
+use ::= USE IDENTIFIER;
+
+def_list ::= def_list def;
+
+def ::= method | globdecl;
+
+method ::= IDENTIFIER LPAREN decl_list RPAREN COLON type_list block | IDENTIFIER LPAREN decl_list RPAREN COLON block;
+
+interface_list ::= interface_list interface;
+
+interface ::= IDENTIFIER LPAREN decl_list RPAREN COLON type_list | IDENTIFIER LPAREN decl_list RPAREN COLON;
+ 
+globdecl ::= decl_list | assignment;
+
+decl_list ::= decl_list COMMA decl | decl;
+
+id_list ::= id_list IDENTIFIER | IDENTIFIER;
+
+assignment ::= id_list GETS expr_list | decl_list GETS expr_list;
+
+decl ::= IDENTIFIER COLON type | UNDERSCORE;
+
+type_list ::= type_list COMMA type | type;
+
+type ::= INT array_list | BOOL array_list;
+
+array_list ::= array_list array | ;
+
+array ::= LBRACKET RBRACKET
+            | LBRACKET expr RBRACKET;
+
+block ::= LBRACE RBRACE
+                  | LBRACE stmt_list RBRACE 
+                  | LBRACE ret RBRACE 
+                  | LBRACE stmt_list ret RBRACE 
+                  | LBRACE block RBRACE 
+                  | LBRACE stmt_list block RBRACE 
+                  | LBRACE block stmt_list RBRACE 
+                  | LBRACE stmt_list block stmt_list RBRACE 
+                  | LBRACE block ret RBRACE 
+                    | LBRACE stmt_list block ret RBRACE 
+                    | LBRACE block stmt_list ret RBRACE 
+                    | LBRACE stmt_list block stmt_list ret RBRACE ;
+            
 stmt_list ::= stmt_list stmt
+            | stmt_list stmt SEMICOLON
             | stmt
             ;
 
-stmt ::= expr SEMICOLON
-       | WHILE LPAREN expr RPAREN stmt
-       | RETURN expr SEMICOLON
-       | LBRACE stmt_list RBRACE
-       | LBRACE RBRACE
+stmt ::= assignment
+       | IF expr block
+       | IF expr stmt
+       | IF expr block ELSE block
+       | IF expr block ELSE stmt
+       | IF expr stmt ELSE block
+       | IF expr stmt ELSE stmt
+       | WHILE expr block
+       | WHILE expr stmt
+       | IDENTIFIER LPAREN RPAREN
+       | IDENTIFIER LPAREN expr_list RPAREN
+       | BREAK
        ;
+
+ret ::= RETURN | RETURN SEMICOLON | RETURN expr_list | RETURN expr_list SEMICOLON;
+
+expr_list ::= expr_list COMMA expr | expr;
+
+access_list ::= access_list access | access;
+
+access ::= LBRACKET expr RBRACKET;
 
 expr ::= expr PLUS expr
        | expr MINUS expr
        | expr TIMES expr
-       | expr SLASH expr
+       | expr DIVIDE expr
+       | expr MODULO expr
+       | expr HIGH_MULT expr
+       | NOT expr
+       | expr LT expr
+       | expr GT expr
+       | expr LEQ expr
+       | expr GEQ expr
+       | expr AND expr
+       | expr OR expr
+       | expr EQUAL expr
+       | expr NOT_EQUAL expr
        | LPAREN expr RPAREN
-       | INTEGER
+       | INTEGER_LITERAL
+       | STRING_LITERAL
+       | CHARACTER_LITERAL
+       | TRUE
+       | FALSE
+       | LENGTH LPAREN expr RPAREN
+       | IDENTIFIER access_list
+       | IDENTIFIER LPAREN expr_list RPAREN
+       | IDENTIFIER LPAREN RPAREN
        | IDENTIFIER
-       | IDENTIFIER EQUALS expr
+       | LBRACE expr_list RBRACE // array init
        ;
