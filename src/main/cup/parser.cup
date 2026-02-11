@@ -263,7 +263,12 @@ base_type ::=
 block ::=
     OPEN_BRACE stmt_list_opt:stmts CLOSE_BRACE
     {: RESULT = new Block(stmts); :}
-    ;
+    | OPEN_BRACE stmt_list_opt:stmts RETURN expr_list_opt:vals semi CLOSE_BRACE
+      {: 
+      stmts.add(new ReturnStatement(vals));
+      RESULT = new Block(stmts);
+      :}
+      ;
 
 stmt_list_opt ::=
     stmt_list:list {: RESULT = list; :}
@@ -292,8 +297,6 @@ stmt ::=
     {: RESULT = new IfElseStatement(cond, ifBody, elseBody); :}
     | WHILE expr:cond stmt:body
     {: RESULT = new WhileStatement(cond, body); :}
-    | RETURN expr_list_opt:vals semi
-    {: RESULT = new ReturnStatement(vals); :}
     | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN semi
     {: RESULT = new ProcedureCall(name.name(), args); :}
     ;
