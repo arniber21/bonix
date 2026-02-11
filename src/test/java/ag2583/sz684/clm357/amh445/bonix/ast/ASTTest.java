@@ -2,28 +2,54 @@ package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import ag2583.sz684.clm357.amh445.bonix.TestResources;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 import com.code_intelligence.jazzer.junit.FuzzTest;
 import com.code_intelligence.jazzer.mutation.annotation.NotNull;
-import java.io.FileNotFoundException;
+import java.io.File;
 import java.io.FileReader;
-import java_cup.runtime.ComplexSymbolFactory;
-import java_cup.runtime.DefaultSymbolFactory;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+import org.graalvm.collections.Pair;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 public class ASTTest {
-    @Test
-    public void genericASTTest() throws Exception {
-        Lexer lexer = new Lexer(new FileReader("src/test/resources/examples/unicode.eta"));
+
+    /// sample programs n stuff
+    static Stream<Pair<Path, Path>> samplePrograms() {
+        File[] tests = new File(TestResources.EXAMPLES.path()).listFiles();
+        Stream.Builder<Pair<Path, Path>> builder = Stream.builder();
+        if (tests == null) {
+            return builder.build();
+        }
+
+        for (File test : tests) {
+            if (test.isFile() && test.getName().endsWith(".eta")) {
+                String filename = test.getPath().substring(0, test.getPath().length() - 4);
+                String expected = filename + ".ast";
+                File expectedFile = new File(expected);
+                if (expectedFile.exists()) {
+                    builder.add(Pair.create(test.toPath(), expectedFile.toPath()));
+                }
+            }
+        }
+        return builder.build();
+    }
+
+    @ParameterizedTest
+    @MethodSource("samplePrograms")
+    public void genericASTTest(Pair<Path, Path> testCase) throws Exception {
+        Lexer lexer = new Lexer(new FileReader(testCase.getLeft().toFile()));
         Parser parser = new Parser(lexer);
         var result = parser.parse();
-        System.out.println(result.value.toString());
     }
 
     @FuzzTest
     public void genericFuzzedASTTest(@NotNull String input) {
-        assertEquals(input, input + "");
+        assertEquals(input, input);
     }
 
 }
