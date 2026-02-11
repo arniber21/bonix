@@ -57,9 +57,9 @@ To run the test harness from inside the Docker image, run:
 
 ## Design Documents
 
-- [PA1 Design Doc](overview.md)
-- [PA2 Design Doc](docs/pa/dd2.md)
-- [PA3 Design Doc](docs/pa/dd3.md)
-- [PA4 Design Doc](docs/pa/dd4.md)
-- [PA5 Design Doc](docs/pa/dd5.md)
-- [PA6 Design Doc](docs/pa/dd6.md)
+- [PA1 Design Doc](docs/pa1.md)
+- [PA2 Design Doc](overview.md)
+- [PA3 Design Doc](docs/dd3.md)
+- [PA4 Design Doc](docs/dd4.md)
+- [PA5 Design Doc](docs/dd5.md)
+- [PA6 Design Doc](docs/dd6.md)

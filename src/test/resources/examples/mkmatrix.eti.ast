@@ -1,0 +1,1 @@
+Interface[methodSignatures=[MethodSignature[name=mkMatrix, parameters=[Parameter[name=i, type=IntType[]]], returnTypes=[ArrayType[baseType=ArrayType[baseType=IntType[], size=none], size=none]]]]]
