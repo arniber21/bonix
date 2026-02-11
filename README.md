@@ -10,7 +10,7 @@
 </p>
 
 <p align=center>
-<strong>NetIDs:</strong> ag2583 (Arnab Ghosh), amh334 (Adam Hoskin), clm357 (Cam Mazzacane), sz684 (Shawn Zou)
+<strong>NetIDs:</strong> ag2583 (Arnab Ghosh), amh445 (Adam Hoskin), clm357 (Cam Mazzacane), sz684 (Shawn Zou)
 <strong>Build System:</strong> Gradle
 <strong>Java</strong>
 </p>
