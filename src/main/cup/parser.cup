@@ -198,7 +198,7 @@ function_def ::=
 
 // Global variable declaration
 global_var_decl ::=
-    IDENTIFIER:name COLON type:t GETS expr:inititial
+    IDENTIFIER:name COLON type:t GETS expr:initial
     {: RESULT = new GlobalVariableDeclaration(name.name(), t, Maybe.some(initial)); :}
     | IDENTIFIER:name COLON type:t
     {: RESULT = new GlobalVariableDeclaration(name.name(), t, Maybe.none()); :}

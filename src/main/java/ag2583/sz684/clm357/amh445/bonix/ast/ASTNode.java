@@ -221,10 +221,20 @@ public sealed interface ASTNode {
 
     }
 
-    default <T> T visit(ASTNode node, Function<ASTNode, T> func) {
-        return switch(node) {
-            case Definition(String s) -> "Definition";
-            case
+    static String sExpression(ASTNode node) {
+        return switch (node) {
+            case Program(List<UseStatement> useStatements, List<Definition> definitions) -> "hi mom";
+
+            case AssignmentTarget assignmentTarget -> "hi dad";
+            case Definition definition -> "hi mom";
+            case Expression expression -> "hi mom";
+            case Interface anInterface -> "hi mom";
+            case MethodSignature methodSignature -> "hi mom";
+            case Parameter parameter -> "hi mom";
+            case Statement statement -> "hi mom";
+            case Type type -> "hi mom";
+            case UseStatement useStatement -> "hi mom";
+            case VariableDeclarator variableDeclarator -> "hi mom";
         };
     }
 }
