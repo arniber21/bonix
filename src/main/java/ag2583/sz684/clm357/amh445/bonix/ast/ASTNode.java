@@ -1,6 +1,7 @@
 package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
+
 import java.util.List;
 import java.util.function.Function;
 
@@ -31,18 +32,18 @@ public sealed interface ASTNode {
     }
 
     sealed interface Definition extends ASTNode permits FunctionDefinition,
-        GlobalVariableDeclaration {
+            GlobalVariableDeclaration {
 
     }
 
     sealed interface Statement extends ASTNode permits Block, VariableDeclaration, Assignment,
-        IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
-        ProcedureCall {
+            IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
+            ProcedureCall {
 
     }
 
     sealed interface AssignmentTarget extends ASTNode permits IdentifierTarget, ArrayAccessTarget,
-        UnderscoreTarget, DeclarationTarget {
+            UnderscoreTarget, DeclarationTarget {
 
     }
 
@@ -59,7 +60,7 @@ public sealed interface ASTNode {
     }
 
     record Program(List<UseStatement> useStatements, List<Definition> definitions) implements
-        ASTNode {
+            ASTNode {
 
     }
 
@@ -89,7 +90,7 @@ public sealed interface ASTNode {
     }
 
     record FunctionDefinition(String name, List<Parameter> parameters, List<Type> returnTypes,
-                              Block body) implements Definition {
+                              Block body, boolean isProcedure) implements Definition {
 
     }
 
@@ -107,7 +108,7 @@ public sealed interface ASTNode {
 
     }
 
-    record Assignment(List<AssignmentTarget> targets, Expression value) implements Statement {
+    record Assignment(List<AssignmentTarget> targets, List<Expression> value) implements Statement {
 
     }
 
@@ -116,7 +117,7 @@ public sealed interface ASTNode {
     }
 
     record IfElseStatement(Expression condition, Statement ifBody, Statement elseBody) implements
-        Statement {
+            Statement {
 
     }
 
@@ -188,12 +189,12 @@ public sealed interface ASTNode {
     }
 
     record ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand) implements
-        ArithmeticExpression {
+            ArithmeticExpression {
 
     }
 
     record BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand) implements
-        BooleanExpression {
+            BooleanExpression {
 
     }
 

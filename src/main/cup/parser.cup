@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.ArrayList;
 
 action code {:
+
+    Set<String> procedureSet = new HashSet<>();
+
     /// Convert an expression to an assignment target
     /// Only VariableIdentifier and ArrayAccess are valid assignment targets
     static AssignmentTarget exprToTarget(Expression expr) {
@@ -193,7 +196,24 @@ definition ::=
 // Function definition
 function_def ::=
     IDENTIFIER:name OPEN_PAREN param_list_opt:params CLOSE_PAREN return_types_opt:rets block:body
-    {: RESULT = new FunctionDefinition(name.name(), params, rets, body); :}
+    {: 
+    boolean isProcedure = rets.size() == 0;
+    for (Statement statement : block.statement()) {
+        if (statement instanceof ReturnStatement rs) {
+            if (isProcedure && rs.values().size() != 0) {
+                throw new IllegalStateException("Mismatch between procedure and number of return values");
+            }
+            
+            if (!isProcedure && rs.values().size() == 0) {
+                throw new IllegalStateException("Mismatch between function and number of return values");
+            }
+        }
+    }
+    if (isProcedure) {
+        procedureSet.add(name.name());
+    }
+    RESULT = new FunctionDefinition(name.name(), params, rets, body, isProcedure); 
+    :}
     ;
 
 // Global variable declaration
@@ -298,7 +318,12 @@ stmt ::=
     | WHILE expr:cond stmt:body
     {: RESULT = new WhileStatement(cond, body); :}
     | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN semi
-    {: RESULT = new ProcedureCall(name.name(), args); :}
+    {: 
+    if (!procedureSet.contains(name.name())) {
+        throw new IllegalStateException(String.format("Procedure %s does not exist", name.name()));
+    }
+    RESULT = new ProcedureCall(name.name(), args); 
+    :}
     ;
 
 // Optional semicolon helper (makes semicolons optional in statement endings)
@@ -388,16 +413,29 @@ assignables ::=
 //   x, y:int = bar()               (mixed - assign to x, declare y)
 //   a[0], _, x:int = baz()         (complex mixed)
 multiAssign ::=
-    assignables:targets GETS expr_list:value semi
-    {: RESULT = new Assignment(targets, value); :}
-    | multiVarDecl:targets GETS expr_list:value semi
-    {: RESULT = new Assignment(targets, value); :}
-    | idList:ids GETS expr_list:value semi {:
+    assignables:targets GETS expr_list:values semi
+    {:
+    if (targets.size() != values.size()) {
+        throw new IllegalStateException("Mismatch in number of assignments and values");
+    } 
+    RESULT = new Assignment(targets, values); 
+    :}
+    | multiVarDecl:targets GETS expr_list:values semi
+    {:
+    if (targets.size() != values.size()) {
+        throw new IllegalStateException("Mismatch in number of assignments and values");
+    } 
+    RESULT = new Assignment(targets, values); 
+    :}
+    | idList:ids GETS expr_list:values semi {:
         List<AssignmentTarget> targets = new ArrayList<>();
         for (String id : ids) {
             targets.add(new IdentifierTarget(id));
         }
-        RESULT = new Assignment(targets, value);
+        if (targets.size() != values.size()) {
+            throw new IllegalStateException("Mismatch in number of assignments and values");
+        }
+        RESULT = new Assignment(targets, values);
     :}
     ;
 
