@@ -1,32 +1,133 @@
-// TODO: array def, f vs p (to be solved in AST?)
-
-// ETA CUP Specification
-
-package ag2583.sz684.clm357.amh445.bonix.cup;
-
 import java_cup.runtime.*;
+import ag2583.sz684.clm357.amh445.bonix.lexer.*;
+import ag2583.sz684.clm357.amh445.bonix.ast.*;
+import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.*;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
+import java.util.List;
+import java.util.ArrayList;
 
-terminal IDENTIFIER;
-terminal STRING_LITERAL;
-terminal CHARACTER_LITERAL;
-terminal INTEGER_LITERAL;
-terminal TRUE, FALSE;
-terminal INT, BOOL;
+action code {:
+    /// Convert an expression to an assignment target
+    /// Only VariableIdentifier and ArrayAccess are valid assignment targets
+    static AssignmentTarget exprToTarget(Expression expr) {
+        if (expr instanceof VariableIdentifier id) {
+            return new IdentifierTarget(id.name());
+        } else if (expr instanceof ArrayAccess acc) {
+            return new ArrayAccessTarget(acc.array(), acc.index());
+        } else {
+            throw new RuntimeException("Invalid assignment target: " + expr);
+        }
+    }
+:}
 
-terminal IF, ELSE, WHILE, BREAK, RETURN, USE, LENGTH, PLUS, MINUS, TIMES,
-  DIVIDE, HIGH_MULT, MODULO, NOT, LT, LEQ, GT, GEQ, AND, OR, EQUAL, NOT_EQUAL, GETS,
-  LBRACKET, RBRACKET, LPAREN, RPAREN, LBRACE, RBRACE,
-  COLON, COMMA, SEMICOLON, UNDERSCORE;
+// Literals
+terminal Lexer.Token.Identifier IDENTIFIER;
+terminal Lexer.Token.StringLiteral STRING_LITERAL;
+terminal Lexer.Token.CharacterLiteral CHARACTER_LITERAL;
+terminal Lexer.Token.IntegerLiteral INTEGER_LITERAL;
+terminal Lexer.Token.KeywordTrue TRUE;
+terminal Lexer.Token.KeywordFalse FALSE;
 
-/* Non-terminals */
-non terminal program;
-non terminal use_list, use, def_list, def, method, globdecl;
-non terminal decl_list, decl, type_list, type, array_list, array, access_list, access, expr_list, expr;
-non terminal stmt_list;
-non terminal stmt, ret, block, assignment, id_list;
-non terminal interface_list, interface;
+// Type keywords
+terminal Lexer.Token.KeywordInt INT;
+terminal Lexer.Token.KeywordBool BOOL;
 
-/* Precedence declarations (lowest to highest) */
+// Control flow keywords
+terminal Lexer.Token.KeywordIf IF;
+terminal Lexer.Token.KeywordElse ELSE;
+terminal Lexer.Token.KeywordWhile WHILE;
+terminal Lexer.Token.KeywordReturn RETURN;
+
+// Other keywords
+terminal Lexer.Token.KeywordUse USE;
+terminal Lexer.Token.KeywordLength LENGTH;
+
+// Arithmetic operators
+terminal Lexer.Token.OpPlus PLUS;
+terminal Lexer.Token.OpMinus MINUS;
+terminal Lexer.Token.OpMinus UMINUS;
+terminal Lexer.Token.OpTimes TIMES;
+terminal Lexer.Token.OpSlash DIVIDE;
+terminal Lexer.Token.OpMod MODULO;
+terminal Lexer.Token.OpHighMult HIGH_MULT;
+
+// Comparison operators
+terminal Lexer.Token.OpLessThan LT;
+terminal Lexer.Token.OpLessEquals LEQ;
+terminal Lexer.Token.OpGreaterThan GT;
+terminal Lexer.Token.OpGreaterEquals GEQ;
+terminal Lexer.Token.OpDoubleEquals EQUAL;
+terminal Lexer.Token.OpNotEquals NOT_EQUAL;
+
+// Logical operators
+terminal Lexer.Token.OpAnd AND;
+terminal Lexer.Token.OpOr OR;
+terminal Lexer.Token.OpNot NOT;
+
+// Assignment
+terminal Lexer.Token.OpEquals GETS;
+
+// Delimiters
+terminal Lexer.Token.LeftBracket OPEN_BRACKET;
+terminal Lexer.Token.RightBracket CLOSE_BRACKET;
+terminal Lexer.Token.LeftParen OPEN_PAREN;
+terminal Lexer.Token.RightParen CLOSE_PAREN;
+terminal Lexer.Token.LeftBrace OPEN_BRACE;
+terminal Lexer.Token.RightBrace CLOSE_BRACE;
+terminal Lexer.Token.Colon COLON;
+terminal Lexer.Token.Comma COMMA;
+terminal Lexer.Token.Semicolon SEMICOLON;
+terminal Lexer.Token.Underscore UNDERSCORE;
+
+// Error token
+terminal Lexer.Token.LexError LEXERROR;
+
+// Top-level
+nonterminal Program program;
+nonterminal List<UseStatement> use_stmts;
+nonterminal List<UseStatement> use_stmts_opt;
+nonterminal UseStatement use_stmt;
+nonterminal List<Definition> definitions;
+nonterminal List<Definition> definitions_opt;
+nonterminal Definition definition;
+
+// Definitions
+nonterminal FunctionDefinition function_def;
+nonterminal GlobalVariableDeclaration global_var_decl;
+
+// Types
+nonterminal Type type;
+nonterminal Type base_type;
+nonterminal List<Type> return_types;
+nonterminal List<Type> return_types_opt;
+
+// Parameters
+nonterminal List<Parameter> param_list;
+nonterminal List<Parameter> param_list_opt;
+nonterminal Parameter param;
+
+// Statements
+nonterminal Statement stmt;
+nonterminal Block block;
+nonterminal List<Statement> stmt_list;
+nonterminal List<Statement> stmt_list_opt;
+nonterminal VariableDeclaration var_decl;
+nonterminal Assignment multiAssign;
+nonterminal semi;
+
+// Variable declarations and assignments (from reference grammar)
+nonterminal DeclarationTarget singleDecl;
+nonterminal List<String> idList;
+nonterminal List<AssignmentTarget> multiVarDecl;
+nonterminal List<AssignmentTarget> assignable;
+nonterminal List<AssignmentTarget> assignables;
+nonterminal Expression lhs_indexable;
+
+// Expressions
+nonterminal Expression expr;
+nonterminal List<Expression> expr_list;
+nonterminal List<Expression> expr_list_opt;
+
 precedence nonassoc IF;
 precedence nonassoc ELSE;
 precedence left OR;
@@ -34,113 +135,381 @@ precedence left AND;
 precedence left EQUAL, NOT_EQUAL;
 precedence left LT, LEQ, GT, GEQ;
 precedence left PLUS, MINUS;
-precedence left TIMES, DIVIDE, MODULO, HIGH_MULT;
-precedence nonassoc NOT;
+precedence left TIMES, HIGH_MULT, DIVIDE, MODULO;
+precedence right UMINUS, NOT;
+precedence left COMMA, OPEN_BRACKET, CLOSE_BRACKET;
+precedence left OPEN_PAREN, CLOSE_PAREN;
 
 start with program;
 
-/* Grammar rules */
+program ::=
+    use_stmts_opt:uses definitions_opt:defs
+    {: RESULT = new Program(uses, defs); :}
+    ;
 
-program ::= use_list | use_list def_list | use_list interface_list;
+use_stmts_opt ::=
+    use_stmts:list {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<UseStatement>(); :}
+    ;
 
-use_list ::= use_list use | ;
+use_stmts ::=
+    use_stmt:stmt {:
+        List<UseStatement> list = new ArrayList<>();
+        list.add(stmt);
+        RESULT = list;
+    :}
+    | use_stmts:list use_stmt:stmt {:
+        list.add(stmt);
+        RESULT = list;
+    :}
+    ;
 
-use ::= USE IDENTIFIER;
+use_stmt ::=
+    USE IDENTIFIER:id {: RESULT = new UseStatement(id.name()); :}
+    ;
 
-def_list ::= def_list def;
+definitions_opt ::=
+    definitions:list {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<Definition>(); :}
+    ;
 
-def ::= method | globdecl;
+definitions ::=
+    definition:def {:
+        List<Definition> list = new ArrayList<>();
+        list.add(def);
+        RESULT = list;
+    :}
+    | definitions:list definition:def {:
+        list.add(def);
+        RESULT = list;
+    :}
+    ;
 
-method ::= IDENTIFIER LPAREN decl_list RPAREN COLON type_list block | IDENTIFIER LPAREN decl_list RPAREN COLON block;
+definition ::=
+    function_def:f {: RESULT = f; :}
+    | global_var_decl:g {: RESULT = g; :}
+    ;
 
-interface_list ::= interface_list interface;
+// Function definition
+function_def ::=
+    IDENTIFIER:name OPEN_PAREN param_list_opt:params CLOSE_PAREN return_types_opt:rets block:body
+    {: RESULT = new FunctionDefinition(name.name(), params, rets, body); :}
+    ;
 
-interface ::= IDENTIFIER LPAREN decl_list RPAREN COLON type_list | IDENTIFIER LPAREN decl_list RPAREN COLON;
- 
-globdecl ::= decl_list | assignment;
+// Global variable declaration
+global_var_decl ::=
+    IDENTIFIER:name COLON type:t GETS expr:inititial
+    {: RESULT = new GlobalVariableDeclaration(name.name(), t, Maybe.some(initial)); :}
+    | IDENTIFIER:name COLON type:t
+    {: RESULT = new GlobalVariableDeclaration(name.name(), t, Maybe.none()); :}
+    ;
 
-decl_list ::= decl_list COMMA decl | decl;
+// Return types
+return_types_opt ::=
+    COLON return_types:list {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<Type>(); :}
+    ;
 
-id_list ::= id_list IDENTIFIER | IDENTIFIER;
+return_types ::=
+    type:t {:
+        List<Type> list = new ArrayList<>();
+        list.add(t);
+        RESULT = list;
+    :}
+    | return_types:list COMMA type:t {:
+        list.add(t);
+        RESULT = list;
+    :}
+    ;
 
-assignment ::= id_list GETS expr_list | decl_list GETS expr_list;
+// Parameters
+param_list_opt ::=
+    param_list:list {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<Parameter>(); :}
+    ;
 
-decl ::= IDENTIFIER COLON type | UNDERSCORE;
+param_list ::=
+    param:p {:
+        List<Parameter> list = new ArrayList<>();
+        list.add(p);
+        RESULT = list;
+    :}
+    | param_list:list COMMA param:p {:
+        list.add(p);
+        RESULT = list;
+    :}
+    ;
 
-type_list ::= type_list COMMA type | type;
+param ::=
+    IDENTIFIER:name COLON type:t
+    {: RESULT = new Parameter(name.name(), t); :}
+    ;
 
-type ::= INT array_list | BOOL array_list;
+// Types
+type ::=
+    base_type:t {: RESULT = t; :}
+    | type:t OPEN_BRACKET CLOSE_BRACKET
+    {: RESULT = new ArrayType(t, Maybe.none()); :}
+    | type:t OPEN_BRACKET expr:size CLOSE_BRACKET
+    {: RESULT = new ArrayType(t, Maybe.some(size)); :}
+    ;
 
-array_list ::= array_list array | ;
+base_type ::=
+    INT {: RESULT = new IntType(); :}
+    | BOOL {: RESULT = new BoolType(); :}
+    ;
 
-array ::= LBRACKET RBRACKET
-            | LBRACKET expr RBRACKET;
+// Statements
+block ::=
+    OPEN_BRACE stmt_list_opt:stmts CLOSE_BRACE
+    {: RESULT = new Block(stmts); :}
+    ;
 
-block ::= LBRACE RBRACE
-                  | LBRACE stmt_list RBRACE 
-                  | LBRACE ret RBRACE 
-                  | LBRACE stmt_list ret RBRACE 
-                  | LBRACE block RBRACE 
-                  | LBRACE stmt_list block RBRACE 
-                  | LBRACE block stmt_list RBRACE 
-                  | LBRACE stmt_list block stmt_list RBRACE 
-                  | LBRACE block ret RBRACE 
-                    | LBRACE stmt_list block ret RBRACE 
-                    | LBRACE block stmt_list ret RBRACE 
-                    | LBRACE stmt_list block stmt_list ret RBRACE ;
-            
-stmt_list ::= stmt_list stmt
-            | stmt_list stmt SEMICOLON
-            | stmt
-            ;
+stmt_list_opt ::=
+    stmt_list:list {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<Statement>(); :}
+    ;
 
-stmt ::= assignment
-       | IF expr block
-       | IF expr stmt
-       | IF expr block ELSE block
-       | IF expr block ELSE stmt
-       | IF expr stmt ELSE block
-       | IF expr stmt ELSE stmt
-       | WHILE expr block
-       | WHILE expr stmt
-       | IDENTIFIER LPAREN RPAREN
-       | IDENTIFIER LPAREN expr_list RPAREN
-       | BREAK
-       ;
+stmt_list ::=
+    stmt:s {:
+        List<Statement> list = new ArrayList<>();
+        list.add(s);
+        RESULT = list;
+    :}
+    | stmt_list:list stmt:s {:
+        list.add(s);
+        RESULT = list;
+    :}
+    ;
 
-ret ::= RETURN | RETURN SEMICOLON | RETURN expr_list | RETURN expr_list SEMICOLON;
+stmt ::=
+    block:b {: RESULT = b; :}
+    | var_decl:v {: RESULT = v; :}
+    | multiAssign:a {: RESULT = a; :}
+    | IF expr:cond stmt:body
+    {: RESULT = new IfStatement(cond, body); :}
+    | IF expr:cond stmt:ifBody ELSE stmt:elseBody
+    {: RESULT = new IfElseStatement(cond, ifBody, elseBody); :}
+    | WHILE expr:cond stmt:body
+    {: RESULT = new WhileStatement(cond, body); :}
+    | RETURN expr_list_opt:vals semi
+    {: RESULT = new ReturnStatement(vals); :}
+    | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN semi
+    {: RESULT = new ProcedureCall(name.name(), args); :}
+    ;
 
-expr_list ::= expr_list COMMA expr | expr;
+// Optional semicolon helper (makes semicolons optional in statement endings)
+semi ::=
+    SEMICOLON
+    | /* empty */
+    ;
 
-access_list ::= access_list access | access;
+// Single declaration: x:int
+// Creates a DeclarationTarget directly (not wrapped in a list)
+singleDecl ::=
+    IDENTIFIER:id COLON type:t
+    {: RESULT = new DeclarationTarget(id.name(), t); :}
+    ;
 
-access ::= LBRACKET expr RBRACKET;
+// Identifier list for multi-variable declarations: x, y, z
+idList ::=
+    IDENTIFIER:id1 COMMA IDENTIFIER:id2 {:
+        List<String> list = new ArrayList<>();
+        list.add(id1.name());
+        list.add(id2.name());
+        RESULT = list;
+    :}
+    | idList:list COMMA IDENTIFIER:id {:
+        list.add(id.name());
+        RESULT = list;
+    :}
+    ;
 
-expr ::= expr PLUS expr
-       | expr MINUS expr
-       | expr TIMES expr
-       | expr DIVIDE expr
-       | expr MODULO expr
-       | expr HIGH_MULT expr
-       | NOT expr
-       | expr LT expr
-       | expr GT expr
-       | expr LEQ expr
-       | expr GEQ expr
-       | expr AND expr
-       | expr OR expr
-       | expr EQUAL expr
-       | expr NOT_EQUAL expr
-       | LPAREN expr RPAREN
-       | INTEGER_LITERAL
-       | STRING_LITERAL
-       | CHARACTER_LITERAL
-       | TRUE
-       | FALSE
-       | LENGTH LPAREN expr RPAREN
-       | IDENTIFIER access_list
-       | IDENTIFIER LPAREN expr_list RPAREN
-       | IDENTIFIER LPAREN RPAREN
-       | IDENTIFIER
-       | LBRACE expr_list RBRACE // array init
-       ;
+// Multiple variables with same type: x, y:int
+// Creates list of DeclarationTargets
+multiVarDecl ::=
+    idList:ids COLON type:t {:
+        List<AssignmentTarget> list = new ArrayList<>();
+        for (String id : ids) {
+            list.add(new DeclarationTarget(id, t));
+        }
+        RESULT = list;
+    :}
+    ;
+
+// Helper for building indexable expressions in LHS context
+// Matches reference grammar's 'indexable' nonterminal
+lhs_indexable ::=
+    IDENTIFIER:id
+    {: RESULT = new VariableIdentifier(id.name()); :}
+    | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN
+    {: RESULT = new FunctionCall(name.name(), args); :}
+    | lhs_indexable:arr OPEN_BRACKET expr:idx CLOSE_BRACKET
+    {: RESULT = new ArrayAccess(arr, idx); :}
+    ;
+
+// Single assignable - can be declaration, identifier, array access, or underscore
+assignable ::=
+    singleDecl:d {:
+        RESULT = new ArrayList<AssignmentTarget>();
+        RESULT.add(d);
+    :}
+    | IDENTIFIER:id {:
+        RESULT = new ArrayList<AssignmentTarget>();
+        RESULT.add(new IdentifierTarget(id.name()));
+    :}
+    | lhs_indexable:arr OPEN_BRACKET expr:idx CLOSE_BRACKET {:
+        RESULT = new ArrayList<AssignmentTarget>();
+        RESULT.add(new ArrayAccessTarget(arr, idx));
+    :}
+    | UNDERSCORE {:
+        RESULT = new ArrayList<AssignmentTarget>();
+        RESULT.add(new UnderscoreTarget());
+    :}
+    ;
+
+// List of assignables: x, y:int, z, a[0], _
+assignables ::=
+    assignable:a
+    {: RESULT = a; :}
+    | assignables:list COMMA assignable:a {:
+        list.addAll(a);
+        RESULT = list;
+    :}
+    ;
+
+// Multi-assignment - handles all cases including mixed declarations and assignments
+// Examples:
+//   x, y = 1, 2                    (pure assignment)
+//   value:int, valid:bool = foo()  (pure declaration with init)
+//   x, y:int = bar()               (mixed - assign to x, declare y)
+//   a[0], _, x:int = baz()         (complex mixed)
+multiAssign ::=
+    assignables:targets GETS expr:value semi
+    {: RESULT = new Assignment(targets, value); :}
+    | multiVarDecl:targets GETS expr:value semi
+    {: RESULT = new Assignment(targets, value); :}
+    | idList:ids GETS expr:value semi {:
+        List<AssignmentTarget> targets = new ArrayList<>();
+        for (String id : ids) {
+            targets.add(new IdentifierTarget(id));
+        }
+        RESULT = new Assignment(targets, value);
+    :}
+    ;
+
+// Variable declaration WITHOUT initializer: x:int or x, y:int
+// (declarations WITH initializer use multiAssign above)
+var_decl ::=
+    singleDecl:d semi {:
+        List<VariableDeclarator> decls = new ArrayList<>();
+        decls.add(new VariableDeclarator(d.name(), d.type()));
+        RESULT = new VariableDeclaration(decls, Maybe.none());
+    :}
+    | multiVarDecl:targets semi {:
+        List<VariableDeclarator> decls = new ArrayList<>();
+        for (AssignmentTarget target : targets) {
+            DeclarationTarget dt = (DeclarationTarget) target;
+            decls.add(new VariableDeclarator(dt.name(), dt.type()));
+        }
+        RESULT = new VariableDeclaration(decls, Maybe.none());
+    :}
+    ;
+
+
+// Expressions
+expr_list_opt ::=
+    expr_list:list {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<Expression>(); :}
+    ;
+
+expr_list ::=
+    expr:e {:
+        List<Expression> list = new ArrayList<>();
+        list.add(e);
+        RESULT = list;
+    :}
+    | expr_list:list COMMA expr:e {:
+        list.add(e);
+        RESULT = list;
+    :}
+    ;
+
+expr ::=
+    // Literals
+    INTEGER_LITERAL:n
+    {: RESULT = new IntLiteral(n.value()); :}
+    | CHARACTER_LITERAL:c
+    {: RESULT = new CharLiteral(c.value()); :}
+    | STRING_LITERAL:s
+    {: RESULT = new StringLiteral(s.value()); :}
+    | TRUE
+    {: RESULT = new BoolLiteral(true); :}
+    | FALSE
+    {: RESULT = new BoolLiteral(false); :}
+
+    // Array literal
+    | OPEN_BRACE expr_list_opt:elements CLOSE_BRACE
+    {: RESULT = new ArrayLiteral(elements); :}
+
+    // Identifiers
+    | IDENTIFIER:name
+    {: RESULT = new VariableIdentifier(name.name()); :}
+
+    // Array access
+    | expr:arr OPEN_BRACKET expr:idx CLOSE_BRACKET
+    {: RESULT = new ArrayAccess(arr, idx); :}
+
+    // Function call
+    | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN
+    {: RESULT = new FunctionCall(name.name(), args); :}
+
+    // Length operation
+    | LENGTH OPEN_PAREN expr:arr CLOSE_PAREN
+    {: RESULT = new LengthExpression(arr); :}
+
+    // Arithmetic operations
+    | expr:e1 PLUS expr:e2
+    {: RESULT = new ArithmeticBinaryOperation(e1, ArithmeticBinaryOperationType.PLUS, e2); :}
+    | expr:e1 MINUS expr:e2
+    {: RESULT = new ArithmeticBinaryOperation(e1, ArithmeticBinaryOperationType.MINUS, e2); :}
+    | expr:e1 TIMES expr:e2
+    {: RESULT = new ArithmeticBinaryOperation(e1, ArithmeticBinaryOperationType.TIMES, e2); :}
+    | expr:e1 DIVIDE expr:e2
+    {: RESULT = new ArithmeticBinaryOperation(e1, ArithmeticBinaryOperationType.DIVIDE, e2); :}
+    | expr:e1 MODULO expr:e2
+    {: RESULT = new ArithmeticBinaryOperation(e1, ArithmeticBinaryOperationType.MODULO, e2); :}
+    | expr:e1 HIGH_MULT expr:e2
+    {: RESULT = new ArithmeticBinaryOperation(e1, ArithmeticBinaryOperationType.HIGH_MULT, e2); :}
+
+    // Unary minus
+    | MINUS expr:e
+    {: RESULT = new ArithmeticUnaryOperation(ArithmeticUnaryOperationType.MINUS, e); :}
+    %prec UMINUS
+
+    // Comparison operations
+    | expr:e1 LT expr:e2
+    {: RESULT = new ComparisonOperation(e1, ComparisonOperationType.LESS_THAN, e2); :}
+    | expr:e1 LEQ expr:e2
+    {: RESULT = new ComparisonOperation(e1, ComparisonOperationType.LESS_THAN_OR_EQUAL, e2); :}
+    | expr:e1 GT expr:e2
+    {: RESULT = new ComparisonOperation(e1, ComparisonOperationType.GREATER_THAN, e2); :}
+    | expr:e1 GEQ expr:e2
+    {: RESULT = new ComparisonOperation(e1, ComparisonOperationType.GREATER_THAN_OR_EQUAL, e2); :}
+    | expr:e1 EQUAL expr:e2
+    {: RESULT = new ComparisonOperation(e1, ComparisonOperationType.EQUAL, e2); :}
+    | expr:e1 NOT_EQUAL expr:e2
+    {: RESULT = new ComparisonOperation(e1, ComparisonOperationType.NOT_EQUAL, e2); :}
+
+    // Boolean operations
+    | expr:e1 AND expr:e2
+    {: RESULT = new BooleanBinaryOperation(e1, BooleanBinaryOperationType.AND, e2); :}
+    | expr:e1 OR expr:e2
+    {: RESULT = new BooleanBinaryOperation(e1, BooleanBinaryOperationType.OR, e2); :}
+    | NOT expr:e
+    {: RESULT = new BooleanUnaryOperation(BooleanUnaryOperationType.NOT, e); :}
+
+    // Parentheses
+    | OPEN_PAREN expr:e CLOSE_PAREN
+    {: RESULT = e; :}
+    ;
