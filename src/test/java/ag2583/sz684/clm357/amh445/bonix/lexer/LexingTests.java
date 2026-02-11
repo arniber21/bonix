@@ -2,6 +2,8 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
 
 import ag2583.sz684.clm357.amh445.bonix.TestResources;
 import ag2583.sz684.clm357.amh445.bonix.cli.CliOptions;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
 import org.graalvm.collections.Pair;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,22 +26,21 @@ public class LexingTests {
      * @return Stream of pairs (PathToInputFile, PathToExpectedOutput)
      */
     static Stream<Pair<Path, Path>> samplePrograms() {
-        File[] tests = new File(TestResources.EXAMPLES.path()).listFiles();
+        var maybeTests = Maybe.from(new File(TestResources.LEXER_EXAMPLES.path()).listFiles());
         Stream.Builder<Pair<Path, Path>> builder = Stream.builder();
-        if (tests == null) {
-            return builder.build();
-        }
-
-        for (File test : tests) {
-            if (test.isFile() && test.getName().endsWith(".eta")) {
-                String filename = test.getPath().substring(0, test.getPath().length() - 4);
-                String expected = filename + ".lexedsol";
-                File expectedFile = new File(expected);
-                if (expectedFile.exists()) {
-                    builder.add(Pair.create(test.toPath(), expectedFile.toPath()));
+        if(maybeTests instanceof Maybes.Some(File[] tests)) {
+            for (File test : tests) {
+                if (test.isFile() && test.getName().endsWith(".eta")) {
+                    String filename = test.getPath().substring(0, test.getPath().length() - 4);
+                    String expected = filename + ".lexedsol";
+                    File expectedFile = new File(expected);
+                    if (expectedFile.exists()) {
+                        builder.add(Pair.create(test.toPath(), expectedFile.toPath()));
+                    }
                 }
             }
         }
+
         return builder.build();
     }
 

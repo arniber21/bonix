@@ -4,6 +4,8 @@ import ag2583.sz684.clm357.amh445.bonix.ast.*;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.*;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.ArrayList;
 
 action code {:
@@ -198,7 +200,7 @@ function_def ::=
     IDENTIFIER:name OPEN_PAREN param_list_opt:params CLOSE_PAREN return_types_opt:rets block:body
     {: 
     boolean isProcedure = rets.size() == 0;
-    for (Statement statement : block.statement()) {
+    for (Statement statement : body.statements()) {
         if (statement instanceof ReturnStatement rs) {
             if (isProcedure && rs.values().size() != 0) {
                 throw new IllegalStateException("Mismatch between procedure and number of return values");
