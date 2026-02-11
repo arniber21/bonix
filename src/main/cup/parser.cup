@@ -388,11 +388,11 @@ assignables ::=
 //   x, y:int = bar()               (mixed - assign to x, declare y)
 //   a[0], _, x:int = baz()         (complex mixed)
 multiAssign ::=
-    assignables:targets GETS expr:value semi
+    assignables:targets GETS expr_list:value semi
     {: RESULT = new Assignment(targets, value); :}
-    | multiVarDecl:targets GETS expr:value semi
+    | multiVarDecl:targets GETS expr_list:value semi
     {: RESULT = new Assignment(targets, value); :}
-    | idList:ids GETS expr:value semi {:
+    | idList:ids GETS expr_list:value semi {:
         List<AssignmentTarget> targets = new ArrayList<>();
         for (String id : ids) {
             targets.add(new IdentifierTarget(id));
