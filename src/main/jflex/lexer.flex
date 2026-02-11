@@ -1,11 +1,14 @@
 package ag2583.sz684.clm357.amh445.bonix.lexer;
+import java_cup.runtime.*;
+import ag2583.sz684.clm357.amh445.bonix.parser.*;
 
 %%
 
 %public
 %class Lexer
-%type Token
+%type Symbol
 %function nextToken
+%implements java_cup.runtime.Scanner
 %line
 %column
 
@@ -13,6 +16,14 @@ package ag2583.sz684.clm357.amh445.bonix.lexer;
 %pack
 
 %{
+    private Symbol symbol(int type, Token value) {
+        return new Symbol(type, line(), column(), value);
+    }
+
+    public Symbol next_token() throws java.io.IOException {
+        return nextToken();
+    }
+
     public sealed interface Token {
         public int line();
         public int column();
@@ -359,31 +370,31 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <YYINITIAL> {
     /* keywords */
-    "if"             { return new Token.KeywordIf(line(), column()); }
-    "int"            { return new Token.KeywordInt(line(), column()); }
-    "bool"           { return new Token.KeywordBool(line(), column()); }
-    "use"            { return new Token.KeywordUse(line(), column()); }
-    "while"          { return new Token.KeywordWhile(line(), column()); }
-    "else"           { return new Token.KeywordElse(line(), column()); }
-    "return"         { return new Token.KeywordReturn(line(), column()); }
-    "length"         { return new Token.KeywordLength(line(), column()); }
-    "true"           { return new Token.KeywordTrue(line(), column()); }
-    "false"          { return new Token.KeywordFalse(line(), column()); }
-    "_"              { return new Token.Underscore(line(), column()); }
+    "if"             { return symbol(Symbols.IF, new Token.KeywordIf(line(), column())); }
+    "int"            { return symbol(Symbols.INT, new Token.KeywordInt(line(), column())); }
+    "bool"           { return symbol(Symbols.BOOL, new Token.KeywordBool(line(), column())); }
+    "use"            { return symbol(Symbols.USE, new Token.KeywordUse(line(), column())); }
+    "while"          { return symbol(Symbols.WHILE, new Token.KeywordWhile(line(), column())); }
+    "else"           { return symbol(Symbols.ELSE, new Token.KeywordElse(line(), column())); }
+    "return"         { return symbol(Symbols.RETURN, new Token.KeywordReturn(line(), column())); }
+    "length"         { return symbol(Symbols.LENGTH, new Token.KeywordLength(line(), column())); }
+    "true"           { return symbol(Symbols.TRUE, new Token.KeywordTrue(line(), column())); }
+    "false"          { return symbol(Symbols.FALSE, new Token.KeywordFalse(line(), column())); }
+    "_"              { return symbol(Symbols.UNDERSCORE, new Token.Underscore(line(), column())); }
     
     /* identifiers */
-    {Identifier}    { return new Token.Identifier(line(), column(), yytext()); }
+    {Identifier}    { return symbol(Symbols.IDENTIFIER, new Token.Identifier(line(), column(), yytext())); }
 
     /* literals */
-    {Integer}       { 
+    {Integer}       {
                         try {
-                            return new Token.IntegerLiteral(line(), column(),
-                                     Long.parseUnsignedLong(yytext()));
+                            return symbol(Symbols.INTEGER_LITERAL, new Token.IntegerLiteral(line(), column(),
+                                     Long.parseUnsignedLong(yytext())));
                         } catch (NumberFormatException e) {
                             yybegin(ERROR);
-                            return new Token.LexError(line(), column(), 
-                            "Invalid integer literal");
-                        } 
+                            return symbol(Symbols.LEXERROR, new Token.LexError(line(), column(),
+                            "Invalid integer literal"));
+                        }
                     }
     \"              { string.setLength(0); 
                       stringStartLine = line();
@@ -394,31 +405,31 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                       yybegin(CHARACTER);}
 
     /* operators */
-    \!              { return new Token.OpNot(line(), column()); }
-    \*>>            { return new Token.OpHighMult(line(), column()); }
-    \*              { return new Token.OpTimes(line(), column()); }
-    \/              { return new Token.OpSlash(line(), column()); }
-    %               { return new Token.OpMod(line(), column()); }
-    \+              { return new Token.OpPlus(line(), column()); }
-    -               { return new Token.OpMinus(line(), column()); }
-    =               { return new Token.OpEquals(line(), column()); }
-    >=              { return new Token.OpGreaterEquals(line(), column()); }
-    >               { return new Token.OpGreaterThan(line(), column()); }
-    \<=             { return new Token.OpLessEquals(line(), column()); }
-    \<              { return new Token.OpLessThan(line(), column()); }
-    ==              { return new Token.OpDoubleEquals(line(), column()); }
-    \!=             { return new Token.OpNotEquals(line(), column()); }
-    &               { return new Token.OpAnd(line(), column()); }
-    \|              { return new Token.OpOr(line(), column()); }
-    :               { return new Token.Colon(line(), column()); }
-    ;               { return new Token.Semicolon(line(), column()); }
-    ,               { return new Token.Comma(line(), column()); }
-    \[              { return new Token.LeftBracket(line(), column()); }
-     ]              { return new Token.RightBracket(line(), column()); }
-    \(              { return new Token.LeftParen(line(), column()); }
-    \)              { return new Token.RightParen(line(), column()); }
-    \{              { return new Token.LeftBrace(line(), column()); }
-    \}              { return new Token.RightBrace(line(), column()); }
+    \!              { return symbol(Symbols.NOT, new Token.OpNot(line(), column())); }
+    \*>>            { return symbol(Symbols.HIGH_MULT, new Token.OpHighMult(line(), column())); }
+    \*              { return symbol(Symbols.TIMES, new Token.OpTimes(line(), column())); }
+    \/              { return symbol(Symbols.DIVIDE, new Token.OpSlash(line(), column())); }
+    %               { return symbol(Symbols.MODULO, new Token.OpMod(line(), column())); }
+    \+              { return symbol(Symbols.PLUS, new Token.OpPlus(line(), column())); }
+    -               { return symbol(Symbols.MINUS, new Token.OpMinus(line(), column())); }
+    =               { return symbol(Symbols.GETS, new Token.OpEquals(line(), column())); }
+    >=              { return symbol(Symbols.GEQ, new Token.OpGreaterEquals(line(), column())); }
+    >               { return symbol(Symbols.GT, new Token.OpGreaterThan(line(), column())); }
+    \<=             { return symbol(Symbols.LEQ, new Token.OpLessEquals(line(), column())); }
+    \<              { return symbol(Symbols.LT, new Token.OpLessThan(line(), column())); }
+    ==              { return symbol(Symbols.EQUAL, new Token.OpDoubleEquals(line(), column())); }
+    \!=             { return symbol(Symbols.NOT_EQUAL, new Token.OpNotEquals(line(), column())); }
+    &               { return symbol(Symbols.AND, new Token.OpAnd(line(), column())); }
+    \|              { return symbol(Symbols.OR, new Token.OpOr(line(), column())); }
+    :               { return symbol(Symbols.COLON, new Token.Colon(line(), column())); }
+    ;               { return symbol(Symbols.SEMICOLON, new Token.Semicolon(line(), column())); }
+    ,               { return symbol(Symbols.COMMA, new Token.Comma(line(), column())); }
+    \[              { return symbol(Symbols.OPEN_BRACKET, new Token.LeftBracket(line(), column())); }
+     ]              { return symbol(Symbols.CLOSE_BRACKET, new Token.RightBracket(line(), column())); }
+    \(              { return symbol(Symbols.OPEN_PAREN, new Token.LeftParen(line(), column())); }
+    \)              { return symbol(Symbols.CLOSE_PAREN, new Token.RightParen(line(), column())); }
+    \{              { return symbol(Symbols.OPEN_BRACE, new Token.LeftBrace(line(), column())); }
+    \}              { return symbol(Symbols.CLOSE_BRACE, new Token.RightBrace(line(), column())); }
 
     /* comments and whitespace */
     {EndOfLineComment}  { /* ignore */ }
@@ -427,17 +438,17 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <STRING> {
   \n                                {   yybegin(ERROR);
-                                        return new Token.LexError(stringStartLine, 
-                                        stringStartCol, 
-                                        "multiline string disallowed"); }
-  <<EOF>>                           {   yybegin(ERROR);
-                                        return new Token.LexError(stringStartLine, 
-                                        stringStartCol, 
-                                        "EOF found while parsing string"); }
-  \"                                {   yybegin(YYINITIAL);
-                                        return new Token.StringLiteral(stringStartLine, 
+                                        return symbol(Symbols.LEXERROR, new Token.LexError(stringStartLine,
                                         stringStartCol,
-                                        string.toString()); }
+                                        "multiline string disallowed")); }
+  <<EOF>>                           {   yybegin(ERROR);
+                                        return symbol(Symbols.LEXERROR, new Token.LexError(stringStartLine,
+                                        stringStartCol,
+                                        "EOF found while parsing string")); }
+  \"                                {   yybegin(YYINITIAL);
+                                        return symbol(Symbols.STRING_LITERAL, new Token.StringLiteral(stringStartLine,
+                                        stringStartCol,
+                                        string.toString())); }
   \\x\{([0-9a-fA-F]{1, 6})\}               {
                                         // Extract hex digits using regex
                                         java.util.regex.Pattern p = 
@@ -449,18 +460,18 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                            int codePoint = Integer.parseInt(hex, 16);
                                            if (codePoint > MAX_UNICODE) {
                                                yybegin(ERROR);
-                                               return new Token.LexError(
-                                                       stringStartLine, 
-                                                       stringStartCol, 
-                                               "Invalid escape sequence");
+                                               return symbol(Symbols.LEXERROR, new Token.LexError(
+                                                       stringStartLine,
+                                                       stringStartCol,
+                                               "Invalid escape sequence"));
                                            }
                                            string.appendCodePoint(codePoint);
                                         }
                                     }
       \\x                            { yybegin(ERROR);
-                                       return new Token.LexError(stringStartLine, 
-                                       stringStartCol, 
-                                       "Invalid escape sequence"); }
+                                       return symbol(Symbols.LEXERROR, new Token.LexError(stringStartLine,
+                                       stringStartCol,
+                                       "Invalid escape sequence")); }
       \\f                            { string.append('\f'); }
       \\t                            { string.append('\t'); }
       \\n                            { string.append('\n'); }
@@ -472,32 +483,32 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <CHARACTER> {
     \n                              {   yybegin(ERROR);
-                                        return new Token.LexError(charStartLine, 
-                                        charStartCol, 
-                                        "multiline character disallowed"); }
+                                        return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                        charStartCol,
+                                        "multiline character disallowed")); }
     <<EOF>>                         {   yybegin(ERROR);
-                                        return new Token.LexError(charStartLine, 
-                                        charStartCol, 
-                                        "EOF found while parsing character"); }
+                                        return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                        charStartCol,
+                                        "EOF found while parsing character")); }
     \'                              {
                                         if (tooManyCharacters) {
                                             tooManyCharacters = false;
                                             characterExists = false;
                                             yybegin(ERROR);
-                                            return new Token.LexError(charStartLine, 
-                                            charStartCol, 
-                                            "Invalid character literal");
+                                            return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                            charStartCol,
+                                            "Invalid character literal"));
                                         }
                                         if (!characterExists) {
                                             yybegin(ERROR);
-                                            return new Token.LexError(charStartLine, 
-                                            charStartCol, 
-                                            "empty character literal");
+                                            return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                            charStartCol,
+                                            "empty character literal"));
                                         }
                                         yybegin(YYINITIAL);
-                                        return new Token.CharacterLiteral(charStartLine, 
+                                        return symbol(Symbols.CHARACTER_LITERAL, new Token.CharacterLiteral(charStartLine,
                                         charStartCol,
-                                        getAndResetChr());
+                                        getAndResetChr()));
                                     }
     \\x\{([0-9a-fA-F]{1, 6})\}       {
                                         // Extract hex digits using regex
@@ -509,26 +520,26 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                            String hex = m.group(1);
                                            try {
                                                int codePoint = Integer.parseInt(hex, 16);           
-                                               if (codePoint > MAX_UNICODE) { 
+                                               if (codePoint > MAX_UNICODE) {
                                                   yybegin(ERROR);
-                                                  return new Token.LexError(
-                                                          charStartLine, 
-                                                          charStartCol, 
-                                                          "Invalid escape sequence");
+                                                  return symbol(Symbols.LEXERROR, new Token.LexError(
+                                                          charStartLine,
+                                                          charStartCol,
+                                                          "Invalid escape sequence"));
                                               }
                                               setChr((char) codePoint);
                                            } catch (NumberFormatException e) {
-                                               return new Token.LexError(
-                                                       charStartLine, 
-                                                       charStartCol, 
-                                                       "Invalid escape sequence");
+                                               return symbol(Symbols.LEXERROR, new Token.LexError(
+                                                       charStartLine,
+                                                       charStartCol,
+                                                       "Invalid escape sequence"));
                                            }
                                         }
                                      }
     \\x                              { yybegin(ERROR);
-                                       return new Token.LexError(charStartLine, 
-                                       charStartCol, 
-                                       "Invalid escape sequence"); }
+                                       return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                       charStartCol,
+                                       "Invalid escape sequence")); }
     \\f                              { setChr('\f'); }
     \\t                              { setChr('\t'); }
     \\n                              { setChr('\n'); }
@@ -544,5 +555,5 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 /* error fallback */
 [^]                                 {   yybegin(ERROR);
-                                        return new Token.LexError(line(), column(),
-                                       "Illegal character " + yytext()); }
+                                        return symbol(Symbols.LEXERROR, new Token.LexError(line(), column(),
+                                       "Illegal character " + yytext())); }

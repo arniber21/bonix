@@ -52,7 +52,7 @@ public class LexingTests {
             var token = lexer.nextToken();
             if (token == null) break;
 
-            String actualLine = token.toString();
+            String actualLine = token.value.toString();
             String expectedLine = reader.readLine();
             
             assertEquals(expectedLine, actualLine);
