@@ -2,6 +2,7 @@ package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
+import java.util.function.Function;
 
 public sealed interface ASTNode {
 
@@ -218,6 +219,13 @@ public sealed interface ASTNode {
 
     record VariableDeclarator(String name, Type type) implements ASTNode {
 
+    }
+
+    default <T> T visit(ASTNode node, Function<ASTNode, T> func) {
+        return switch(node) {
+            case Definition(String s) -> "Definition";
+            case
+        };
     }
 }
 
