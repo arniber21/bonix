@@ -9,9 +9,6 @@ import java.util.Set;
 import java.util.ArrayList;
 
 action code {:
-
-    Set<String> procedureSet = new HashSet<>();
-
     /// Convert an expression to an assignment target
     /// Only VariableIdentifier and ArrayAccess are valid assignment targets
     static AssignmentTarget exprToTarget(Expression expr) {
@@ -211,9 +208,6 @@ function_def ::=
             }
         }
     }
-    if (isProcedure) {
-        procedureSet.add(name.name());
-    }
     RESULT = new FunctionDefinition(name.name(), params, rets, body, isProcedure); 
     :}
     ;
@@ -320,10 +314,7 @@ stmt ::=
     | WHILE expr:cond stmt:body
     {: RESULT = new WhileStatement(cond, body); :}
     | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN semi
-    {: 
-    if (!procedureSet.contains(name.name())) {
-        throw new IllegalStateException(String.format("Procedure %s does not exist", name.name()));
-    }
+    {:
     RESULT = new ProcedureCall(name.name(), args); 
     :}
     ;
