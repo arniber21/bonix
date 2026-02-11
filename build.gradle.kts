@@ -44,6 +44,13 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
+    // Fuzzing
+    implementation(
+        group = "com.code-intelligence",
+        name = "jazzer-junit",
+        version = "0.29.1"
+    )
+
     // Property-based testing
     testImplementation("net.jqwik:jqwik:1.8.2")
 
