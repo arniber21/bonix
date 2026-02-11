@@ -1,20 +1,23 @@
 package ag2583.sz684.clm357.amh445.util.edu.cornell.cs.cs4120.util;
 
-import ag2583.sz684.clm357.amh445.util.polyglot.util.CodeWriter;import ag2583.sz684.clm357.amh445.util.polyglot.util.OptimalCodeWriter;import java.io.IOException;
+import ag2583.sz684.clm357.amh445.util.polyglot.util.CodeWriter;
+import ag2583.sz684.clm357.amh445.util.polyglot.util.OptimalCodeWriter;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.util.LinkedList;
 import java.util.List;
 
 /**
- * An {@linkplain SExpPrinter} implementation designed to print ASTs through a provided {@link
- * CodeWriter}.
+ * An {@linkplain SExpPrinter} implementation designed to print ASTs through a provided
+ * {@link CodeWriter}.
  */
 public class CodeWriterSExpPrinter implements SExpPrinter {
+
     private final CodeWriter writer;
 
     private boolean addSpace;
-    private List<Boolean> lists = new LinkedList<>();
+    private final List<Boolean> lists = new LinkedList<>();
 
     /**
      * Constructs a new {@linkplain SExpPrinter} instance that prints programs using the given
@@ -84,8 +87,11 @@ public class CodeWriterSExpPrinter implements SExpPrinter {
 
     protected void startElement() {
         if (addSpace) {
-            if (!lists.isEmpty() && lists.get(0)) writer.unifiedBreak(0);
-            else writer.allowBreak(0);
+            if (!lists.isEmpty() && lists.get(0)) {
+                writer.unifiedBreak(0);
+            } else {
+                writer.allowBreak(0);
+            }
         }
     }
 
