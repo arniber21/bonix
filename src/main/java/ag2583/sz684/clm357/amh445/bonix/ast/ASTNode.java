@@ -35,13 +35,16 @@ public sealed interface ASTNode {
 
     }
 
-    sealed interface Statement extends ASTNode permits Block, VariableDeclaration, Assignment,
-        IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
+    sealed interface Statement extends ASTNode permits Block,
+        VariableDeclaration, Assignment,
+        IfStatement, IfElseStatement, WhileStatement, ReturnStatement,
+        BreakStatement,
         ProcedureCall {
 
     }
 
-    sealed interface AssignmentTarget extends ASTNode permits IdentifierTarget, ArrayAccessTarget,
+    sealed interface AssignmentTarget extends ASTNode permits IdentifierTarget,
+        ArrayAccessTarget,
         UnderscoreTarget, DeclarationTarget {
 
     }
@@ -58,12 +61,14 @@ public sealed interface ASTNode {
 
     }
 
-    record Program(List<UseStatement> useStatements, List<Definition> definitions) implements
+    record Program(List<UseStatement> useStatements,
+                   List<Definition> definitions) implements
         ASTNode {
 
     }
 
-    record Interface(List<MethodSignature> methodSignatures) implements ASTNode {
+    record Interface(List<MethodSignature> methodSignatures) implements
+        ASTNode {
 
     }
 
@@ -88,13 +93,15 @@ public sealed interface ASTNode {
 
     }
 
-    record FunctionDefinition(String name, List<Parameter> parameters, List<Type> returnTypes,
+    record FunctionDefinition(String name, List<Parameter> parameters,
+                              List<Type> returnTypes,
                               Block body) implements Definition {
 
     }
 
     record GlobalVariableDeclaration(String name, Type type,
-                                     Maybe<Expression> initializer) implements Definition {
+                                     Maybe<Expression> initializer) implements
+        Definition {
 
     }
 
@@ -103,24 +110,29 @@ public sealed interface ASTNode {
     }
 
     record VariableDeclaration(List<VariableDeclarator> declarators,
-                               Maybe<Expression> initializer) implements Statement {
-
-    }
-
-    record Assignment(List<AssignmentTarget> targets, Expression value) implements Statement {
-
-    }
-
-    record IfStatement(Expression condition, Statement body) implements Statement {
-
-    }
-
-    record IfElseStatement(Expression condition, Statement ifBody, Statement elseBody) implements
+                               Maybe<Expression> initializer) implements
         Statement {
 
     }
 
-    record WhileStatement(Expression condition, Statement body) implements Statement {
+    record Assignment(List<AssignmentTarget> targets,
+                      Expression value) implements Statement {
+
+    }
+
+    record IfStatement(Expression condition, Statement body) implements
+        Statement {
+
+    }
+
+    record IfElseStatement(Expression condition, Statement ifBody,
+                           Statement elseBody) implements
+        Statement {
+
+    }
+
+    record WhileStatement(Expression condition, Statement body) implements
+        Statement {
 
     }
 
@@ -132,7 +144,8 @@ public sealed interface ASTNode {
 
     }
 
-    record ProcedureCall(String name, List<Expression> arguments) implements Statement {
+    record ProcedureCall(String name, List<Expression> arguments) implements
+        Statement {
 
     }
 
@@ -140,7 +153,8 @@ public sealed interface ASTNode {
 
     }
 
-    record ArrayAccessTarget(Expression array, Expression index) implements AssignmentTarget {
+    record ArrayAccessTarget(Expression array, Expression index) implements
+        AssignmentTarget {
 
     }
 
@@ -148,7 +162,8 @@ public sealed interface ASTNode {
 
     }
 
-    record DeclarationTarget(String name, Type type) implements AssignmentTarget {
+    record DeclarationTarget(String name, Type type) implements
+        AssignmentTarget {
 
     }
 
@@ -168,17 +183,22 @@ public sealed interface ASTNode {
 
     }
 
-    record ArrayLiteral(List<Expression> elements) implements ArithmeticExpression {
+    record ArrayLiteral(List<Expression> elements) implements
+        ArithmeticExpression {
 
     }
 
-    record ArithmeticBinaryOperation(Expression left, ArithmeticBinaryOperationType op,
-                                     Expression right) implements ArithmeticExpression {
+    record ArithmeticBinaryOperation(Expression left,
+                                     ArithmeticBinaryOperationType op,
+                                     Expression right) implements
+        ArithmeticExpression {
 
     }
 
-    record BooleanBinaryOperation(Expression left, BooleanBinaryOperationType op,
-                                  Expression right) implements BooleanExpression {
+    record BooleanBinaryOperation(Expression left,
+                                  BooleanBinaryOperationType op,
+                                  Expression right) implements
+        BooleanExpression {
 
     }
 
@@ -187,17 +207,20 @@ public sealed interface ASTNode {
 
     }
 
-    record ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand) implements
+    record ArithmeticUnaryOperation(ArithmeticUnaryOperationType op,
+                                    Expression operand) implements
         ArithmeticExpression {
 
     }
 
-    record BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand) implements
+    record BooleanUnaryOperation(BooleanUnaryOperationType op,
+                                 Expression operand) implements
         BooleanExpression {
 
     }
 
-    record FunctionCall(String name, List<Expression> arguments) implements Expression {
+    record FunctionCall(String name, List<Expression> arguments) implements
+        Expression {
 
     }
 
@@ -209,7 +232,8 @@ public sealed interface ASTNode {
 
     }
 
-    record ArrayAccess(Expression array, Expression index) implements Expression {
+    record ArrayAccess(Expression array, Expression index) implements
+        Expression {
 
     }
 
@@ -223,11 +247,14 @@ public sealed interface ASTNode {
 
     static String sExpression(ASTNode node) {
         return switch (node) {
-            case Program(List<UseStatement> useStatements, List<Definition> definitions) -> "hi mom";
+            case Program(
+                List<UseStatement> useStatements, List<Definition> definitions
+            ) -> "hi mom";
 
             case AssignmentTarget assignmentTarget -> "hi dad";
             case Definition definition -> "hi mom";
-            case Expression expression -> "hi mom";
+            case Expression expression ->
+                "hi mom"; // TODO split this up into the many different types of expression. This is also necessary for statement, definition, etc.
             case Interface anInterface -> "hi mom";
             case MethodSignature methodSignature -> "hi mom";
             case Parameter parameter -> "hi mom";
@@ -236,6 +263,10 @@ public sealed interface ASTNode {
             case UseStatement useStatement -> "hi mom";
             case VariableDeclarator variableDeclarator -> "hi mom";
         };
+    }
+
+    static void PrettyPrint(ASTNode node) {
+
     }
 }
 

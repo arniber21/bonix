@@ -28,11 +28,13 @@ public class ASTTest {
 
         for (File test : tests) {
             if (test.isFile() && test.getName().endsWith(".eta")) {
-                String filename = test.getPath().substring(0, test.getPath().length() - 4);
+                String filename = test.getPath()
+                    .substring(0, test.getPath().length() - 4);
                 String expected = filename + ".ast";
                 File expectedFile = new File(expected);
                 if (expectedFile.exists()) {
-                    builder.add(Pair.create(test.toPath(), expectedFile.toPath()));
+                    builder.add(
+                        Pair.create(test.toPath(), expectedFile.toPath()));
                 }
             }
         }
@@ -45,6 +47,7 @@ public class ASTTest {
         Lexer lexer = new Lexer(new FileReader(testCase.getLeft().toFile()));
         Parser parser = new Parser(lexer);
         var result = parser.parse();
+
     }
 
     @FuzzTest
