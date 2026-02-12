@@ -48,7 +48,7 @@ public class ASTTest {
     public void genericASTTest(Pair<Path, Path> testCase) throws Exception {
         Lexer lexer = new Lexer(new FileReader(testCase.getLeft().toFile()));
         Parser parser = new Parser(lexer);
-        Symbol result;
+        Symbol result = null;
         String actual;
         try {
             result = parser.parse();
@@ -65,6 +65,12 @@ public class ASTTest {
             try (var writer = new BufferedWriter(new FileWriter(goldenFile))) {
                 writer.write(actual);
             }
+        }
+
+        // Write .json sibling for interactive AST viewing
+        if (result != null && result.value instanceof ASTNode astNode) {
+            Path jsonPath = Path.of(testCase.getRight().toString().replace(".ast", ".json"));
+            Files.writeString(jsonPath, astNode.toJson());
         }
     }
 

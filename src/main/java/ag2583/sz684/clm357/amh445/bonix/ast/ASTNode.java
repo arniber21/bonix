@@ -4,6 +4,26 @@ import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
 
 public sealed interface ASTNode {
+
+    static public String sExpression(ASTNode node) {
+        return switch(node) {
+            case AssignmentTarget assignmentTarget -> "hi mom";
+            case Definition definition -> "hi mom";
+            case Expression expression -> "hi mom";
+            case Interface anInterface -> "hi mom";
+            case MethodSignature methodSignature -> "hi mom";
+            case Parameter parameter -> "hi mom";
+            case Program program -> "hi mom";
+            case Statement statement -> "i love cats";
+            case Type type -> "hi mom";
+            case UseStatement useStatement -> "hi mom";
+            case VariableDeclarator variableDeclarator -> "hi mom";
+        };
+    }
+
+    default String toJson() {
+        return AstJsonSerializer.serialize(this);
+    }
     enum ArithmeticBinaryOperationType {
         PLUS, MINUS, TIMES, DIVIDE, MODULO, HIGH_MULT
     }

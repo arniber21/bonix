@@ -1,0 +1,229 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "binary_search",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "a",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "x",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "n",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "LengthExpression",
+                "array": {
+                  "_type": "VariableIdentifier",
+                  "name": "a"
+                }
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "l",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "r",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "VariableIdentifier",
+                  "name": "n"
+                },
+                "op": "MINUS",
+                "right": {
+                  "_type": "IntLiteral",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "l"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "VariableIdentifier",
+                "name": "r"
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "DeclarationTarget",
+                      "name": "m",
+                      "type": {
+                        "_type": "IntType"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "l"
+                        },
+                        "op": "PLUS",
+                        "right": {
+                          "_type": "VariableIdentifier",
+                          "name": "r"
+                        }
+                      },
+                      "op": "DIVIDE",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 2
+                      }
+                    }
+                  ]
+                },
+                {
+                  "_type": "IfElseStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "ArrayAccess",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "a"
+                      },
+                      "index": {
+                        "_type": "VariableIdentifier",
+                        "name": "m"
+                      }
+                    },
+                    "op": "LESS_THAN",
+                    "right": {
+                      "_type": "VariableIdentifier",
+                      "name": "x"
+                    }
+                  },
+                  "ifBody": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "l"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "m"
+                        },
+                        "op": "PLUS",
+                        "right": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  "elseBody": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "r"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "VariableIdentifier",
+                        "name": "m"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "l"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    }
+  ]
+}

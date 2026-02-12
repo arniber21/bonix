@@ -1,0 +1,2805 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    },
+    {
+      "_type": "UseStatement",
+      "moduleName": "conv"
+    }
+  ],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "toLower",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "c",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "IfStatement",
+            "condition": {
+              "_type": "BooleanBinaryOperation",
+              "left": {
+                "_type": "ComparisonOperation",
+                "left": {
+                  "_type": "VariableIdentifier",
+                  "name": "c"
+                },
+                "op": "GREATER_THAN_OR_EQUAL",
+                "right": {
+                  "_type": "CharLiteral",
+                  "value": 65
+                }
+              },
+              "op": "AND",
+              "right": {
+                "_type": "ComparisonOperation",
+                "left": {
+                  "_type": "VariableIdentifier",
+                  "name": "c"
+                },
+                "op": "LESS_THAN_OR_EQUAL",
+                "right": {
+                  "_type": "CharLiteral",
+                  "value": 90
+                }
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "ReturnStatement",
+                  "values": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "c"
+                        },
+                        "op": "MINUS",
+                        "right": {
+                          "_type": "CharLiteral",
+                          "value": 65
+                        }
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "CharLiteral",
+                        "value": 97
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "c"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "makeInverse",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "base",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "inv",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "c",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "c"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "IntLiteral",
+                "value": 26
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "ArrayAccessTarget",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "inv"
+                      },
+                      "index": {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "base"
+                        },
+                        "index": {
+                          "_type": "VariableIdentifier",
+                          "name": "c"
+                        }
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "c"
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "c"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "c"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "isProcedure": true
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "mkMatrix",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "n",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          },
+          "size": null
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "a",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": {
+                      "_type": "VariableIdentifier",
+                      "name": "n"
+                    }
+                  },
+                  "size": {
+                    "_type": "VariableIdentifier",
+                    "name": "n"
+                  }
+                }
+              }
+            ],
+            "initializer": null
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "a"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "makeRotor",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "sig",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          },
+          "size": null
+        },
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          },
+          "size": null
+        },
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "forward",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "mkMatrix",
+                "arguments": [
+                  {
+                    "_type": "IntLiteral",
+                    "value": 26
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "backward",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "mkMatrix",
+                "arguments": [
+                  {
+                    "_type": "IntLiteral",
+                    "value": 26
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "base",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": {
+                    "_type": "IntLiteral",
+                    "value": 26
+                  }
+                }
+              }
+            ],
+            "initializer": null
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "c",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "c"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "IntLiteral",
+                "value": 26
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "DeclarationTarget",
+                      "name": "cd",
+                      "type": {
+                        "_type": "IntType"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "FunctionCall",
+                        "name": "toLower",
+                        "arguments": [
+                          {
+                            "_type": "ArrayAccess",
+                            "array": {
+                              "_type": "VariableIdentifier",
+                              "name": "sig"
+                            },
+                            "index": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            }
+                          }
+                        ]
+                      },
+                      "op": "MINUS",
+                      "right": {
+                        "_type": "CharLiteral",
+                        "value": 97
+                      }
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "ArrayAccessTarget",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "base"
+                      },
+                      "index": {
+                        "_type": "VariableIdentifier",
+                        "name": "c"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "cd"
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "c"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "c"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "inv",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": {
+                    "_type": "IntLiteral",
+                    "value": 26
+                  }
+                }
+              }
+            ],
+            "initializer": null
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "rot",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "rot"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "IntLiteral",
+                "value": 26
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "c"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "IntLiteral",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "_type": "WhileStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "VariableIdentifier",
+                      "name": "c"
+                    },
+                    "op": "LESS_THAN",
+                    "right": {
+                      "_type": "IntLiteral",
+                      "value": 26
+                    }
+                  },
+                  "body": {
+                    "_type": "Block",
+                    "statements": [
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "ArrayAccessTarget",
+                            "array": {
+                              "_type": "ArrayAccess",
+                              "array": {
+                                "_type": "VariableIdentifier",
+                                "name": "forward"
+                              },
+                              "index": {
+                                "_type": "VariableIdentifier",
+                                "name": "rot"
+                              }
+                            },
+                            "index": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            }
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "ArrayAccess",
+                            "array": {
+                              "_type": "VariableIdentifier",
+                              "name": "base"
+                            },
+                            "index": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "IdentifierTarget",
+                            "name": "c"
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            },
+                            "op": "PLUS",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "ProcedureCall",
+                  "name": "makeInverse",
+                  "arguments": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "base"
+                    },
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "inv"
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "c"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "IntLiteral",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "_type": "WhileStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "VariableIdentifier",
+                      "name": "c"
+                    },
+                    "op": "LESS_THAN",
+                    "right": {
+                      "_type": "IntLiteral",
+                      "value": 26
+                    }
+                  },
+                  "body": {
+                    "_type": "Block",
+                    "statements": [
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "ArrayAccessTarget",
+                            "array": {
+                              "_type": "ArrayAccess",
+                              "array": {
+                                "_type": "VariableIdentifier",
+                                "name": "backward"
+                              },
+                              "index": {
+                                "_type": "VariableIdentifier",
+                                "name": "rot"
+                              }
+                            },
+                            "index": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            }
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "ArrayAccess",
+                            "array": {
+                              "_type": "VariableIdentifier",
+                              "name": "inv"
+                            },
+                            "index": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "IdentifierTarget",
+                            "name": "c"
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            },
+                            "op": "PLUS",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "DeclarationTarget",
+                      "name": "first",
+                      "type": {
+                        "_type": "IntType"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "ArithmeticBinaryOperation",
+                          "left": {
+                            "_type": "ArrayAccess",
+                            "array": {
+                              "_type": "VariableIdentifier",
+                              "name": "base"
+                            },
+                            "index": {
+                              "_type": "IntLiteral",
+                              "value": 0
+                            }
+                          },
+                          "op": "MINUS",
+                          "right": {
+                            "_type": "IntLiteral",
+                            "value": 1
+                          }
+                        },
+                        "op": "PLUS",
+                        "right": {
+                          "_type": "IntLiteral",
+                          "value": 26
+                        }
+                      },
+                      "op": "MODULO",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 26
+                      }
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "DeclarationTarget",
+                      "name": "pos",
+                      "type": {
+                        "_type": "IntType"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "IntLiteral",
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "_type": "WhileStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "VariableIdentifier",
+                      "name": "pos"
+                    },
+                    "op": "LESS_THAN",
+                    "right": {
+                      "_type": "IntLiteral",
+                      "value": 26
+                    }
+                  },
+                  "body": {
+                    "_type": "Block",
+                    "statements": [
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "ArrayAccessTarget",
+                            "array": {
+                              "_type": "VariableIdentifier",
+                              "name": "base"
+                            },
+                            "index": {
+                              "_type": "ArithmeticBinaryOperation",
+                              "left": {
+                                "_type": "VariableIdentifier",
+                                "name": "pos"
+                              },
+                              "op": "MINUS",
+                              "right": {
+                                "_type": "IntLiteral",
+                                "value": 1
+                              }
+                            }
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "ArithmeticBinaryOperation",
+                              "left": {
+                                "_type": "ArithmeticBinaryOperation",
+                                "left": {
+                                  "_type": "ArrayAccess",
+                                  "array": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "base"
+                                  },
+                                  "index": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "pos"
+                                  }
+                                },
+                                "op": "MINUS",
+                                "right": {
+                                  "_type": "IntLiteral",
+                                  "value": 1
+                                }
+                              },
+                              "op": "PLUS",
+                              "right": {
+                                "_type": "IntLiteral",
+                                "value": 26
+                              }
+                            },
+                            "op": "MODULO",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 26
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "IdentifierTarget",
+                            "name": "pos"
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "VariableIdentifier",
+                              "name": "pos"
+                            },
+                            "op": "PLUS",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "ArrayAccessTarget",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "base"
+                      },
+                      "index": {
+                        "_type": "IntLiteral",
+                        "value": 25
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "first"
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "rot"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "rot"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "forward"
+              },
+              {
+                "_type": "VariableIdentifier",
+                "name": "backward"
+              },
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "rotorEncryptForward",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "forward",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "backward",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "pos",
+          "type": {
+            "_type": "IntType"
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "letter",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "ArrayAccess",
+                "array": {
+                  "_type": "ArrayAccess",
+                  "array": {
+                    "_type": "VariableIdentifier",
+                    "name": "forward"
+                  },
+                  "index": {
+                    "_type": "VariableIdentifier",
+                    "name": "pos"
+                  }
+                },
+                "index": {
+                  "_type": "VariableIdentifier",
+                  "name": "letter"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "rotorEncryptBack",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "forward",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "backward",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "pos",
+          "type": {
+            "_type": "IntType"
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "letter",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "ArrayAccess",
+                "array": {
+                  "_type": "ArrayAccess",
+                  "array": {
+                    "_type": "VariableIdentifier",
+                    "name": "backward"
+                  },
+                  "index": {
+                    "_type": "VariableIdentifier",
+                    "name": "pos"
+                  }
+                },
+                "index": {
+                  "_type": "VariableIdentifier",
+                  "name": "letter"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "makeReflector",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "encoding",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "IntType"
+          },
+          "size": null
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "perm",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": {
+                    "_type": "IntLiteral",
+                    "value": 26
+                  }
+                }
+              }
+            ],
+            "initializer": null
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "c",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "c"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "IntLiteral",
+                "value": 26
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "DeclarationTarget",
+                      "name": "cd",
+                      "type": {
+                        "_type": "IntType"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "FunctionCall",
+                        "name": "toLower",
+                        "arguments": [
+                          {
+                            "_type": "ArrayAccess",
+                            "array": {
+                              "_type": "VariableIdentifier",
+                              "name": "encoding"
+                            },
+                            "index": {
+                              "_type": "VariableIdentifier",
+                              "name": "c"
+                            }
+                          }
+                        ]
+                      },
+                      "op": "MINUS",
+                      "right": {
+                        "_type": "CharLiteral",
+                        "value": 97
+                      }
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "ArrayAccessTarget",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "perm"
+                      },
+                      "index": {
+                        "_type": "VariableIdentifier",
+                        "name": "c"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "cd"
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "c"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "c"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "perm"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "reflectorEncrypt",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "perm",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "l",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "ArrayAccess",
+                "array": {
+                  "_type": "VariableIdentifier",
+                  "name": "perm"
+                },
+                "index": {
+                  "_type": "VariableIdentifier",
+                  "name": "l"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "a",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "loops",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArrayLiteral",
+                "elements": [
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "_type": "IntLiteral",
+                        "value": 12
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 27
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 6
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 57
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 25
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 51
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 52
+                      },
+                      {
+                        "_type": "ArithmeticUnaryOperation",
+                        "op": "MINUS",
+                        "operand": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "_type": "IntLiteral",
+                        "value": 12
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 27
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 6
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 55
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 25
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 51
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 52
+                      },
+                      {
+                        "_type": "ArithmeticUnaryOperation",
+                        "op": "MINUS",
+                        "operand": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "_type": "IntLiteral",
+                        "value": 12
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 46
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 47
+                      },
+                      {
+                        "_type": "ArithmeticUnaryOperation",
+                        "op": "MINUS",
+                        "operand": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "_type": "IntLiteral",
+                        "value": 12
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 27
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 6
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 16
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 11
+                      },
+                      {
+                        "_type": "IntLiteral",
+                        "value": 52
+                      },
+                      {
+                        "_type": "ArithmeticUnaryOperation",
+                        "op": "MINUS",
+                        "operand": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "r1f",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "r1b",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "r1p",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "makeRotor",
+                "arguments": [
+                  {
+                    "_type": "StringLiteral",
+                    "value": "EKMFLGDQVZNTOWYHXUSPAIBRCJ"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "r2f",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "r2b",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "r2p",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "makeRotor",
+                "arguments": [
+                  {
+                    "_type": "StringLiteral",
+                    "value": "AJDKSIRUXBLHWTMCQGZNPYFVOE"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "r3f",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "r3b",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "r3p",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "makeRotor",
+                "arguments": [
+                  {
+                    "_type": "StringLiteral",
+                    "value": "BDFHJLCPRTXVZNYEIWGAKMUSQO"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "mb",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "makeReflector",
+                "arguments": [
+                  {
+                    "_type": "StringLiteral",
+                    "value": "YRUHQSLDPXNGOKMIEBFZCWVJAT"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "pos",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "pos"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "ArithmeticBinaryOperation",
+                  "left": {
+                    "_type": "IntLiteral",
+                    "value": 26
+                  },
+                  "op": "TIMES",
+                  "right": {
+                    "_type": "IntLiteral",
+                    "value": 26
+                  }
+                },
+                "op": "TIMES",
+                "right": {
+                  "_type": "IntLiteral",
+                  "value": 26
+                }
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "DeclarationTarget",
+                      "name": "guess",
+                      "type": {
+                        "_type": "IntType"
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "IntLiteral",
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "_type": "WhileStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "VariableIdentifier",
+                      "name": "guess"
+                    },
+                    "op": "LESS_THAN",
+                    "right": {
+                      "_type": "IntLiteral",
+                      "value": 26
+                    }
+                  },
+                  "body": {
+                    "_type": "Block",
+                    "statements": [
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "DeclarationTarget",
+                            "name": "allMatch",
+                            "type": {
+                              "_type": "BoolType"
+                            }
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "BoolLiteral",
+                            "value": true
+                          }
+                        ]
+                      },
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "DeclarationTarget",
+                            "name": "loop",
+                            "type": {
+                              "_type": "IntType"
+                            }
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "IntLiteral",
+                            "value": 0
+                          }
+                        ]
+                      },
+                      {
+                        "_type": "WhileStatement",
+                        "condition": {
+                          "_type": "ComparisonOperation",
+                          "left": {
+                            "_type": "VariableIdentifier",
+                            "name": "loop"
+                          },
+                          "op": "LESS_THAN",
+                          "right": {
+                            "_type": "LengthExpression",
+                            "array": {
+                              "_type": "VariableIdentifier",
+                              "name": "loops"
+                            }
+                          }
+                        },
+                        "body": {
+                          "_type": "Block",
+                          "statements": [
+                            {
+                              "_type": "Assignment",
+                              "targets": [
+                                {
+                                  "_type": "DeclarationTarget",
+                                  "name": "l",
+                                  "type": {
+                                    "_type": "IntType"
+                                  }
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "_type": "VariableIdentifier",
+                                  "name": "guess"
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "Assignment",
+                              "targets": [
+                                {
+                                  "_type": "DeclarationTarget",
+                                  "name": "loopPos",
+                                  "type": {
+                                    "_type": "IntType"
+                                  }
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "_type": "IntLiteral",
+                                  "value": 0
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "WhileStatement",
+                              "condition": {
+                                "_type": "ComparisonOperation",
+                                "left": {
+                                  "_type": "ArrayAccess",
+                                  "array": {
+                                    "_type": "ArrayAccess",
+                                    "array": {
+                                      "_type": "VariableIdentifier",
+                                      "name": "loops"
+                                    },
+                                    "index": {
+                                      "_type": "VariableIdentifier",
+                                      "name": "loop"
+                                    }
+                                  },
+                                  "index": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "loopPos"
+                                  }
+                                },
+                                "op": "NOT_EQUAL",
+                                "right": {
+                                  "_type": "ArithmeticUnaryOperation",
+                                  "op": "MINUS",
+                                  "operand": {
+                                    "_type": "IntLiteral",
+                                    "value": 1
+                                  }
+                                }
+                              },
+                              "body": {
+                                "_type": "Block",
+                                "statements": [
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "DeclarationTarget",
+                                        "name": "epos",
+                                        "type": {
+                                          "_type": "IntType"
+                                        }
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "ArithmeticBinaryOperation",
+                                        "left": {
+                                          "_type": "VariableIdentifier",
+                                          "name": "pos"
+                                        },
+                                        "op": "PLUS",
+                                        "right": {
+                                          "_type": "ArrayAccess",
+                                          "array": {
+                                            "_type": "ArrayAccess",
+                                            "array": {
+                                              "_type": "VariableIdentifier",
+                                              "name": "loops"
+                                            },
+                                            "index": {
+                                              "_type": "VariableIdentifier",
+                                              "name": "loop"
+                                            }
+                                          },
+                                          "index": {
+                                            "_type": "VariableIdentifier",
+                                            "name": "loopPos"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "r1p"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "ArithmeticBinaryOperation",
+                                        "left": {
+                                          "_type": "VariableIdentifier",
+                                          "name": "epos"
+                                        },
+                                        "op": "MODULO",
+                                        "right": {
+                                          "_type": "IntLiteral",
+                                          "value": 26
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "r2p"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "ArithmeticBinaryOperation",
+                                        "left": {
+                                          "_type": "ArithmeticBinaryOperation",
+                                          "left": {
+                                            "_type": "VariableIdentifier",
+                                            "name": "epos"
+                                          },
+                                          "op": "DIVIDE",
+                                          "right": {
+                                            "_type": "IntLiteral",
+                                            "value": 26
+                                          }
+                                        },
+                                        "op": "MODULO",
+                                        "right": {
+                                          "_type": "IntLiteral",
+                                          "value": 26
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "r3p"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "ArithmeticBinaryOperation",
+                                        "left": {
+                                          "_type": "ArithmeticBinaryOperation",
+                                          "left": {
+                                            "_type": "VariableIdentifier",
+                                            "name": "epos"
+                                          },
+                                          "op": "DIVIDE",
+                                          "right": {
+                                            "_type": "ArithmeticBinaryOperation",
+                                            "left": {
+                                              "_type": "IntLiteral",
+                                              "value": 26
+                                            },
+                                            "op": "TIMES",
+                                            "right": {
+                                              "_type": "IntLiteral",
+                                              "value": 26
+                                            }
+                                          }
+                                        },
+                                        "op": "MODULO",
+                                        "right": {
+                                          "_type": "IntLiteral",
+                                          "value": 26
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "l"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "FunctionCall",
+                                        "name": "rotorEncryptForward",
+                                        "arguments": [
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r1f"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r1b"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r1p"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "l"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "l"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "FunctionCall",
+                                        "name": "rotorEncryptForward",
+                                        "arguments": [
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r2f"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r2b"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r2p"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "l"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "l"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "FunctionCall",
+                                        "name": "rotorEncryptForward",
+                                        "arguments": [
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r3f"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r3b"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r3p"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "l"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "l"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "FunctionCall",
+                                        "name": "reflectorEncrypt",
+                                        "arguments": [
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "mb"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "l"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "l"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "FunctionCall",
+                                        "name": "rotorEncryptBack",
+                                        "arguments": [
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r3f"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r3b"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r3p"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "l"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "l"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "FunctionCall",
+                                        "name": "rotorEncryptBack",
+                                        "arguments": [
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r2f"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r2b"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r2p"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "l"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "l"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "FunctionCall",
+                                        "name": "rotorEncryptBack",
+                                        "arguments": [
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r1f"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r1b"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "r1p"
+                                          },
+                                          {
+                                            "_type": "VariableIdentifier",
+                                            "name": "l"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "_type": "Assignment",
+                                    "targets": [
+                                      {
+                                        "_type": "IdentifierTarget",
+                                        "name": "loopPos"
+                                      }
+                                    ],
+                                    "value": [
+                                      {
+                                        "_type": "ArithmeticBinaryOperation",
+                                        "left": {
+                                          "_type": "VariableIdentifier",
+                                          "name": "loopPos"
+                                        },
+                                        "op": "PLUS",
+                                        "right": {
+                                          "_type": "IntLiteral",
+                                          "value": 1
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "_type": "IfStatement",
+                              "condition": {
+                                "_type": "ComparisonOperation",
+                                "left": {
+                                  "_type": "VariableIdentifier",
+                                  "name": "l"
+                                },
+                                "op": "NOT_EQUAL",
+                                "right": {
+                                  "_type": "VariableIdentifier",
+                                  "name": "guess"
+                                }
+                              },
+                              "body": {
+                                "_type": "Assignment",
+                                "targets": [
+                                  {
+                                    "_type": "IdentifierTarget",
+                                    "name": "allMatch"
+                                  }
+                                ],
+                                "value": [
+                                  {
+                                    "_type": "BoolLiteral",
+                                    "value": false
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "_type": "Assignment",
+                              "targets": [
+                                {
+                                  "_type": "IdentifierTarget",
+                                  "name": "loop"
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "_type": "ArithmeticBinaryOperation",
+                                  "left": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "loop"
+                                  },
+                                  "op": "PLUS",
+                                  "right": {
+                                    "_type": "IntLiteral",
+                                    "value": 1
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "_type": "IfStatement",
+                        "condition": {
+                          "_type": "VariableIdentifier",
+                          "name": "allMatch"
+                        },
+                        "body": {
+                          "_type": "Block",
+                          "statements": [
+                            {
+                              "_type": "VariableDeclaration",
+                              "declarators": [
+                                {
+                                  "_type": "VariableDeclarator",
+                                  "name": "posStr",
+                                  "type": {
+                                    "_type": "ArrayType",
+                                    "baseType": {
+                                      "_type": "IntType"
+                                    },
+                                    "size": {
+                                      "_type": "IntLiteral",
+                                      "value": 3
+                                    }
+                                  }
+                                }
+                              ],
+                              "initializer": null
+                            },
+                            {
+                              "_type": "Assignment",
+                              "targets": [
+                                {
+                                  "_type": "ArrayAccessTarget",
+                                  "array": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "posStr"
+                                  },
+                                  "index": {
+                                    "_type": "IntLiteral",
+                                    "value": 0
+                                  }
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "_type": "ArithmeticBinaryOperation",
+                                  "left": {
+                                    "_type": "ArithmeticBinaryOperation",
+                                    "left": {
+                                      "_type": "VariableIdentifier",
+                                      "name": "pos"
+                                    },
+                                    "op": "MODULO",
+                                    "right": {
+                                      "_type": "IntLiteral",
+                                      "value": 26
+                                    }
+                                  },
+                                  "op": "PLUS",
+                                  "right": {
+                                    "_type": "CharLiteral",
+                                    "value": 65
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "Assignment",
+                              "targets": [
+                                {
+                                  "_type": "ArrayAccessTarget",
+                                  "array": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "posStr"
+                                  },
+                                  "index": {
+                                    "_type": "IntLiteral",
+                                    "value": 1
+                                  }
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "_type": "ArithmeticBinaryOperation",
+                                  "left": {
+                                    "_type": "ArithmeticBinaryOperation",
+                                    "left": {
+                                      "_type": "ArithmeticBinaryOperation",
+                                      "left": {
+                                        "_type": "VariableIdentifier",
+                                        "name": "pos"
+                                      },
+                                      "op": "DIVIDE",
+                                      "right": {
+                                        "_type": "IntLiteral",
+                                        "value": 26
+                                      }
+                                    },
+                                    "op": "MODULO",
+                                    "right": {
+                                      "_type": "IntLiteral",
+                                      "value": 26
+                                    }
+                                  },
+                                  "op": "PLUS",
+                                  "right": {
+                                    "_type": "CharLiteral",
+                                    "value": 65
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "Assignment",
+                              "targets": [
+                                {
+                                  "_type": "ArrayAccessTarget",
+                                  "array": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "posStr"
+                                  },
+                                  "index": {
+                                    "_type": "IntLiteral",
+                                    "value": 2
+                                  }
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "_type": "ArithmeticBinaryOperation",
+                                  "left": {
+                                    "_type": "ArithmeticBinaryOperation",
+                                    "left": {
+                                      "_type": "ArithmeticBinaryOperation",
+                                      "left": {
+                                        "_type": "VariableIdentifier",
+                                        "name": "pos"
+                                      },
+                                      "op": "DIVIDE",
+                                      "right": {
+                                        "_type": "ArithmeticBinaryOperation",
+                                        "left": {
+                                          "_type": "IntLiteral",
+                                          "value": 26
+                                        },
+                                        "op": "TIMES",
+                                        "right": {
+                                          "_type": "IntLiteral",
+                                          "value": 26
+                                        }
+                                      }
+                                    },
+                                    "op": "MODULO",
+                                    "right": {
+                                      "_type": "IntLiteral",
+                                      "value": 26
+                                    }
+                                  },
+                                  "op": "PLUS",
+                                  "right": {
+                                    "_type": "CharLiteral",
+                                    "value": 65
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "ProcedureCall",
+                              "name": "print",
+                              "arguments": [
+                                {
+                                  "_type": "StringLiteral",
+                                  "value": "MATCH At rotor pos:"
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "ProcedureCall",
+                              "name": "print",
+                              "arguments": [
+                                {
+                                  "_type": "VariableIdentifier",
+                                  "name": "posStr"
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "ProcedureCall",
+                              "name": "print",
+                              "arguments": [
+                                {
+                                  "_type": "StringLiteral",
+                                  "value": " first comes in from:"
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "VariableDeclaration",
+                              "declarators": [
+                                {
+                                  "_type": "VariableDeclarator",
+                                  "name": "guessStr",
+                                  "type": {
+                                    "_type": "ArrayType",
+                                    "baseType": {
+                                      "_type": "IntType"
+                                    },
+                                    "size": {
+                                      "_type": "IntLiteral",
+                                      "value": 1
+                                    }
+                                  }
+                                }
+                              ],
+                              "initializer": null
+                            },
+                            {
+                              "_type": "Assignment",
+                              "targets": [
+                                {
+                                  "_type": "ArrayAccessTarget",
+                                  "array": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "guessStr"
+                                  },
+                                  "index": {
+                                    "_type": "IntLiteral",
+                                    "value": 0
+                                  }
+                                }
+                              ],
+                              "value": [
+                                {
+                                  "_type": "ArithmeticBinaryOperation",
+                                  "left": {
+                                    "_type": "VariableIdentifier",
+                                    "name": "guess"
+                                  },
+                                  "op": "PLUS",
+                                  "right": {
+                                    "_type": "CharLiteral",
+                                    "value": 65
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "ProcedureCall",
+                              "name": "println",
+                              "arguments": [
+                                {
+                                  "_type": "VariableIdentifier",
+                                  "name": "guessStr"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "_type": "Assignment",
+                        "targets": [
+                          {
+                            "_type": "IdentifierTarget",
+                            "name": "guess"
+                          }
+                        ],
+                        "value": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "VariableIdentifier",
+                              "name": "guess"
+                            },
+                            "op": "PLUS",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "pos"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "pos"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}
