@@ -1,0 +1,941 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "match",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "t",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "p",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "FunctionCall",
+                "name": "matcher",
+                "arguments": [
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "t"
+                  },
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "p"
+                  },
+                  {
+                    "_type": "FunctionCall",
+                    "name": "prefix",
+                    "arguments": [
+                      {
+                        "_type": "VariableIdentifier",
+                        "name": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "_type": "IntLiteral",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "begin",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "t",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "p",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "IntType"
+          },
+          "size": null
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "FunctionCall",
+                "name": "prefix",
+                "arguments": [
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "p"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "next",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "t",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "p",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "pi",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "i",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "FunctionCall",
+                "name": "matcher",
+                "arguments": [
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "t"
+                  },
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "p"
+                  },
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "pi"
+                  },
+                  {
+                    "_type": "ArithmeticBinaryOperation",
+                    "left": {
+                      "_type": "VariableIdentifier",
+                      "name": "i"
+                    },
+                    "op": "PLUS",
+                    "right": {
+                      "_type": "IntLiteral",
+                      "value": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "matcher",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "t",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "p",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "pi",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "i_",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "i",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "i_"
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "n",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "LengthExpression",
+                "array": {
+                  "_type": "VariableIdentifier",
+                  "name": "t"
+                }
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "m",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "LengthExpression",
+                "array": {
+                  "_type": "VariableIdentifier",
+                  "name": "p"
+                }
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "q",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "i"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "_type": "VariableIdentifier",
+                "name": "n"
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "WhileStatement",
+                  "condition": {
+                    "_type": "BooleanBinaryOperation",
+                    "left": {
+                      "_type": "ComparisonOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "q"
+                      },
+                      "op": "GREATER_THAN",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 0
+                      }
+                    },
+                    "op": "AND",
+                    "right": {
+                      "_type": "ComparisonOperation",
+                      "left": {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "p"
+                        },
+                        "index": {
+                          "_type": "VariableIdentifier",
+                          "name": "q"
+                        }
+                      },
+                      "op": "NOT_EQUAL",
+                      "right": {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "t"
+                        },
+                        "index": {
+                          "_type": "ArithmeticBinaryOperation",
+                          "left": {
+                            "_type": "VariableIdentifier",
+                            "name": "i"
+                          },
+                          "op": "MINUS",
+                          "right": {
+                            "_type": "IntLiteral",
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "body": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "q"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "pi"
+                        },
+                        "index": {
+                          "_type": "ArithmeticBinaryOperation",
+                          "left": {
+                            "_type": "VariableIdentifier",
+                            "name": "q"
+                          },
+                          "op": "MINUS",
+                          "right": {
+                            "_type": "IntLiteral",
+                            "value": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "IfStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "ArrayAccess",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "p"
+                      },
+                      "index": {
+                        "_type": "VariableIdentifier",
+                        "name": "q"
+                      }
+                    },
+                    "op": "EQUAL",
+                    "right": {
+                      "_type": "ArrayAccess",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "t"
+                      },
+                      "index": {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "i"
+                        },
+                        "op": "MINUS",
+                        "right": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    }
+                  },
+                  "body": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "q"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "q"
+                        },
+                        "op": "PLUS",
+                        "right": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "IfStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "VariableIdentifier",
+                      "name": "q"
+                    },
+                    "op": "EQUAL",
+                    "right": {
+                      "_type": "VariableIdentifier",
+                      "name": "m"
+                    }
+                  },
+                  "body": {
+                    "_type": "Block",
+                    "statements": [
+                      {
+                        "_type": "ReturnStatement",
+                        "values": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "ArithmeticBinaryOperation",
+                              "left": {
+                                "_type": "VariableIdentifier",
+                                "name": "i"
+                              },
+                              "op": "MINUS",
+                              "right": {
+                                "_type": "VariableIdentifier",
+                                "name": "m"
+                              }
+                            },
+                            "op": "PLUS",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 1
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "i"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "i"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "ArithmeticUnaryOperation",
+                "op": "MINUS",
+                "operand": {
+                  "_type": "IntLiteral",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "prefix",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "p",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "IntType"
+          },
+          "size": null
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "m",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "LengthExpression",
+                "array": {
+                  "_type": "VariableIdentifier",
+                  "name": "p"
+                }
+              }
+            ]
+          },
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "pi",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": {
+                    "_type": "VariableIdentifier",
+                    "name": "m"
+                  }
+                }
+              }
+            ],
+            "initializer": null
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "k",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "q",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "q"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "_type": "VariableIdentifier",
+                "name": "m"
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "WhileStatement",
+                  "condition": {
+                    "_type": "BooleanBinaryOperation",
+                    "left": {
+                      "_type": "ComparisonOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "k"
+                      },
+                      "op": "GREATER_THAN",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 0
+                      }
+                    },
+                    "op": "AND",
+                    "right": {
+                      "_type": "ComparisonOperation",
+                      "left": {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "p"
+                        },
+                        "index": {
+                          "_type": "VariableIdentifier",
+                          "name": "k"
+                        }
+                      },
+                      "op": "NOT_EQUAL",
+                      "right": {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "p"
+                        },
+                        "index": {
+                          "_type": "ArithmeticBinaryOperation",
+                          "left": {
+                            "_type": "VariableIdentifier",
+                            "name": "q"
+                          },
+                          "op": "MINUS",
+                          "right": {
+                            "_type": "IntLiteral",
+                            "value": 1
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "body": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "k"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "pi"
+                        },
+                        "index": {
+                          "_type": "ArithmeticBinaryOperation",
+                          "left": {
+                            "_type": "VariableIdentifier",
+                            "name": "k"
+                          },
+                          "op": "MINUS",
+                          "right": {
+                            "_type": "IntLiteral",
+                            "value": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "IfStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "ArrayAccess",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "p"
+                      },
+                      "index": {
+                        "_type": "VariableIdentifier",
+                        "name": "k"
+                      }
+                    },
+                    "op": "EQUAL",
+                    "right": {
+                      "_type": "ArrayAccess",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "p"
+                      },
+                      "index": {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "q"
+                        },
+                        "op": "MINUS",
+                        "right": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    }
+                  },
+                  "body": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "k"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "k"
+                        },
+                        "op": "PLUS",
+                        "right": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "ArrayAccessTarget",
+                      "array": {
+                        "_type": "VariableIdentifier",
+                        "name": "pi"
+                      },
+                      "index": {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "q"
+                        },
+                        "op": "MINUS",
+                        "right": {
+                          "_type": "IntLiteral",
+                          "value": 1
+                        }
+                      }
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "k"
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "q"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "q"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "pi"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    }
+  ]
+}

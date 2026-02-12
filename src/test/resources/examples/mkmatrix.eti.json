@@ -1,0 +1,31 @@
+{
+  "_type": "Interface",
+  "methodSignatures": [
+    {
+      "_type": "MethodSignature",
+      "name": "mkMatrix",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "i",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          },
+          "size": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    }
+  ],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "StringLiteral",
+                "value": "test"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}

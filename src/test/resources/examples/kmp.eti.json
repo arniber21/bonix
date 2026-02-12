@@ -1,0 +1,93 @@
+{
+  "_type": "Interface",
+  "methodSignatures": [
+    {
+      "_type": "MethodSignature",
+      "name": "begin",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "t",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "p",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "IntType"
+          },
+          "size": null
+        }
+      ]
+    },
+    {
+      "_type": "MethodSignature",
+      "name": "next",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "t",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "p",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "pi",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "i",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ]
+    }
+  ]
+}

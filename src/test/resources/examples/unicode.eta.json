@@ -1,0 +1,103 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    }
+  ],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "greeting",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "StringLiteral",
+                "value": "Hello, 世界! 👋"
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "emoji",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "StringLiteral",
+                "value": "🚀🚁🚂"
+              }
+            ]
+          },
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "greeting"
+              }
+            ]
+          },
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "emoji"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}

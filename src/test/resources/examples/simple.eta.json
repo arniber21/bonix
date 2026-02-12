@@ -1,0 +1,10 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    }
+  ],
+  "definitions": []
+}

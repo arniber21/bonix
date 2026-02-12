@@ -1,0 +1,262 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    },
+    {
+      "_type": "UseStatement",
+      "moduleName": "conv"
+    }
+  ],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "fib",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "i",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "IfElseStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "i"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "IntLiteral",
+                "value": 2
+              }
+            },
+            "ifBody": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "ReturnStatement",
+                  "values": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "i"
+                    }
+                  ]
+                }
+              ]
+            },
+            "elseBody": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "ReturnStatement",
+                  "values": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "FunctionCall",
+                        "name": "fib",
+                        "arguments": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "VariableIdentifier",
+                              "name": "i"
+                            },
+                            "op": "MINUS",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 1
+                            }
+                          }
+                        ]
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "FunctionCall",
+                        "name": "fib",
+                        "arguments": [
+                          {
+                            "_type": "ArithmeticBinaryOperation",
+                            "left": {
+                              "_type": "VariableIdentifier",
+                              "name": "i"
+                            },
+                            "op": "MINUS",
+                            "right": {
+                              "_type": "IntLiteral",
+                              "value": 2
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ProcedureCall",
+            "name": "print",
+            "arguments": [
+              {
+                "_type": "StringLiteral",
+                "value": "Please enter a positive number : "
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "input",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "readln",
+                "arguments": []
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "value",
+                "type": {
+                  "_type": "IntType"
+                }
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "valid",
+                "type": {
+                  "_type": "BoolType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "parseInt",
+                "arguments": [
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "input"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "IfStatement",
+            "condition": {
+              "_type": "BooleanUnaryOperation",
+              "op": "NOT",
+              "operand": {
+                "_type": "VariableIdentifier",
+                "name": "valid"
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "ProcedureCall",
+                  "name": "println",
+                  "arguments": [
+                    {
+                      "_type": "StringLiteral",
+                      "value": "Invalid input!"
+                    }
+                  ]
+                },
+                {
+                  "_type": "ReturnStatement",
+                  "values": []
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "FunctionCall",
+                "name": "unparseInt",
+                "arguments": [
+                  {
+                    "_type": "FunctionCall",
+                    "name": "fib",
+                    "arguments": [
+                      {
+                        "_type": "VariableIdentifier",
+                        "name": "value"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}
