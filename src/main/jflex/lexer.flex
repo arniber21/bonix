@@ -437,7 +437,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 }
 
 <STRING> {
-  \n                                {   yybegin(ERROR);
+  {LineTerminator}                  {   yybegin(ERROR);
                                         return symbol(Symbols.LEXERROR, new Token.LexError(stringStartLine,
                                         stringStartCol,
                                         "multiline string disallowed")); }
@@ -482,7 +482,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 }
 
 <CHARACTER> {
-    \n                              {   yybegin(ERROR);
+    {LineTerminator}                {   yybegin(ERROR);
                                         return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
                                         charStartCol,
                                         "multiline character disallowed")); }
