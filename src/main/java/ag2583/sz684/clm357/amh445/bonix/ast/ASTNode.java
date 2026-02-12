@@ -135,7 +135,7 @@ public sealed interface ASTNode {
     }
 
     record Assignment(List<AssignmentTarget> targets,
-                      Expression value) implements Statement {
+                      List<Expression> value) implements Statement {
 
     }
 
