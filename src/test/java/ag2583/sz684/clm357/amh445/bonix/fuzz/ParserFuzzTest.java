@@ -186,12 +186,10 @@ public class ParserFuzzTest {
                             int idx = rng.nextInt(mutatedStmts.size());
                             mutatedStmts.add(idx, mutatedStmts.get(idx));
                         }
-                        case 1 -> { // remove a statement
+                        case 1 -> // remove a statement
                             mutatedStmts.remove(rng.nextInt(mutatedStmts.size()));
-                        }
-                        case 2 -> { // reorder statements
+                        case 2 -> // reorder statements
                             Collections.shuffle(mutatedStmts, rng);
-                        }
                     }
                 }
                 yield new Block(List.copyOf(mutatedStmts));
@@ -401,13 +399,13 @@ public class ParserFuzzTest {
                 Type mutatedType = (Type) mutateAST(type, rng, depth - 1);
                 yield new VariableDeclarator(name, mutatedType);
             }
-            case IntType it -> {
+            case IntType _ -> {
                 if (shouldMutate) {
                     yield new BoolType();
                 }
                 yield node;
             }
-            case BoolType bt -> {
+            case BoolType _ -> {
                 if (shouldMutate) {
                     yield new IntType();
                 }
@@ -596,17 +594,17 @@ public class ParserFuzzTest {
                 checkInvariants(l);
                 checkInvariants(r);
             }
-            case ComparisonOperation(Expression l, var _op, Expression r) -> {
+            case ComparisonOperation(Expression l, var _, Expression r) -> {
                 assertNotNull(l, "ComparisonOperation.left must not be null");
                 assertNotNull(r, "ComparisonOperation.right must not be null");
                 checkInvariants(l);
                 checkInvariants(r);
             }
-            case ArithmeticUnaryOperation(var _op, Expression operand) -> {
+            case ArithmeticUnaryOperation(var _, Expression operand) -> {
                 assertNotNull(operand, "ArithmeticUnaryOperation.operand must not be null");
                 checkInvariants(operand);
             }
-            case BooleanUnaryOperation(var _op, Expression operand) -> {
+            case BooleanUnaryOperation(var _, Expression operand) -> {
                 assertNotNull(operand, "BooleanUnaryOperation.operand must not be null");
                 checkInvariants(operand);
             }
@@ -816,9 +814,9 @@ public class ParserFuzzTest {
 
         // Use mutation bytes to drive the mutations
         int idx = 0;
-        int numMutaetions = 1 + (Byte.toUnsignedInt(mutations[idx++ % mutations.length]) % 5);
+        int numMutations = 1 + (Byte.toUnsignedInt(mutations[idx++ % mutations.length]) % 5);
 
-        for (int m = 0; m < numMutations && sb.length() > 0; m++) {
+        for (int m = 0; m < numMutations && !sb.isEmpty(); m++) {
             if (idx >= mutations.length) {
                 break;
             }
