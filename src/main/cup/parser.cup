@@ -21,9 +21,6 @@ parser code {:
 :}
 
 action code {:
-
-    Set<String> procedureSet = new HashSet<>();
-
     /// Convert an expression to an assignment target
     /// Only VariableIdentifier and ArrayAccess are valid assignment targets
     static AssignmentTarget exprToTarget(Expression expr) {
@@ -237,9 +234,6 @@ function_def ::=
                     throw new IllegalStateException("Mismatch between function and number of return values");
                 }
             }
-        }
-        if (isProcedure) {
-            procedureSet.add(name.name());
         }
         RESULT = new FunctionDefinition(name.name(), params, rets, body, isProcedure);
     :}
