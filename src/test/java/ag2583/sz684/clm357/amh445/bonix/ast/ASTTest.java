@@ -1,12 +1,14 @@
 package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import ag2583.sz684.clm357.amh445.bonix.TestResources;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
@@ -15,6 +17,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
+
+import java_cup.runtime.Symbol;
+import java_cup.runtime.SymbolFactory;
 import org.graalvm.collections.Pair;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -43,8 +48,14 @@ public class ASTTest {
     public void genericASTTest(Pair<Path, Path> testCase) throws Exception {
         Lexer lexer = new Lexer(new FileReader(testCase.getLeft().toFile()));
         Parser parser = new Parser(lexer);
-        var result = parser.parse();
-        String actual = result.value.toString();
+        Symbol result;
+        String actual;
+        try {
+            result = parser.parse();
+            actual = result.value.toString();
+        } catch (Exception e) {
+            actual = e.getMessage();
+        }
 
         File goldenFile = testCase.getRight().toFile();
         if (goldenFile.exists()) {

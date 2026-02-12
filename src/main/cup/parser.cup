@@ -2,11 +2,23 @@ import java_cup.runtime.*;
 import ag2583.sz684.clm357.amh445.bonix.lexer.*;
 import ag2583.sz684.clm357.amh445.bonix.ast.*;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.*;
+import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer.Token;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.ArrayList;
+
+parser code {:
+    @Override
+    public void syntax_error(Symbol cur) {
+        if (cur.value instanceof Token.LexError err) {
+            throw new IllegalStateException(cur.value.toString());
+        } else {
+            throw new IllegalStateException(cur.value.toString().replaceFirst("( [^ ]+ )|( (?=[^ ]$))", " error:Unexpected token "));
+        }
+    }
+:}
 
 action code {:
 
@@ -83,9 +95,6 @@ terminal Lexer.Token.Colon COLON;
 terminal Lexer.Token.Comma COMMA;
 terminal Lexer.Token.Semicolon SEMICOLON;
 terminal Lexer.Token.Underscore UNDERSCORE;
-
-// Error token
-terminal Lexer.Token.LexError LEXERROR;
 
 // Top-level
 nonterminal ASTNode compilation_unit;

@@ -392,7 +392,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                      Long.parseUnsignedLong(yytext())));
                         } catch (NumberFormatException e) {
                             yybegin(ERROR);
-                            return symbol(Symbols.LEXERROR, new Token.LexError(line(), column(),
+                            return symbol(Symbols.error, new Token.LexError(line(), column(),
                             "Invalid integer literal"));
                         }
                     }
@@ -438,11 +438,11 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <STRING> {
   {LineTerminator}                  {   yybegin(ERROR);
-                                        return symbol(Symbols.LEXERROR, new Token.LexError(stringStartLine,
+                                        return symbol(Symbols.error, new Token.LexError(stringStartLine,
                                         stringStartCol,
                                         "multiline string disallowed")); }
   <<EOF>>                           {   yybegin(ERROR);
-                                        return symbol(Symbols.LEXERROR, new Token.LexError(stringStartLine,
+                                        return symbol(Symbols.error, new Token.LexError(stringStartLine,
                                         stringStartCol,
                                         "EOF found while parsing string")); }
   \"                                {   yybegin(YYINITIAL);
@@ -460,7 +460,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                            int codePoint = Integer.parseInt(hex, 16);
                                            if (codePoint > MAX_UNICODE) {
                                                yybegin(ERROR);
-                                               return symbol(Symbols.LEXERROR, new Token.LexError(
+                                               return symbol(Symbols.error, new Token.LexError(
                                                        stringStartLine,
                                                        stringStartCol,
                                                "Invalid escape sequence"));
@@ -469,7 +469,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                         }
                                     }
       \\x                            { yybegin(ERROR);
-                                       return symbol(Symbols.LEXERROR, new Token.LexError(stringStartLine,
+                                       return symbol(Symbols.error, new Token.LexError(stringStartLine,
                                        stringStartCol,
                                        "Invalid escape sequence")); }
       \\f                            { string.append('\f'); }
@@ -483,11 +483,11 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 <CHARACTER> {
     {LineTerminator}                {   yybegin(ERROR);
-                                        return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                        return symbol(Symbols.error, new Token.LexError(charStartLine,
                                         charStartCol,
                                         "multiline character disallowed")); }
     <<EOF>>                         {   yybegin(ERROR);
-                                        return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                        return symbol(Symbols.error, new Token.LexError(charStartLine,
                                         charStartCol,
                                         "EOF found while parsing character")); }
     \'                              {
@@ -495,13 +495,13 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                             tooManyCharacters = false;
                                             characterExists = false;
                                             yybegin(ERROR);
-                                            return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                            return symbol(Symbols.error, new Token.LexError(charStartLine,
                                             charStartCol,
                                             "Invalid character literal"));
                                         }
                                         if (!characterExists) {
                                             yybegin(ERROR);
-                                            return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                            return symbol(Symbols.error, new Token.LexError(charStartLine,
                                             charStartCol,
                                             "empty character literal"));
                                         }
@@ -522,14 +522,14 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                                int codePoint = Integer.parseInt(hex, 16);           
                                                if (codePoint > MAX_UNICODE) {
                                                   yybegin(ERROR);
-                                                  return symbol(Symbols.LEXERROR, new Token.LexError(
+                                                  return symbol(Symbols.error, new Token.LexError(
                                                           charStartLine,
                                                           charStartCol,
                                                           "Invalid escape sequence"));
                                               }
                                               setChr((char) codePoint);
                                            } catch (NumberFormatException e) {
-                                               return symbol(Symbols.LEXERROR, new Token.LexError(
+                                               return symbol(Symbols.error, new Token.LexError(
                                                        charStartLine,
                                                        charStartCol,
                                                        "Invalid escape sequence"));
@@ -537,7 +537,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
                                         }
                                      }
     \\x                              { yybegin(ERROR);
-                                       return symbol(Symbols.LEXERROR, new Token.LexError(charStartLine,
+                                       return symbol(Symbols.error, new Token.LexError(charStartLine,
                                        charStartCol,
                                        "Invalid escape sequence")); }
     \\f                              { setChr('\f'); }
@@ -555,5 +555,5 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
 
 /* error fallback */
 [^]                                 {   yybegin(ERROR);
-                                        return symbol(Symbols.LEXERROR, new Token.LexError(line(), column(),
+                                        return symbol(Symbols.error, new Token.LexError(line(), column(),
                                        "Illegal character " + yytext())); }
