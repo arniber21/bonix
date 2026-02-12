@@ -7,8 +7,6 @@ import java.util.List;
 
 // Code in this file (excluding documentation) written by Gemini Pro.
 
-// TODO: AI disclosure for this in dd
-
 /**
  * Adapter that creates a CUP {@link Scanner} from a list of pre-existing CUP
  * {@link Symbol}s.
