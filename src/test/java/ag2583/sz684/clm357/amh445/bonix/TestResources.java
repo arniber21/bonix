@@ -10,7 +10,10 @@ public enum TestResources {
     ROOT("src/test/resources/"),
 
     /// Directory containing example .eta programs
-    EXAMPLES("src/test/resources/examples/");
+    EXAMPLES("src/test/resources/examples/"),
+
+    /// Directory containing lexer-only test files
+    LEXER_EXAMPLES("src/test/resources/examples/lexer/");
 
     private final String path;
 

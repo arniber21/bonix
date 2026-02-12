@@ -9,9 +9,11 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/// Tests for the CLI option parsing and execution.
-/// This verifies that picocli is correctly configured and all command-line options are parsed as expected.
+/// Tests for the CLI option parsing and execution. This verifies that picocli
+/// is correctly configured and all command-line options are parsed as
+/// expected.
 class CliOptionsTest {
+
     @Test
     void testHelpOption() {
         // Test that --help works and returns exit code 0
@@ -45,9 +47,11 @@ class CliOptionsTest {
         int exitCode = cmd.execute("--lex", sourceFile.toString());
 
         assertEquals(0, exitCode, "Compilation should succeed");
-        assertTrue(options.isLexOnly(), "Lex-only flag should be set");
-        assertNotNull(options.getSourceFiles(), "Source files should not be null");
-        assertEquals(1, options.getSourceFiles().size(), "Should have one source file");
+        assertTrue(options.writeLexedFile(), "Lex-only flag should be set");
+        assertNotNull(options.getSourceFiles(),
+            "Source files should not be null");
+        assertEquals(1, options.getSourceFiles().size(),
+            "Should have one source file");
     }
 
     @Test
@@ -61,7 +65,8 @@ class CliOptionsTest {
         int exitCode = cmd.execute(file1.toString(), file2.toString());
 
         assertEquals(0, exitCode);
-        assertEquals(2, options.getSourceFiles().size(), "Should have two source files");
+        assertEquals(2, options.getSourceFiles().size(),
+            "Should have two source files");
     }
 
     @Test
@@ -72,10 +77,12 @@ class CliOptionsTest {
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
 
-        int exitCode = cmd.execute("-D", diagnosticDir.toString(), sourceFile.toString());
+        int exitCode = cmd.execute("-D", diagnosticDir.toString(),
+            sourceFile.toString());
 
         assertEquals(0, exitCode);
-        assertEquals(diagnosticDir, options.getDiagnosticDir(), "Diagnostic dir should match");
+        assertEquals(diagnosticDir, options.getDiagnosticDir(),
+            "Diagnostic dir should match");
     }
 
     @Test
@@ -87,11 +94,12 @@ class CliOptionsTest {
             CliOptions options = new CliOptions();
             CommandLine cmd = new CommandLine(options);
 
-            int exitCode = cmd.execute("-O", String.valueOf(level), sourceFile.toString());
+            int exitCode = cmd.execute("-O", String.valueOf(level),
+                sourceFile.toString());
 
             assertEquals(0, exitCode);
             assertEquals(level, options.getOptimizationLevel(),
-                    "Optimization level should be " + level);
+                "Optimization level should be " + level);
         }
     }
 
@@ -105,7 +113,7 @@ class CliOptionsTest {
         cmd.execute(sourceFile.toString());
 
         assertEquals(0, options.getOptimizationLevel(),
-                "Default optimization level should be 0");
+            "Default optimization level should be 0");
     }
 
     @Test
@@ -131,17 +139,18 @@ class CliOptionsTest {
         CommandLine cmd = new CommandLine(options);
 
         int exitCode = cmd.execute(
-                "--lex",
-                "-v",
-                "-O", "2",
-                "-D", diagnosticDir.toString(),
-                sourceFile.toString()
+            "--lex",
+            "-v",
+            "-O", "2",
+            "-D", diagnosticDir.toString(),
+            sourceFile.toString()
         );
 
         assertEquals(0, exitCode);
-        assertTrue(options.isLexOnly(), "Lex-only should be set");
+        assertTrue(options.writeLexedFile(), "Lex-only should be set");
         assertTrue(options.isVerbose(), "Verbose should be set");
-        assertEquals(2, options.getOptimizationLevel(), "Optimization should be 2");
+        assertEquals(2, options.getOptimizationLevel(),
+            "Optimization should be 2");
         assertEquals(diagnosticDir, options.getDiagnosticDir());
     }
 }

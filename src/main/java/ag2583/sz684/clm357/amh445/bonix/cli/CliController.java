@@ -1,6 +1,8 @@
 package ag2583.sz684.clm357.amh445.bonix.cli;
 
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
 import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -8,6 +10,9 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java_cup.runtime.Symbol;
 
 /// Business Logic for handling CLI
 public class CliController {
@@ -28,8 +33,21 @@ public class CliController {
                 System.out.println("Processing: " + sourceFile);
             }
 
-            boolean fileSuccess = options.isLexOnly() ? runLexPhase(sourceFile, options)
-                : runFullCompilation(sourceFile, options);
+            // if we are processing a file we always need to lex
+            Maybe<List<Symbol>> maybeTokenList = lexSource(sourceFile);
+            if (!maybeTokenList.isPresent()) {
+                success = false;
+                continue; // go to next file
+            }
+            // safe since we just checked isPresent
+            List<Symbol> tokenList = maybeTokenList.orElse(null);
+
+            boolean fileSuccess = true;
+
+            if (options.writeLexedFile()) {
+                fileSuccess = writeLexFile(sourceFile, tokenList, options);
+            }
+            // TODO: parse (using tokenList if needed)
 
             // super tuff bitwise and
             success &= fileSuccess;
@@ -38,46 +56,115 @@ public class CliController {
         return success ? 0 : 1;
     }
 
-    /// Executes lexical analysis on a source file and writes tokens to .lexed file.
-    ///
-    /// @return if the run was successful
-    private boolean runLexPhase(Path sourceFile, CliOptions options) {
-        try {
-            Path outputFile = createLexedOutputPath(sourceFile, options.getDiagnosticDir());
+    /**
+     * Executes lexical analysis on a source file. Does NOT write output to a
+     * file.
+     *
+     * @param sourceFile The file containing the eta code to be lexed.
+     * @return Maybe.some(list) containing lexed tokens from
+     * {@code sourceFile) or Maybe.none() if there is an IO error reading the
+     * file
+     */
+    private Maybe<List<Symbol>> lexSource(Path sourceFile) {
+        List<Symbol> tokenList = new ArrayList<>();
 
-            try (FileReader reader = new FileReader(
-                sourceFile.toFile()); BufferedWriter writer = new BufferedWriter(
-                new FileWriter(outputFile.toFile()))) {
+        try (FileReader reader = new FileReader(sourceFile.toFile())) {
+            Lexer lexer = new Lexer(reader);
+            var token = lexer.next_token();
 
-                Lexer lexer = new Lexer(reader);
-                var token = lexer.nextToken();
+            while (token != null) {
+                tokenList.add(token);
 
-                while (token != null) {
-                    writer.write(token.value.toString());
-                    writer.newLine();
-
-                    // Stop if we hit an error
-                    if (token.value instanceof Lexer.Token.LexError) {
-                        break;
-                    }
-
-                    token = lexer.nextToken();
+                if (token.value instanceof Lexer.Token.LexError) {
+                    break;
                 }
 
-                if (options.isVerbose()) {
-                    System.out.println("Lexed output written to: " + outputFile);
-                }
-                return true;
+                token = lexer.next_token();
             }
-
+            return Maybe.some(tokenList);
         } catch (FileNotFoundException e) {
             System.err.println("Error: Source file not found: " + sourceFile);
-            return false;
+            return Maybe.none();
         } catch (IOException e) {
-            System.err.println("Error: I/O error processing " + sourceFile + ": " + e.getMessage());
+            System.err.println(
+                "Error: I/O error processing " + sourceFile + ": "
+                    + e.getMessage());
+            return Maybe.none();
+        }
+    }
+
+    /**
+     * Puts the output from a completed lexer run into the .lexed path
+     * associated with an Eta source file.
+     *
+     * @param sourceFile Eta file that was lexed
+     * @param tokenList  List of lexed tokens from {@code sourceFile}
+     * @param options    CLIOptions associated with write
+     * @return Whether the .lexed file output was written
+     */
+    private boolean writeLexFile(Path sourceFile, List<Symbol> tokenList,
+        CliOptions options) {
+        Path outputFile = createLexedOutputPath(sourceFile,
+            options.getDiagnosticDir());
+        try (BufferedWriter writer = new BufferedWriter(
+            new FileWriter(outputFile.toFile()))) {
+            for (Symbol token : tokenList) {
+                writer.write(token.value.toString());
+                writer.newLine();
+            }
+            return true;
+        } catch (IOException e) {
+            System.err.println("Error writing .lexed file: " + e.getMessage());
             return false;
         }
     }
+
+    // TODO delete once the refactor works
+//    /// Executes lexical analysis on a source file and writes tokens to .lexed
+//    /// file.
+//    ///
+//    /// @return if the run was successful
+//    private Maybe<List<Symbol>> runLexPhase(Path sourceFile,
+//        CliOptions options) {
+//
+//        List<Symbol> tokenList = new ArrayList<>();
+//        try {
+//            Path outputFile = createLexedOutputPath(sourceFile,
+//                options.getDiagnosticDir());
+//
+//            try (FileReader reader = new FileReader(
+//                sourceFile.toFile()); BufferedWriter writer = new BufferedWriter(
+//                new FileWriter(outputFile.toFile()))) {
+//
+//                Lexer lexer = new Lexer(reader);
+//                var token = lexer.nextToken();
+//
+//                while (token != null) {
+//                    writer.write(token.value.toString());
+//                    writer.newLine();
+//
+//                    // Stop if we hit an error
+//
+//                    token = lexer.nextToken();
+//                }
+//
+//                if (options.isVerbose()) {
+//                    System.out.println(
+//                        "Lexed output written to: " + outputFile);
+//                }
+//                return Maybe.some(tokenList);
+//            }
+//
+//        } catch (FileNotFoundException e) {
+//            System.err.println("Error: Source file not found: " + sourceFile);
+//            return Maybe.none();
+//        } catch (IOException e) {
+//            System.err.println(
+//                "Error: I/O error processing " + sourceFile + ": "
+//                    + e.getMessage());
+//            return Maybe.none();
+//        }
+//    }
 
     /// Bo Nix
     private boolean runFullCompilation(Path sourceFile, CliOptions options) {
@@ -105,7 +192,8 @@ public class CliController {
             }
             return true;
         } catch (IOException e) {
-            System.err.println("Error: Cannot create diagnostic directory: " + dir);
+            System.err.println(
+                "Error: Cannot create diagnostic directory: " + dir);
             return false;
         }
     }

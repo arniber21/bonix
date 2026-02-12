@@ -4,9 +4,14 @@ import ag2583.sz684.clm357.amh445.bonix.ast.*;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.*;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.ArrayList;
 
 action code {:
+
+    Set<String> procedureSet = new HashSet<>();
+
     /// Convert an expression to an assignment target
     /// Only VariableIdentifier and ArrayAccess are valid assignment targets
     static AssignmentTarget exprToTarget(Expression expr) {
@@ -83,16 +88,16 @@ terminal Lexer.Token.Underscore UNDERSCORE;
 terminal Lexer.Token.LexError LEXERROR;
 
 // Top-level
-nonterminal Program program;
+nonterminal ASTNode compilation_unit;
+nonterminal List<ASTNode> top_level_items;
+nonterminal List<ASTNode> top_level_items_opt;
+nonterminal ASTNode top_level_item;
 nonterminal List<UseStatement> use_stmts;
 nonterminal List<UseStatement> use_stmts_opt;
 nonterminal UseStatement use_stmt;
-nonterminal List<Definition> definitions;
-nonterminal List<Definition> definitions_opt;
-nonterminal Definition definition;
 
 // Definitions
-nonterminal FunctionDefinition function_def;
+nonterminal ASTNode function_def;
 nonterminal GlobalVariableDeclaration global_var_decl;
 
 // Types
@@ -140,11 +145,30 @@ precedence right UMINUS, NOT;
 precedence left COMMA, OPEN_BRACKET, CLOSE_BRACKET;
 precedence left OPEN_PAREN, CLOSE_PAREN;
 
-start with program;
+start with compilation_unit;
 
-program ::=
-    use_stmts_opt:uses definitions_opt:defs
-    {: RESULT = new Program(uses, defs); :}
+compilation_unit ::=
+    use_stmts_opt:uses top_level_items_opt:items
+    {:
+        boolean allMethodSigs = !items.isEmpty();
+        List<MethodSignature> sigs = new ArrayList<>();
+        List<Definition> defs = new ArrayList<>();
+        for (ASTNode item : items) {
+            if (item instanceof MethodSignature ms) {
+                sigs.add(ms);
+            } else if (item instanceof Definition d) {
+                defs.add(d);
+                allMethodSigs = false;
+            } else {
+                allMethodSigs = false;
+            }
+        }
+        if (allMethodSigs && uses.isEmpty()) {
+            RESULT = new Interface(sigs);
+        } else {
+            RESULT = new Program(uses, defs);
+        }
+    :}
     ;
 
 use_stmts_opt ::=
@@ -168,32 +192,50 @@ use_stmt ::=
     USE IDENTIFIER:id {: RESULT = new UseStatement(id.name()); :}
     ;
 
-definitions_opt ::=
-    definitions:list {: RESULT = list; :}
-    | /* empty */ {: RESULT = new ArrayList<Definition>(); :}
+top_level_items_opt ::=
+    top_level_items:list {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<ASTNode>(); :}
     ;
 
-definitions ::=
-    definition:def {:
-        List<Definition> list = new ArrayList<>();
-        list.add(def);
+top_level_items ::=
+    top_level_item:item {:
+        List<ASTNode> list = new ArrayList<>();
+        list.add(item);
         RESULT = list;
     :}
-    | definitions:list definition:def {:
-        list.add(def);
+    | top_level_items:list top_level_item:item {:
+        list.add(item);
         RESULT = list;
     :}
     ;
 
-definition ::=
+top_level_item ::=
     function_def:f {: RESULT = f; :}
     | global_var_decl:g {: RESULT = g; :}
     ;
 
-// Function definition
+// Function definition (also handles method signatures for .eti files)
 function_def ::=
     IDENTIFIER:name OPEN_PAREN param_list_opt:params CLOSE_PAREN return_types_opt:rets block:body
-    {: RESULT = new FunctionDefinition(name.name(), params, rets, body); :}
+    {:
+        boolean isProcedure = rets.size() == 0;
+        for (Statement statement : body.statements()) {
+            if (statement instanceof ReturnStatement rs) {
+                if (isProcedure && rs.values().size() != 0) {
+                    throw new IllegalStateException("Mismatch between procedure and number of return values");
+                }
+                if (!isProcedure && rs.values().size() == 0) {
+                    throw new IllegalStateException("Mismatch between function and number of return values");
+                }
+            }
+        }
+        if (isProcedure) {
+            procedureSet.add(name.name());
+        }
+        RESULT = new FunctionDefinition(name.name(), params, rets, body, isProcedure);
+    :}
+    | IDENTIFIER:name OPEN_PAREN param_list_opt:params CLOSE_PAREN return_types_opt:rets
+    {: RESULT = new MethodSignature(name.name(), params, rets); :}
     ;
 
 // Global variable declaration
@@ -298,7 +340,9 @@ stmt ::=
     | WHILE expr:cond stmt:body
     {: RESULT = new WhileStatement(cond, body); :}
     | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN semi
-    {: RESULT = new ProcedureCall(name.name(), args); :}
+    {:
+    RESULT = new ProcedureCall(name.name(), args); 
+    :}
     ;
 
 // Optional semicolon helper (makes semicolons optional in statement endings)
@@ -388,16 +432,16 @@ assignables ::=
 //   x, y:int = bar()               (mixed - assign to x, declare y)
 //   a[0], _, x:int = baz()         (complex mixed)
 multiAssign ::=
-    assignables:targets GETS expr_list:value semi
-    {: RESULT = new Assignment(targets, value); :}
-    | multiVarDecl:targets GETS expr_list:value semi
-    {: RESULT = new Assignment(targets, value); :}
-    | idList:ids GETS expr_list:value semi {:
+    assignables:targets GETS expr_list:values semi
+    {: RESULT = new Assignment(targets, values); :}
+    | multiVarDecl:targets GETS expr_list:values semi
+    {: RESULT = new Assignment(targets, values); :}
+    | idList:ids GETS expr_list:values semi {:
         List<AssignmentTarget> targets = new ArrayList<>();
         for (String id : ids) {
             targets.add(new IdentifierTarget(id));
         }
-        RESULT = new Assignment(targets, value);
+        RESULT = new Assignment(targets, values);
     :}
     ;
 

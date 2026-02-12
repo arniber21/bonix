@@ -2,9 +2,27 @@ package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
-import java.util.function.Function;
 
 public sealed interface ASTNode {
+
+    static String sExpression(ASTNode node) {
+        return switch (node) {
+            case Program(
+                List<UseStatement> useStatements, List<Definition> definitions
+            ) -> "hi mom";
+
+            case AssignmentTarget assignmentTarget -> "hi dad";
+            case Definition definition -> "hi mom";
+            case Expression expression -> "hi mom";
+            case Interface anInterface -> "hi mom";
+            case MethodSignature methodSignature -> "hi mom";
+            case Parameter parameter -> "hi mom";
+            case Statement statement -> "hi mom";
+            case Type type -> "hi mom";
+            case UseStatement useStatement -> "hi mom";
+            case VariableDeclarator variableDeclarator -> "hi mom";
+        };
+    }
 
     enum ArithmeticBinaryOperationType {
         PLUS, MINUS, TIMES, DIVIDE, MODULO, HIGH_MULT
@@ -95,7 +113,8 @@ public sealed interface ASTNode {
 
     record FunctionDefinition(String name, List<Parameter> parameters,
                               List<Type> returnTypes,
-                              Block body) implements Definition {
+                              Block body, boolean isProcedure) implements
+        Definition {
 
     }
 
@@ -242,30 +261,6 @@ public sealed interface ASTNode {
     }
 
     record VariableDeclarator(String name, Type type) implements ASTNode {
-
-    }
-
-    static String sExpression(ASTNode node) {
-        return switch (node) {
-            case Program(
-                List<UseStatement> useStatements, List<Definition> definitions
-            ) -> "hi mom";
-
-            case AssignmentTarget assignmentTarget -> "hi dad";
-            case Definition definition -> "hi mom";
-            case Expression expression ->
-                "hi mom"; // TODO split this up into the many different types of expression. This is also necessary for statement, definition, etc.
-            case Interface anInterface -> "hi mom";
-            case MethodSignature methodSignature -> "hi mom";
-            case Parameter parameter -> "hi mom";
-            case Statement statement -> "hi mom";
-            case Type type -> "hi mom";
-            case UseStatement useStatement -> "hi mom";
-            case VariableDeclarator variableDeclarator -> "hi mom";
-        };
-    }
-
-    static void PrettyPrint(ASTNode node) {
 
     }
 }
