@@ -45,6 +45,7 @@ To run the test harness from inside the Docker image, run:
 
 `eth -compilerpath shared/<project root> eth/tests/pa1/ethScript`
 
+
 ## Summary
 
 ## Specification
@@ -76,9 +77,50 @@ not need to worry about this.
 
 ### AST
 
+Before designing the grammar (and, subsequently, our parser), we constructed our AST.
+All ASTNodes inherit from the ASTNode interface. Here is a graphical demonstration of the class hierarchy:
+
+![AST class hierarchy diagram](docs/images/ASTNode.png)
+
+Roughly, we split the AST into:
+
+- Program-level (so `Program` or `Interface`)
+- Global Definitions (like use statements, functions, global variables)
+- Expressions (like RHS values)
+- Statements
+    - Boolean Expressions
+    - Arithmetic Expressions
+    - Array Expressions
+- Types
+- Assignment Targets (like LHS values)
+
+From here, we wrote the grammar using the AST as a reference. Using Java CUP, we can construct an
+AST from the grammar quite nicely. 
+directly from the parser (which is really nice). We've documented a few notable decisions below:
+
+#### Notable Decisions
+
+- Because we support multiple assignments, we decided to re-use the same variable assignment AST
+  node
+  for both multiple and singular assignments (i.e.
+  `Assignment(List<Target> targets, List<Expr> values)`).
+  For traditional single assignments, we produce a singleton list on each side. Note (at first, we
+  decided to try adding the logic for unifying the argument count on both sides, but we decided to
+  punt this to the next assignment and include it as a part of our type system. While there is
+  probably
+  some preliminary ways to disqualify invalid structures, the trade-off of having logic strewn
+  around
+  the codebase is not worth the cost in our opinion.
+
+- We distinguish between 
+
 ### Grammar
 
 ### Architecture
+
+The AST only contains type information as specified from lexical analysis.
+We will implement a decorated AST with type information in whichever assignment includes the
+type-checking and semantic analysis step.
 
 ### Code design
 
@@ -99,6 +141,9 @@ the
 parser output (i.e. by using both corresponding CLI flags). We can complete
 these requests using a single pass through the lexer/parser pipeline for each
 file, going only as far as we need. TOOD: Cam finish this section
+The ASTNode is a sealed interface, so it only allows selective inner members to extend itself.
+This allows us to take advantage of modern Java pattern matching, which brings compiler-checked
+exhaustivity.
 
 ### Programming
 
@@ -111,8 +156,12 @@ make kmp_test and error_invalid_plus
 
 ## AI usage
 
-We used Claude Code to write tests. TODO: Elaborate on our pipeline for doing
-this, exactly how we did it
+We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed test setup,
+which includes a mutator for input. The idea is to use fuzzing for automated tests.
+Until we have a way to pretty print, we won't have great round-trip test coverage
+(which is the easiest way to take advantage of a fuzzer, combined with an AST mutation system).
+But, Claude's provided tests do provide a degree of security in that the parser succeeds for
+the fuzzed program generation.
 
 We used Gemini Pro to write the
 `src/main/java/ag2583/sz684/clm357/amh445/bonix/lexer/BufferedScanner.java` CUP
