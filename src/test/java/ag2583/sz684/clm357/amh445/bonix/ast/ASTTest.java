@@ -7,8 +7,6 @@ import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
-import com.code_intelligence.jazzer.junit.FuzzTest;
-import com.code_intelligence.jazzer.mutation.annotation.NotNull;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
@@ -59,8 +57,4 @@ public class ASTTest {
         }
     }
 
-    @FuzzTest
-    public void genericFuzzedASTTest(@NotNull String input) {
-        assertEquals(input, input);
-    }
 }

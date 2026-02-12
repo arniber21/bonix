@@ -1,10 +1,27 @@
 package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
-
 import java.util.List;
 
 public sealed interface ASTNode {
+
+    static String sExpression(ASTNode node) {
+        return switch (node) {
+            case Program(List<UseStatement> useStatements, List<Definition> definitions) ->
+                "hi mom";
+
+            case AssignmentTarget assignmentTarget -> "hi dad";
+            case Definition definition -> "hi mom";
+            case Expression expression -> "hi mom";
+            case Interface anInterface -> "hi mom";
+            case MethodSignature methodSignature -> "hi mom";
+            case Parameter parameter -> "hi mom";
+            case Statement statement -> "hi mom";
+            case Type type -> "hi mom";
+            case UseStatement useStatement -> "hi mom";
+            case VariableDeclarator variableDeclarator -> "hi mom";
+        };
+    }
 
     enum ArithmeticBinaryOperationType {
         PLUS, MINUS, TIMES, DIVIDE, MODULO, HIGH_MULT
@@ -31,18 +48,18 @@ public sealed interface ASTNode {
     }
 
     sealed interface Definition extends ASTNode permits FunctionDefinition,
-            GlobalVariableDeclaration {
+        GlobalVariableDeclaration {
 
     }
 
     sealed interface Statement extends ASTNode permits Block, VariableDeclaration, Assignment,
-            IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
-            ProcedureCall {
+        IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
+        ProcedureCall {
 
     }
 
     sealed interface AssignmentTarget extends ASTNode permits IdentifierTarget, ArrayAccessTarget,
-            UnderscoreTarget, DeclarationTarget {
+        UnderscoreTarget, DeclarationTarget {
 
     }
 
@@ -59,7 +76,7 @@ public sealed interface ASTNode {
     }
 
     record Program(List<UseStatement> useStatements, List<Definition> definitions) implements
-            ASTNode {
+        ASTNode {
 
     }
 
@@ -116,7 +133,7 @@ public sealed interface ASTNode {
     }
 
     record IfElseStatement(Expression condition, Statement ifBody, Statement elseBody) implements
-            Statement {
+        Statement {
 
     }
 
@@ -188,12 +205,12 @@ public sealed interface ASTNode {
     }
 
     record ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand) implements
-            ArithmeticExpression {
+        ArithmeticExpression {
 
     }
 
     record BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand) implements
-            BooleanExpression {
+        BooleanExpression {
 
     }
 
@@ -219,23 +236,6 @@ public sealed interface ASTNode {
 
     record VariableDeclarator(String name, Type type) implements ASTNode {
 
-    }
-
-    static String sExpression(ASTNode node) {
-        return switch (node) {
-            case Program(List<UseStatement> useStatements, List<Definition> definitions) -> "hi mom";
-
-            case AssignmentTarget assignmentTarget -> "hi dad";
-            case Definition definition -> "hi mom";
-            case Expression expression -> "hi mom";
-            case Interface anInterface -> "hi mom";
-            case MethodSignature methodSignature -> "hi mom";
-            case Parameter parameter -> "hi mom";
-            case Statement statement -> "hi mom";
-            case Type type -> "hi mom";
-            case UseStatement useStatement -> "hi mom";
-            case VariableDeclarator variableDeclarator -> "hi mom";
-        };
     }
 }
 
