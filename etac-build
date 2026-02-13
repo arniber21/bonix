@@ -1,6 +1,8 @@
 # #!/usr/bin/env bash
 # set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
 # Build a runnable distribution under build/install/etac/
 # Prefer system gradle (e.g. in Docker) to avoid slow gradlew bootstrap.
 if command -v gradle &>/dev/null; then
@@ -8,3 +10,14 @@ if command -v gradle &>/dev/null; then
 else
     ./gradlew --no-daemon installDist
 fi
+
+# Copy the distribution so ./etac is a self-contained executable.
+# After this, ./etac + ./lib/ can be moved together as a portable unit.
+cp -r "$SCRIPT_DIR/build/install/etac/lib" "$SCRIPT_DIR/lib"
+
+# The Gradle launcher resolves APP_HOME as the *parent* of its directory
+# (since it normally lives in bin/). We patch it to use its own directory
+# so that ./etac finds ./lib/ next to itself.
+sed 's|"${APP_HOME:-./}.."|"${APP_HOME:-./}."|' \
+    "$SCRIPT_DIR/build/install/etac/bin/etac" > "$SCRIPT_DIR/etac"
+chmod +x "$SCRIPT_DIR/etac"
