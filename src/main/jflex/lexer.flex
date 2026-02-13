@@ -29,10 +29,14 @@ import ag2583.sz684.clm357.amh445.bonix.parser.*;
         public int column();
         String tokenName();
 
+        default String location() {
+            return line() + ":" + column();
+        }
+
         /// Helper method to format location and token name
         /// @return formatted string "line:column tokenname"
         default String locationNameAsString() {
-            return line() + ":" + column() + " " + tokenName();
+            return location() + " " + tokenName();
         }
 
         record KeywordUse(int line, int column) implements Token {
@@ -96,9 +100,9 @@ import ag2583.sz684.clm357.amh445.bonix.parser.*;
         }
 
         record Identifier(int line, int column, String name) implements Token {
-            public String tokenName() { return "id"; }
+            public String tokenName() { return name; }
             @Override
-            public String toString() { return locationNameAsString() + " " + name; }
+            public String toString() { return location() + " id " + tokenName(); }
         }
 
         record StringLiteral(int line, int column, String value) implements Token {

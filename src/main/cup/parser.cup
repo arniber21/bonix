@@ -16,7 +16,7 @@ parser code {:
             throw new IllegalStateException(cur.value.toString());
         } else if (cur.value instanceof Token tok) {
             throw new IllegalStateException(
-                tok.line() + ":" + tok.column() + " error:Unexpected token " + tok.tokenName());
+                tok.location() + " error:Unexpected token " + tok.tokenName());
         } else {
             throw new IllegalStateException("Unexpected token");
         }
