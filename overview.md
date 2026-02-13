@@ -48,7 +48,33 @@ You can use
 
 ## Summary
 
+This assignment involved building a parser for the Eta programming language
+using Java JFlex and CUP. Our approach was to design the AST, then write the grammar,
+which made the implementation process easier.
+
+We used Java's sealed interfaces and pattern matching to exhaustively check across all of the AST hierarchy.
+
+Challenging parts / issues of the assignment included handling grammar associativity quirks (e.g. array access),
+dealing with Gradle build issues, and implementing pretty printing that correctly preserved the structure of
+parsed programs.
+
+Key design decisions included:
+
+- Putting procedures and functions into a single AST node type with an `isProcedure`
+  flag and leaving the type checking for PA3
+- using the same Assignment node for both single and multiple
+  assignments by representing single assignments as singleton lists
+- using `Maybe` to eliminate null-pointer exceptions
+
+To ensure robustness, we used fuzzing for our tests, which mutates test
+programs to catch edge cases we might not have considered manually. We also
+extensively tested both AST construction and pretty printing output against
+many and varied example programs and error cases.
+
 ## Specification
+
+According to Ed, if and while bodies that are single statements without blocks
+do not require block parentheses.
 
 TODO: talk about how we resolved pretty-printing
 
