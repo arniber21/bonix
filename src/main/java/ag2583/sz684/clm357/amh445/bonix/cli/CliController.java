@@ -1,6 +1,8 @@
 package ag2583.sz684.clm357.amh445.bonix.cli;
 
+import ag2583.sz684.clm357.amh445.bonix.lexer.BufferedScanner;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
+import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
@@ -27,15 +29,18 @@ public class CliController {
 
         // Process each source file
         boolean success = true;
+        // TODO: decide what to do with error codes & document this
+        // TODO: print error statements when some files output correctly and others dont
+        // right now we only turn success to false if there is an actual error with the program -- if the program they gave is wrong/doesn't compile, we dont set error code to 0, just put that output in the files themselves
         for (Path sourceFile : options.getSourceFiles()) {
             if (options.isVerbose()) {
                 System.out.println("Processing: " + sourceFile);
             }
 
-            // if we are processing a file we always need to lex
+            // lex (if we are processing a file we always need to lex)
             Maybe<List<Symbol>> maybeTokenList = lexSource(sourceFile);
             if (!maybeTokenList.isPresent()) {
-                success = false;
+                success = false; // TODO print error statement in this case
                 continue; // go to next file
             }
             // safe since we just checked isPresent
@@ -46,7 +51,19 @@ public class CliController {
             if (options.writeLexedFile()) {
                 fileSuccess = writeLexedFile(sourceFile, tokenList, options);
             }
-            // TODO: parse (using tokenList if needed)
+
+            // parse if needed
+            if (options.writeParsedFile()) { // expand this conditional with logical or of further options once we have the option to compile etc.
+                Maybe<Symbol> maybeAst = parseTokens(tokenList, options);
+                if (!maybeAst.isPresent()) {
+                    success = false; // TODO print error statement in this case
+                    continue; // go to next file
+                }
+                Symbol ast = maybeAst.orElse(null);
+
+                // output parsed file
+                fileSuccess = writeParsedFile(sourceFile, ast, options);
+            }
 
             // super tuff bitwise and
             success &= fileSuccess;
@@ -118,6 +135,25 @@ public class CliController {
         } catch (IOException e) {
             System.err.println("Error writing .lexed file: " + e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * @param tokens  Lexed tokens representing an Eta program
+     * @param options CLI options associated with write
+     * @return The root of the AST given by executing the parser on the given
+     * tokens.
+     */
+    private Maybe<Symbol> parseTokens(List<Symbol> tokens, CliOptions options) {
+        // we don't currently use options here, but we would if we want to print some output only on verbose mode.
+
+        BufferedScanner scanner = new BufferedScanner(tokens);
+        Parser parser = new Parser(scanner);
+        try {
+            return Maybe.some(parser.parse());
+        } catch (Exception e) {
+            System.err.println("Syntax Error: " + e.getMessage());
+            return Maybe.none();
         }
     }
 

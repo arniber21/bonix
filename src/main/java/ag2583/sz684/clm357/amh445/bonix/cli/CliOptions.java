@@ -65,6 +65,10 @@ public class CliOptions implements Callable<Integer> {
         return lex;
     }
 
+    public boolean writeParsedFile() {
+        return parse;
+    }
+
     public Path getDiagnosticDir() {
         return diagnosticDir;
     }
