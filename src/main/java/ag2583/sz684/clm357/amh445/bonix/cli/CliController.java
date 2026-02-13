@@ -1,14 +1,17 @@
 package ag2583.sz684.clm357.amh445.bonix.cli;
 
+import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode;
 import ag2583.sz684.clm357.amh445.bonix.lexer.BufferedScanner;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
+import ag2583.sz684.clm357.amh445.util.edu.cornell.cs.cs4120.util.CodeWriterSExpPrinter;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -173,9 +176,11 @@ public class CliController {
             options.getDiagnosticDir(), "parsed");
         try (BufferedWriter writer = new BufferedWriter(
             new FileWriter(outputFile.toFile()))) {
-            writer.write(
-                ast.value.toString()); // TODO: check/test error handling
-
+            // writer.write(ast.value.toString());
+            PrintWriter printWriter = new PrintWriter(writer);
+            CodeWriterSExpPrinter sExpPrinter = new CodeWriterSExpPrinter(printWriter);
+            ASTNode.printSExp(sExpPrinter, (ASTNode) ast.value);
+            sExpPrinter.close();
             if (options.isVerbose()) {
                 System.out.println("Parsed output written to: " + outputFile);
             }

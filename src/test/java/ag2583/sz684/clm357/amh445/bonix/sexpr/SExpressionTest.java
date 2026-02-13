@@ -58,6 +58,7 @@ public class SExpressionTest {
 
     /// Normalizes whitespace so that formatting differences don't cause false failures.
     private String normalize(String s) {
-        return s.strip().replaceAll("\\s+", "");
+        // return s.strip().replaceAll("\\s+", "");
+        return s;
     }
 }

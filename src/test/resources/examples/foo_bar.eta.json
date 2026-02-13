@@ -230,12 +230,12 @@
                     "baseType": {
                       "_type": "IntType"
                     },
-                    "size": {
-                      "_type": "VariableIdentifier",
-                      "name": "i"
-                    }
+                    "size": null
                   },
-                  "size": null
+                  "size": {
+                    "_type": "VariableIdentifier",
+                    "name": "i"
+                  }
                 }
               }
             ],
