@@ -10,9 +10,6 @@ ARG TARGETARCH
 
 USER root
 
-# ---- Create student user to match course VM ----
-RUN useradd -m -s /bin/bash student
-
 # ---- Procure requisite systemic dependencies ----
 RUN apt-get update && apt-get install -y \
     curl \

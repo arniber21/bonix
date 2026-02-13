@@ -5,10 +5,8 @@ import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
 import java.lang.reflect.RecordComponent;
 import java.util.List;
 
-/**
- * Serializes AST nodes to pretty-printed JSON using record reflection.
- * No external dependencies required.
- */
+/// JSON serializer for the AST
+/// So that we can use JSON graph serialization tools
 public class AstJsonSerializer {
 
     public static String serialize(Object obj) {
