@@ -30,23 +30,18 @@ public class CliController {
             return 1;
         }
 
-        // Process each source file
+        // TODO: decide on error code semantics & print errors when some files succeed and others fail
         boolean success = true;
-        // TODO: decide what to do with error codes & document this
-        // TODO: print error statements when some files output correctly and others dont
-        // right now we only turn success to false if there is an actual error with the program -- if the program they gave is wrong/doesn't compile, we dont set error code to 0, just put that output in the files themselves
         for (Path sourceFile : options.getSourceFiles()) {
             if (options.isVerbose()) {
                 System.out.println("Processing: " + sourceFile);
             }
 
-            // lex (if we are processing a file we always need to lex)
             Maybe<List<Symbol>> maybeTokenList = lexSource(sourceFile);
             if (!maybeTokenList.isPresent()) {
-                success = false; // TODO print error statement in this case
-                continue; // go to next file
+                success = false;
+                continue;
             }
-            // safe since we just checked isPresent
             List<Symbol> tokenList = maybeTokenList.orElse(null);
 
             boolean fileSuccess = true;
@@ -55,35 +50,26 @@ public class CliController {
                 fileSuccess = writeLexedFile(sourceFile, tokenList, options);
             }
 
-            // parse if needed
-            if (options.writeParsedFile()) { // expand this conditional with logical or of further options once we have the option to compile etc.
-                Maybe<Symbol> maybeAst = parseTokens(tokenList, options);
-                if (!maybeAst.isPresent()) {
-                    success = false; // TODO print error statement in this case
-                    continue; // go to next file
+            if (options.writeParsedFile()) {
+                try {
+                    Symbol ast = parseTokens(tokenList, options);
+                    fileSuccess = writeParsedFile(sourceFile, ast, options);
+                } catch (Exception e) {
+                    System.err.println(e.getMessage());
+                    fileSuccess = writeErrorFile(sourceFile, e.getMessage(),
+                        options, "parsed");
                 }
-                Symbol ast = maybeAst.orElse(null);
-
-                // output parsed file
-                fileSuccess = writeParsedFile(sourceFile, ast, options);
             }
 
-            // super tuff bitwise and
             success &= fileSuccess;
         }
 
         return success ? 0 : 1;
     }
 
-    /**
-     * Executes lexical analysis on a source file. Does NOT write output to a
-     * file.
-     *
-     * @param sourceFile The file containing the eta code to be lexed.
-     * @return Maybe.some(list) containing lexed tokens from
-     * {@code sourceFile) or Maybe.none() if there is an IO error reading the
-     * file
-     */
+    /// Lexes `sourceFile` without writing output.
+    ///
+    /// @return the token list, or `Maybe.none()` on I/O error
     private Maybe<List<Symbol>> lexSource(Path sourceFile) {
         List<Symbol> tokenList = new ArrayList<>();
 
@@ -112,15 +98,9 @@ public class CliController {
         }
     }
 
-    /**
-     * Puts the output from a completed lexer run on an Eta program into the
-     * .lexed path associated with the Eta program's source file
-     *
-     * @param sourceFile Eta program that was lexed
-     * @param tokenList  List of lexed tokens from {@code sourceFile}
-     * @param options    CLI Options associated with write
-     * @return Whether the .lexed file output was written successfully
-     */
+    /// Writes lexed tokens to the `.lexed` diagnostic file.
+    ///
+    /// @return whether the file was written successfully
     private boolean writeLexedFile(Path sourceFile, List<Symbol> tokenList,
         CliOptions options) {
         Path outputFile = createOutputPath(sourceFile,
@@ -141,42 +121,25 @@ public class CliController {
         }
     }
 
-    /**
-     * @param tokens  Lexed tokens representing an Eta program
-     * @param options CLI options associated with write
-     * @return The root of the AST given by executing the parser on the given
-     * tokens.
-     */
-    private Maybe<Symbol> parseTokens(List<Symbol> tokens, CliOptions options) {
-        // we don't currently use options here, but we would if we want to print some output only on verbose mode.
-
+    /// Parses tokens into an AST.
+    ///
+    /// @throws Exception on syntax error
+    private Symbol parseTokens(List<Symbol> tokens, CliOptions options)
+        throws Exception {
         BufferedScanner scanner = new BufferedScanner(tokens);
         Parser parser = new Parser(scanner);
-        try {
-            return Maybe.some(parser.parse());
-        } catch (Exception e) {
-            System.err.println("Syntax Error: " + e.getMessage());
-            return Maybe.none();
-        }
+        return parser.parse();
     }
 
-    /**
-     * Puts the output from a completed parser run on an Eta program into the
-     * .parsed path associated with the Eta program's source file
-     *
-     * @param sourceFile Eta program that was parsed
-     * @param ast        AST representing parsed Eta program from
-     *                   {@code sourceFile}
-     * @param options    CLI Options associated with write
-     * @return Whether the .parsed file output was written successfully
-     */
+    /// Writes the parsed AST as an S-expression to the `.parsed` diagnostic file.
+    ///
+    /// @return whether the file was written successfully
     private boolean writeParsedFile(Path sourceFile, Symbol ast,
         CliOptions options) {
         Path outputFile = createOutputPath(sourceFile,
             options.getDiagnosticDir(), "parsed");
         try (BufferedWriter writer = new BufferedWriter(
             new FileWriter(outputFile.toFile()))) {
-            // writer.write(ast.value.toString());
             PrintWriter printWriter = new PrintWriter(writer);
             CodeWriterSExpPrinter sExpPrinter = new CodeWriterSExpPrinter(printWriter);
             ASTNode.printSExp(sExpPrinter, (ASTNode) ast.value);
@@ -191,69 +154,33 @@ public class CliController {
         }
     }
 
-    /**
-     * Generates a valid file path as a modification of sourceFile's path with a
-     * specified extension
-     *
-     * @param sourceFile    the source file for the Eta program which was used
-     * @param diagnosticDir the diagnosticDir of the CliOptions object for this
-     *                      file output
-     * @param fileExtension the file extension to use, excluding the dot.
-     * @return Output path to write file output to
-     */
+    /// Writes an error message to the `.{fileExtension}` diagnostic file.
+    ///
+    /// @return whether the file was written successfully
+    private boolean writeErrorFile(Path sourceFile, String errorMessage,
+        CliOptions options, String fileExtension) {
+        Path outputFile = createOutputPath(sourceFile,
+            options.getDiagnosticDir(), fileExtension);
+        try (BufferedWriter writer = new BufferedWriter(
+            new FileWriter(outputFile.toFile()))) {
+            writer.write(errorMessage);
+            writer.newLine();
+            return true;
+        } catch (IOException e) {
+            System.err.println(
+                "Error writing ." + fileExtension + " file: "
+                    + e.getMessage());
+            return false;
+        }
+    }
+
+    /// Builds the output path: `diagnosticDir/{baseName}.{fileExtension}`.
     private Path createOutputPath(Path sourceFile, Path diagnosticDir,
         String fileExtension) {
         String fileName = sourceFile.getFileName().toString();
         String baseName = fileName.substring(0, fileName.lastIndexOf('.'));
         return diagnosticDir.resolve(baseName + "." + fileExtension);
     }
-
-    // TODO delete once the refactor works
-//    /// Executes lexical analysis on a source file and writes tokens to .lexed
-//    /// file.
-//    ///
-//    /// @return if the run was successful
-//    private Maybe<List<Symbol>> runLexPhase(Path sourceFile,
-//        CliOptions options) {
-//
-//        List<Symbol> tokenList = new ArrayList<>();
-//        try {
-//            Path outputFile = createLexedOutputPath(sourceFile,
-//                options.getDiagnosticDir());
-//
-//            try (FileReader reader = new FileReader(
-//                sourceFile.toFile()); BufferedWriter writer = new BufferedWriter(
-//                new FileWriter(outputFile.toFile()))) {
-//
-//                Lexer lexer = new Lexer(reader);
-//                var token = lexer.nextToken();
-//
-//                while (token != null) {
-//                    writer.write(token.value.toString());
-//                    writer.newLine();
-//
-//                    // Stop if we hit an error
-//
-//                    token = lexer.nextToken();
-//                }
-//
-//                if (options.isVerbose()) {
-//                    System.out.println(
-//                        "Lexed output written to: " + outputFile);
-//                }
-//                return Maybe.some(tokenList);
-//            }
-//
-//        } catch (FileNotFoundException e) {
-//            System.err.println("Error: Source file not found: " + sourceFile);
-//            return Maybe.none();
-//        } catch (IOException e) {
-//            System.err.println(
-//                "Error: I/O error processing " + sourceFile + ": "
-//                    + e.getMessage());
-//            return Maybe.none();
-//        }
-//    }
 
     /// Bo Nix
     private boolean runFullCompilation(Path sourceFile, CliOptions options) {

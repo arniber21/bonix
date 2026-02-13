@@ -14,8 +14,11 @@ parser code {:
     public void syntax_error(Symbol cur) {
         if (cur.value instanceof Token.LexError err) {
             throw new IllegalStateException(cur.value.toString());
+        } else if (cur.value instanceof Token tok) {
+            throw new IllegalStateException(
+                tok.line() + ":" + tok.column() + " error:Unexpected token " + tok.tokenName());
         } else {
-            throw new IllegalStateException(cur.value.toString().replaceFirst("( [^ ]+ )|( (?=[^ ]$))", " error:Unexpected token "));
+            throw new IllegalStateException("Unexpected token");
         }
     }
 :}
