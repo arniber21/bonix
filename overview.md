@@ -101,6 +101,20 @@ Roughly, we split the AST into:
   - Variable
 
 Here is an example program (`binsearch.eta`) parsed using our AST: 
+```
+binary_search(a: int[], x: int) : int {
+    n:int = length(a)
+    l:int = 0
+    r:int = n-1
+
+    while (l < r) {
+        m:int = (l+r)/2
+        if (a[m] < x) l = m+1
+        else r = m
+    }
+    return l
+}
+```
 ![AST representation of binary search](docs/images/binary_search.png)
 
 From here, we wrote the grammar using the AST as a reference. Using Java CUP, we can construct an
