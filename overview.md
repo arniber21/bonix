@@ -23,9 +23,7 @@ run the
 `./etac-build` script (which just runs the `./gradlew installDist` command).
 Then, you can run the
 compiler using
-`./etac`, which is a script that just redirects output to the compiled
-executable. That actual
-generated executable lives in `/build/install/etac/bin/etac`.
+`./etac`, which is copied from `/build/install/etac/bin/etac`.
 
 #### Using Docker / the Test Harness
 
@@ -33,8 +31,7 @@ Complete the following instructions from the project root directory (
 `campiler`).
 Ensure that you have Docker installed with the Docker Daemon running.
 
-1. Build our Docker image using our custom `Dockerfile` built on top of
-   charlessherk/cs4120-vm:
+1. Build our Docker image using our custom `Dockerfile`:
    `docker build -t campiler-4120 .`
 2. Run the image:
    `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
@@ -43,7 +40,11 @@ Ensure that you have Docker installed with the Docker Daemon running.
 
 To run the test harness from inside the Docker image, run:
 
-`eth -compilerpath shared/<project root> eth/tests/pa1/ethScript`
+`eth -compilerpath shared/<project root> eth/tests/pa2/ethScript`
+
+### Running Our Tests
+
+You can use 
 
 
 ## Summary
@@ -135,7 +136,8 @@ directly from the parser (which is really nice). We've documented a few notable 
   around
   the codebase is not worth the cost in our opinion.
 
-- We distinguish between 
+- Right now, the AST folds procedures and functions into the same Node type with a `isProcedure` boolean flag. We thought that at the parsing level, they are pretty much the same. 
+  Semantically, I think of procedures as functions that return `void` (or `unit`), so I think this decision meshes well with resolving procedures to functions with void return type.
 
 ### Grammar
 

@@ -10,7 +10,6 @@ import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 import java.io.FileReader;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 import ag2583.sz684.clm357.amh445.util.edu.cornell.cs.cs4120.util.CodeWriterSExpPrinter;
@@ -53,7 +52,7 @@ public class SExpressionTest {
 
     private String readExpected(String fileName) throws Exception {
         Path expected = TestResources.EXAMPLES.resolve(fileName + ".parsedsol");
-        return Files.readString(expected);
+        return TestResources.readNormalized(expected);
     }
 
     /// Normalizes whitespace so that formatting differences don't cause false failures.

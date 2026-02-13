@@ -59,7 +59,7 @@ public class ASTTest {
 
         File goldenFile = testCase.getRight().toFile();
         if (goldenFile.exists()) {
-            String expected = Files.readString(testCase.getRight());
+            String expected = TestResources.readNormalized(testCase.getRight());
             assertEquals(expected, actual);
         } else {
             try (var writer = new BufferedWriter(new FileWriter(goldenFile))) {

@@ -39,6 +39,9 @@ dependencies {
     // CUP runtime (needed by generated parser at runtime)
     implementation("com.github.vbmacher:java-cup-runtime:11b-20160615-1")
 
+    // GraalVM collections (Pair, etc.) — explicit dep so any JDK works
+    testImplementation("org.graalvm.sdk:collections:24.1.1")
+
     // Testing frameworks
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
