@@ -44,8 +44,7 @@ To run the test harness from inside the Docker image, run:
 
 ### Running Our Tests
 
-You can use 
-
+You can use
 
 ## Summary
 
@@ -87,21 +86,22 @@ Roughly, we split the AST into:
 
 - Program-level (so `Program` or `Interface`)
 - Global Definitions (like use statements, functions, global variables)
-- Expressions (like RHS values)    
-  - Boolean Expressions
-  - Arithmetic Expressions
-  - Function Invocations
-  - Variables
-  - Array Access
+- Expressions (like RHS values)
+    - Boolean Expressions
+    - Arithmetic Expressions
+    - Function Invocations
+    - Variables
+    - Array Access
 - Statements
 - Types
 - Assignment Targets (like LHS values)
-  - Array
-  - Declaration
-  - Underscore
-  - Variable
+    - Array
+    - Declaration
+    - Underscore
+    - Variable
 
-Here is an example program (`binsearch.eta`) parsed using our AST: 
+Here is an example program (`binsearch.eta`) parsed using our AST:
+
 ```
 binary_search(a: int[], x: int) : int {
     n:int = length(a)
@@ -116,10 +116,11 @@ binary_search(a: int[], x: int) : int {
     return l
 }
 ```
+
 ![AST representation of binary search](docs/images/binary_search.png)
 
 From here, we wrote the grammar using the AST as a reference. Using Java CUP, we can construct an
-AST from the grammar quite nicely. 
+AST from the grammar quite nicely.
 directly from the parser (which is really nice). We've documented a few notable decisions below:
 
 #### Notable Decisions
@@ -136,8 +137,10 @@ directly from the parser (which is really nice). We've documented a few notable 
   around
   the codebase is not worth the cost in our opinion.
 
-- Right now, the AST folds procedures and functions into the same Node type with a `isProcedure` boolean flag. We thought that at the parsing level, they are pretty much the same. 
-  Semantically, I think of procedures as functions that return `void` (or `unit`), so I think this decision meshes well with resolving procedures to functions with void return type.
+- Right now, the AST folds procedures and functions into the same Node type with a `isProcedure` boolean flag. We
+  thought that at the parsing level, they are pretty much the same.
+  Semantically, I think of procedures as functions that return `void` (or `unit`), so I think this decision meshes well
+  with resolving procedures to functions with void return type.
 
 ### Grammar
 
@@ -165,7 +168,10 @@ Sometimes, the user will specify that they want to see both the lexer output and
 the
 parser output (i.e. by using both corresponding CLI flags). We can complete
 these requests using a single pass through the lexer/parser pipeline for each
-file, going only as far as we need. TOOD: Cam finish this section
+file, going only as far as we need.
+
+TODO: Cam finish this section
+
 The ASTNode is a sealed interface, so it only allows selective inner members to extend itself.
 This allows us to take advantage of modern Java pattern matching, which brings compiler-checked
 exhaustivity.
@@ -174,8 +180,13 @@ exhaustivity.
 
 ## Testing
 
-TODO: document why kmp_test and error_invalid_plus fails (it's intentional) or
-make kmp_test and error_invalid_plus
+Testing was done on a variety of example programs. We tested both the
+AST and the resulting pretty printed text. We also have two error test cases (
+error_invalid_plus and kmp_test) which checks that invalid formations and types
+return the appropriate unexpected token.
+
+In addition, we wrote a fuzzer for automated tests to ensure that the parser would be robust
+even against programs that we didn't think of. More on that below.
 
 ## Work plan
 
@@ -187,6 +198,10 @@ Until we have a way to pretty print, we won't have great round-trip test coverag
 (which is the easiest way to take advantage of a fuzzer, combined with an AST mutation system).
 But, Claude's provided tests do provide a degree of security in that the parser succeeds for
 the fuzzed program generation.
+
+Claude Code was also quite helpful in writing the cases for the pretty printer and giving us
+reasonable starting code, though we modified it for our purposes as it wasn't the best at
+understanding the format.
 
 We used Gemini Pro to write the
 `src/main/java/ag2583/sz684/clm357/amh445/bonix/lexer/BufferedScanner.java` CUP

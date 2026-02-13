@@ -117,7 +117,6 @@ import ag2583.sz684.clm357.amh445.bonix.parser.*;
             private static String escapeString(String s) {
                 StringBuilder sb = new StringBuilder();
                 for (int cp : s.codePoints().toArray()) {
-                    System.out.println(String.format("\\x{%x}", cp));
                     sb.append(switch (cp) {
                         case '\n' -> "\\n";
                         case '\t' -> "\\t";
