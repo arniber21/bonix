@@ -125,7 +125,7 @@ import ag2583.sz684.clm357.amh445.bonix.parser.*;
                         case '\f' -> "\\f";
                         case '\\' -> "\\";
                         case '\'' -> "'";
-                        case '\"' -> "\"";
+                        case '\"' -> "\\\"";
                         default -> cp < 256 ? String.valueOf((char) cp) 
                                     : String.format("\\x{%x}", cp);
                     });
@@ -148,8 +148,8 @@ import ag2583.sz684.clm357.amh445.bonix.parser.*;
                    case '\r' -> "\\r";
                    case '\f' -> "\\f";
                    case '\\' -> "\\";
-                   case '\'' -> "'";
-                   case '\"' -> "\"";
+                   case '\'' -> "\\'";
+                   case '"' -> "\"";
                    default -> cp < 256 ? String.valueOf((char) cp) 
                                : String.format("\\x{%x}", cp);
                };
