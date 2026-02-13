@@ -190,6 +190,20 @@ even against programs that we didn't think of. More on that below.
 
 ## Work plan
 
+We pair programmed a lot during this assignment as well. Our implementation strategy for the parser was top-down,
+as we knew which productions would require others. Overall though, our implementation for the entire assignment was
+bottom up, since we had split the assignment into a few parts and wanted to work on them in parallel.
+
+We reused and revised the Lexer from PA1 to play nice with CUP.
+
+Challenges we encountered were mostly centered around
+gradle issues, quirks in the associativity of the grammar (e.g. array access) that were preserved in the AST,
+and pretty-printing.
+
+Arnab rewrote the Lexer. Our initial sessions were focused on making the correct grammar and the AST.
+Later, we split into a few groups; Arnab, Shawn, and Adam worked on extensively testing and revising the parser as
+necessary, Cam worked on integrating the lexer and parser with the CLI, and Shawn worked on pretty-printing.
+
 ## AI usage
 
 We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed test setup,
