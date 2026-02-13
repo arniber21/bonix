@@ -48,6 +48,24 @@ public sealed interface ASTNode {
         };
     }
 
+    private static String escapeString(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (int cp : s.codePoints().toArray()) {
+            sb.append(switch (cp) {
+                case '\n' -> "\\n";
+                case '\t' -> "\\t";
+                case '\r' -> "\\r";
+                case '\f' -> "\\f";
+                case '\\' -> "\\";
+                case '\'' -> "'";
+                case '\"' -> "\"";
+                default -> cp < 256 ? String.valueOf((char) cp)
+                        : String.format("\\x{%x}", cp);
+            });
+        }
+        return sb.toString();
+    }
+
     static private void printList(SExpPrinter p, List<? extends ASTNode> lst) {
         p.startList();
         for (ASTNode n : lst) {
@@ -223,10 +241,10 @@ public sealed interface ASTNode {
                 p.printAtom(b.value() ? "true" : "false");
                 break;
             case CharLiteral c:
-                p.printAtom("'" + (char) c.value() + "'");
+                p.printAtom("'" + escapeString(String.valueOf((char) c.value())) + "'");
                 break;
             case StringLiteral s:
-                p.printAtom("\"" + s.value() + "\"");
+                p.printAtom("\"" + escapeString(s.value()) + "\"");
                 break;
             case ArrayLiteral a:
                 printList(p, a.elements());
