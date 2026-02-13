@@ -116,7 +116,7 @@
 )
 )
 (if (!= l guess)
-((= allMatch false))
+(= allMatch false)
 )
 (= loop (+ loop 1))
 )
