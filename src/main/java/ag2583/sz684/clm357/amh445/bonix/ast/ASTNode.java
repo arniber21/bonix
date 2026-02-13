@@ -1,5 +1,6 @@
 package ag2583.sz684.clm357.amh445.bonix.ast;
 
+import ag2583.sz684.clm357.amh445.util.edu.cornell.cs.cs4120.util.SExpPrinter;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 
 import java.util.List;
@@ -47,224 +48,260 @@ public sealed interface ASTNode {
         };
     }
 
-    static private String listSExpression(List<? extends ASTNode> lst) {
-        StringBuilder sb = new StringBuilder();
-
-        sb.append("(");
+    static private void printList(SExpPrinter p, List<? extends ASTNode> lst) {
+        p.startList();
         for (ASTNode n : lst) {
-            sb.append(sExpression(n));
+            printSExp(p, n);
         }
-        sb.append(")");
-
-        return sb.toString();
+        p.endList();
     }
 
-    static public String sExpression(ASTNode node) {
-        StringBuilder sb = new StringBuilder();
-
+    static public void printSExp(SExpPrinter p, ASTNode node) {
         switch (node) {
             case Program program:
-                sb.append("(");
-                sb.append(listSExpression(program.useStatements()));
-                sb.append(listSExpression(program.definitions()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("");  // space after (
+                printList(p, program.useStatements());
+                printList(p, program.definitions());
+                p.endList();
                 break;
             case Interface i:
-                sb.append("(");
-                sb.append(listSExpression(i.methodSignatures()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("");  // space after (
+                printList(p, i.methodSignatures());
+                p.endList();
                 break;
             case UseStatement u:
-                sb.append("(use ").append(u.moduleName()).append(")");
+                p.startList();
+                p.printAtom("use");
+                p.printAtom(u.moduleName());
+                p.endList();
                 break;
             case MethodSignature m:
-                sb.append("(").append(m.name());
-                sb.append(listSExpression(m.parameters()));
-                sb.append(listSExpression(m.returnTypes()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(m.name());
+                printList(p, m.parameters());
+                printList(p, m.returnTypes());
+                p.endList();
                 break;
             // Types
             case IntType ignored:
-                sb.append("int");
+                p.printAtom("int");
                 break;
             case BoolType ignored:
-                sb.append("bool");
+                p.printAtom("bool");
                 break;
             case ArrayType a:
-                sb.append("([] ");
-                sb.append(sExpression(a.baseType()));
-                a.size().thenDo(size -> sb.append(" ").append(sExpression(size)));
-                sb.append(")");
+                p.startList();
+                p.printAtom("[]");
+                printSExp(p, a.baseType());
+                a.size().thenDo(size -> printSExp(p, size));
+                p.endList();
                 break;
             // Definitions
             case FunctionDefinition f:
-                sb.append("(").append(f.name());
-                sb.append(listSExpression(f.parameters()));
-                sb.append(listSExpression(f.returnTypes()));
-                sb.append(sExpression(f.body()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(f.name());
+                printList(p, f.parameters());
+                printList(p, f.returnTypes());
+                printSExp(p, f.body());
+                p.endList();
                 break;
             case GlobalVariableDeclaration g:
-                sb.append("(:global ").append(g.name()).append(" ");
-                sb.append(sExpression(g.type()));
-                g.initializer().thenDo(init -> sb.append(" ").append(sExpression(init)));
-                sb.append(")");
+                p.startList();
+                p.printAtom(":global");
+                p.printAtom(g.name());
+                printSExp(p, g.type());
+                g.initializer().thenDo(init -> printSExp(p, init));
+                p.endList();
                 break;
             // Statements
             case Block b:
-                sb.append(listSExpression(b.statements()));
+                p.startList();
+                for (Statement statement : b.statements()) {
+                    printSExp(p, statement);
+                }
+                p.endList();
                 break;
             case VariableDeclaration v:
-                sb.append("(");
-                for (VariableDeclarator d : v.declarators()) {
-                    sb.append(sExpression(d));
+                if (v.declarators().size() == 1 && v.initializer().isEmpty()) {
+                    printSExp(p, v.declarators().getFirst());
+                } else {
+                    p.startList();
+                    for (VariableDeclarator d : v.declarators()) {
+                        printSExp(p, d);
+                    }
+                    v.initializer().thenDo(init -> printSExp(p, init));
+                    p.endList();
                 }
-                v.initializer().thenDo(init -> sb.append(" ").append(sExpression(init)));
-                sb.append(")");
                 break;
             case Assignment a:
-                sb.append("(= ");
-                for (AssignmentTarget t : a.targets()) {
-                    sb.append(sExpression(t));
+                p.startList();
+                p.printAtom("=");
+                if (a.targets().size() == 1) {
+                    printSExp(p, a.targets().getFirst());
+                } else {
+                    p.startList();
+                    for (AssignmentTarget t : a.targets()) {
+                        printSExp(p, t);
+                    }
+                    p.endList();
                 }
                 for (Expression e : a.value()) {
-                    sb.append(" ").append(sExpression(e));
+                    printSExp(p, e);
                 }
-                sb.append(")");
+                p.endList();
                 break;
             case IfStatement i:
-                sb.append("(if ");
-                sb.append(sExpression(i.condition()));
-                sb.append(" ").append(sExpression(i.body()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("if");
+                printSExp(p, i.condition());
+                printSExp(p, i.body());
+                p.endList();
                 break;
             case IfElseStatement i:
-                sb.append("(if ");
-                sb.append(sExpression(i.condition()));
-                sb.append(" ").append(sExpression(i.ifBody()));
-                sb.append(" ").append(sExpression(i.elseBody()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("if");
+                printSExp(p, i.condition());
+                printSExp(p, i.ifBody());
+                printSExp(p, i.elseBody());
+                p.endList();
                 break;
             case WhileStatement w:
-                sb.append("(while ");
-                sb.append(sExpression(w.condition()));
-                sb.append(" ").append(sExpression(w.body()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("while");
+                printSExp(p, w.condition());
+                printSExp(p, w.body());
+                p.endList();
                 break;
             case ReturnStatement r:
-                sb.append("(return");
+                p.startList();
+                p.printAtom("return");
                 for (Expression e : r.values()) {
-                    sb.append(" ").append(sExpression(e));
+                    printSExp(p, e);
                 }
-                sb.append(")");
+                p.endList();
                 break;
             case BreakStatement ignored:
-                sb.append("(break)");
+                p.startList();
+                p.printAtom("break");
+                p.endList();
                 break;
-            case ProcedureCall p:
-                sb.append("(").append(p.name());
-                for (Expression e : p.arguments()) {
-                    sb.append(" ").append(sExpression(e));
+            case ProcedureCall pc:
+                p.startList();
+                p.printAtom(pc.name());
+                for (Expression e : pc.arguments()) {
+                    printSExp(p, e);
                 }
-                sb.append(")");
+                p.endList();
                 break;
             // Assignment targets
             case IdentifierTarget i:
-                sb.append(i.name());
+                p.printAtom(i.name());
                 break;
             case ArrayAccessTarget a:
-                sb.append("([] ");
-                sb.append(sExpression(a.array()));
-                sb.append(" ").append(sExpression(a.index()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("[]");
+                printSExp(p, a.array());
+                printSExp(p, a.index());
+                p.endList();
                 break;
             case UnderscoreTarget ignored:
-                sb.append("_");
+                p.printAtom("_");
                 break;
             case DeclarationTarget d:
-                sb.append("(").append(d.name()).append(" ");
-                sb.append(sExpression(d.type()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(d.name());
+                printSExp(p, d.type());
+                p.endList();
                 break;
             // Expressions
             case IntLiteral i:
-                sb.append(i.value());
+                p.printAtom(String.valueOf(i.value()));
                 break;
             case BoolLiteral b:
-                sb.append(b.value() ? "true" : "false");
+                p.printAtom(b.value() ? "true" : "false");
                 break;
             case CharLiteral c:
-                sb.append("'").append((char) c.value()).append("'");
+                p.printAtom("'" + (char) c.value() + "'");
                 break;
             case StringLiteral s:
-                sb.append("\"").append(s.value()).append("\"");
+                p.printAtom("\"" + s.value() + "\"");
                 break;
             case ArrayLiteral a:
-                sb.append(listSExpression(a.elements()));
+                printList(p, a.elements());
                 break;
             case ArithmeticBinaryOperation a:
-                sb.append("(").append(arithmeticOpToString(a.op())).append(" ");
-                sb.append(sExpression(a.left()));
-                sb.append(" ").append(sExpression(a.right()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(arithmeticOpToString(a.op()));
+                printSExp(p, a.left());
+                printSExp(p, a.right());
+                p.endList();
                 break;
             case BooleanBinaryOperation b:
-                sb.append("(").append(booleanOpToString(b.op())).append(" ");
-                sb.append(sExpression(b.left()));
-                sb.append(" ").append(sExpression(b.right()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(booleanOpToString(b.op()));
+                printSExp(p, b.left());
+                printSExp(p, b.right());
+                p.endList();
                 break;
             case ComparisonOperation c:
-                sb.append("(").append(comparisonOpToString(c.op())).append(" ");
-                sb.append(sExpression(c.left()));
-                sb.append(" ").append(sExpression(c.right()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(comparisonOpToString(c.op()));
+                printSExp(p, c.left());
+                printSExp(p, c.right());
+                p.endList();
                 break;
             case ArithmeticUnaryOperation a:
-                sb.append("(").append(arithmeticUnaryOpToString(a.op())).append(" ");
-                sb.append(sExpression(a.operand()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(arithmeticUnaryOpToString(a.op()));
+                printSExp(p, a.operand());
+                p.endList();
                 break;
             case BooleanUnaryOperation b:
-                sb.append("(").append(booleanUnaryOpToString(b.op())).append(" ");
-                sb.append(sExpression(b.operand()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(booleanUnaryOpToString(b.op()));
+                printSExp(p, b.operand());
+                p.endList();
                 break;
             case FunctionCall f:
-                sb.append("(").append(f.name());
+                p.startList();
+                p.printAtom(f.name());
                 for (Expression e : f.arguments()) {
-                    sb.append(" ").append(sExpression(e));
+                    printSExp(p, e);
                 }
-                sb.append(")");
+                p.endList();
                 break;
             case LengthExpression l:
-                sb.append("(length ");
-                sb.append(sExpression(l.array()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("length");
+                printSExp(p, l.array());
+                p.endList();
                 break;
             case VariableIdentifier v:
-                sb.append(v.name());
+                p.printAtom(v.name());
                 break;
             case ArrayAccess a:
-                sb.append("([] ");
-                sb.append(sExpression(a.array()));
-                sb.append(" ").append(sExpression(a.index()));
-                sb.append(")");
+                p.startList();
+                p.printAtom("[]");
+                printSExp(p, a.array());
+                printSExp(p, a.index());
+                p.endList();
                 break;
             // Other
-            case Parameter p:
-                sb.append("(").append(p.name()).append(" ");
-                sb.append(sExpression(p.type()));
-                sb.append(")");
+            case Parameter param:
+                p.startList();
+                p.printAtom(param.name());
+                printSExp(p, param.type());
+                p.endList();
                 break;
             case VariableDeclarator v:
-                sb.append("(").append(v.name()).append(" ");
-                sb.append(sExpression(v.type()));
-                sb.append(")");
+                p.startList();
+                p.printAtom(v.name());
+                printSExp(p, v.type());
+                p.endList();
                 break;
         }
-
-        return sb.toString();
     }
 
     default String toJson() {

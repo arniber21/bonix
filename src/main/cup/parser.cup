@@ -109,6 +109,7 @@ nonterminal GlobalVariableDeclaration global_var_decl;
 // Types
 nonterminal Type type;
 nonterminal Type base_type;
+nonterminal List<Maybe<Expression>> type_suffixes;
 nonterminal List<Type> return_types;
 nonterminal List<Type> return_types_opt;
 
@@ -291,12 +292,22 @@ param ::=
     ;
 
 // Types
+
 type ::=
-    base_type:t {: RESULT = t; :}
-    | type:t OPEN_BRACKET CLOSE_BRACKET
-    {: RESULT = new ArrayType(t, Maybe.none()); :}
-    | type:t OPEN_BRACKET expr:size CLOSE_BRACKET
-    {: RESULT = new ArrayType(t, Maybe.some(size)); :}
+    base_type:t type_suffixes:s
+    {: RESULT = t;
+       for (int k = s.size() - 1; k >= 0; k--) {
+           RESULT = new ArrayType(RESULT, s.get(k));
+       }
+    :}
+    ;
+    
+type_suffixes ::=
+    {: RESULT = new ArrayList<>(); :}
+    | type_suffixes:s OPEN_BRACKET CLOSE_BRACKET
+    {: s.add(Maybe.none()); RESULT = s; :}
+    | type_suffixes:s OPEN_BRACKET expr:e CLOSE_BRACKET
+    {: s.add(Maybe.some(e)); RESULT = s; :}
     ;
 
 base_type ::=
@@ -359,6 +370,13 @@ semi ::=
 singleDecl ::=
     IDENTIFIER:id COLON type:t
     {: RESULT = new DeclarationTarget(id.name(), t); :}
+    | IDENTIFIER:id COLON type:t OPEN_BRACKET expr:e CLOSE_BRACKET
+    {:
+        RESULT = new DeclarationTarget(
+            id.name(),
+            new ArrayType(t, Maybe.some(e))
+        );
+    :}
     ;
 
 // Identifier list for multi-variable declarations: x, y, z
