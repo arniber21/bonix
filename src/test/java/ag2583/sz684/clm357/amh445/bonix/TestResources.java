@@ -1,5 +1,7 @@
 package ag2583.sz684.clm357.amh445.bonix;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -42,5 +44,10 @@ public enum TestResources {
     @Override
     public String toString() {
         return path;
+    }
+
+    /// Reads a file and strips `\r` so comparisons work across platforms.
+    public static String readNormalized(Path path) throws IOException {
+        return Files.readString(path).replace("\r", "");
     }
 }
