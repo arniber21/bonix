@@ -1,4 +1,3 @@
-
 <h1 align=center> 
    Bo Nix
 </h1>
@@ -19,7 +18,8 @@
 </p>
 
 ## About
-Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to Campilers) course. 
+
+Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to Campilers) course.
 
 ## Building and Running
 
@@ -47,7 +47,7 @@ Ensure that you have Docker installed with the Docker Daemon running.
    charlessherk/cs4120-vm:
    `docker build -t campiler-4120 .`
 2. Run the image:
-   `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
+   `docker run -it -v ~:/home/student/shared campiler-4120`
     1. Ensure that the shared folder contains the compiler (this directory).
 3. Enjoy your virtual experience (using the test harness)
 
