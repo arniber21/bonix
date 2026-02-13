@@ -2,4 +2,9 @@
 set -euo pipefail
 
 # Build a runnable distribution under build/install/etac/
-./gradlew --no-daemon installDist
+# Prefer system gradle (e.g. in Docker) to avoid slow gradlew bootstrap.
+if command -v gradle &>/dev/null; then
+    gradle --no-daemon installDist
+else
+    ./gradlew --no-daemon installDist
+fi
