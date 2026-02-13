@@ -2,7 +2,6 @@ package ag2583.sz684.clm357.amh445.bonix.cli;
 
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
-import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
 import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -45,7 +44,7 @@ public class CliController {
             boolean fileSuccess = true;
 
             if (options.writeLexedFile()) {
-                fileSuccess = writeLexFile(sourceFile, tokenList, options);
+                fileSuccess = writeLexedFile(sourceFile, tokenList, options);
             }
             // TODO: parse (using tokenList if needed)
 
@@ -94,29 +93,78 @@ public class CliController {
     }
 
     /**
-     * Puts the output from a completed lexer run into the .lexed path
-     * associated with an Eta source file.
+     * Puts the output from a completed lexer run on an Eta program into the
+     * .lexed path associated with the Eta program's source file
      *
-     * @param sourceFile Eta file that was lexed
+     * @param sourceFile Eta program that was lexed
      * @param tokenList  List of lexed tokens from {@code sourceFile}
-     * @param options    CLIOptions associated with write
-     * @return Whether the .lexed file output was written
+     * @param options    CLI Options associated with write
+     * @return Whether the .lexed file output was written successfully
      */
-    private boolean writeLexFile(Path sourceFile, List<Symbol> tokenList,
+    private boolean writeLexedFile(Path sourceFile, List<Symbol> tokenList,
         CliOptions options) {
-        Path outputFile = createLexedOutputPath(sourceFile,
-            options.getDiagnosticDir());
+        Path outputFile = createOutputPath(sourceFile,
+            options.getDiagnosticDir(), "lexed");
         try (BufferedWriter writer = new BufferedWriter(
             new FileWriter(outputFile.toFile()))) {
             for (Symbol token : tokenList) {
                 writer.write(token.value.toString());
                 writer.newLine();
             }
+            if (options.isVerbose()) {
+                System.out.println("Lexed output written to: " + outputFile);
+            }
             return true;
         } catch (IOException e) {
             System.err.println("Error writing .lexed file: " + e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Puts the output from a completed parser run on an Eta program into the
+     * .parsed path associated with the Eta program's source file
+     *
+     * @param sourceFile Eta program that was parsed
+     * @param ast        AST representing parsed Eta program from
+     *                   {@code sourceFile}
+     * @param options    CLI Options associated with write
+     * @return Whether the .parsed file output was written successfully
+     */
+    private boolean writeParsedFile(Path sourceFile, Symbol ast,
+        CliOptions options) {
+        Path outputFile = createOutputPath(sourceFile,
+            options.getDiagnosticDir(), "parsed");
+        try (BufferedWriter writer = new BufferedWriter(
+            new FileWriter(outputFile.toFile()))) {
+            writer.write(
+                ast.value.toString()); // TODO: check/test error handling
+
+            if (options.isVerbose()) {
+                System.out.println("Parsed output written to: " + outputFile);
+            }
+            return true;
+        } catch (IOException e) {
+            System.err.println("Error writing .parsed file: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Generates a valid file path as a modification of sourceFile's path with a
+     * specified extension
+     *
+     * @param sourceFile    the source file for the Eta program which was used
+     * @param diagnosticDir the diagnosticDir of the CliOptions object for this
+     *                      file output
+     * @param fileExtension the file extension to use, excluding the dot.
+     * @return Output path to write file output to
+     */
+    private Path createOutputPath(Path sourceFile, Path diagnosticDir,
+        String fileExtension) {
+        String fileName = sourceFile.getFileName().toString();
+        String baseName = fileName.substring(0, fileName.lastIndexOf('.'));
+        return diagnosticDir.resolve(baseName + "." + fileExtension);
     }
 
     // TODO delete once the refactor works
@@ -173,13 +221,6 @@ public class CliController {
                 "Bo Nix will reunite with his father Adam Hoskin when he finds the promsied land.");
         }
         return true;
-    }
-
-    /// Creates and returns the output path for lexed token file.
-    private Path createLexedOutputPath(Path sourceFile, Path diagnosticDir) {
-        String fileName = sourceFile.getFileName().toString();
-        String baseName = fileName.substring(0, fileName.lastIndexOf('.'));
-        return diagnosticDir.resolve(baseName + ".lexed");
     }
 
     /// Ensures the specified directory exists, creating it if not.
