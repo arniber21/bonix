@@ -76,14 +76,13 @@ public sealed interface ASTNode {
     static void printSExp(SExpPrinter p, ASTNode node) {
         switch (node) {
             case Program(List<UseStatement> useStatements, List<Definition> definitions) -> {
-                p.startUnifiedList();
-                p.printAtom("");
+                p.startList();
                 printList(p, useStatements);
                 printList(p, definitions);
                 p.endList();
             }
             case Interface(List<MethodSignature> signatures) -> {
-                p.startUnifiedList();
+                p.startList();
                 printList(p, signatures);
                 p.endList();
             }
@@ -97,7 +96,6 @@ public sealed interface ASTNode {
                     String name, List<Parameter> parameters, List<Type> returnTypes
             ) -> {
                 p.startList();
-                p.printAtom("");
                 p.printAtom(name);
                 printList(p, parameters);
                 printList(p, returnTypes);
@@ -122,7 +120,6 @@ public sealed interface ASTNode {
                     String name, List<Parameter> parameters, List<Type> returnTypes, Block body,
                     boolean isProcedure
             ) -> {
-                p.printAtom("");
                 p.startList();
                 p.printAtom(name);
                 printList(p, parameters);
@@ -143,7 +140,6 @@ public sealed interface ASTNode {
             // Statements
             case Block(List<Statement> statements) -> {
                 p.startList();
-                p.printAtom("");
                 for (Statement statement : statements) {
                     printSExp(p, statement);
                 }

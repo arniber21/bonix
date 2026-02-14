@@ -1,0 +1,12 @@
+(
+((use io))
+(
+(main ((args ([] ([] int)))) () (
+(= (greeting ([] int)) "Hello, \x{4e16}\x{754c}! \x{1f44b}")
+(= (emoji ([] int)) "\x{1f680}\x{1f681}\x{1f682}")
+(println greeting)
+(println emoji)
+)
+)
+)
+)

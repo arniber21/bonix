@@ -48,9 +48,37 @@ You can use
 
 ## Summary
 
+This assignment involved building a parser for the Eta programming language
+using Java JFlex and CUP. Our approach was to design the AST, then write the grammar,
+which made the implementation process easier.
+
+We used Java's sealed interfaces and pattern matching to exhaustively check across all of the AST hierarchy.
+
+Challenging parts / issues of the assignment included handling grammar associativity quirks (e.g. array access),
+dealing with Gradle build issues, and implementing pretty printing that correctly preserved the structure of
+parsed programs.
+
+Key design decisions included:
+
+- Putting procedures and functions into a single AST node type with an `isProcedure`
+  flag and leaving the type checking for PA3
+- using the same Assignment node for both single and multiple
+  assignments by representing single assignments as singleton lists
+- using `Maybe` to eliminate null-pointer exceptions
+
+To ensure robustness, we used fuzzing for our tests, which mutates test
+programs to catch edge cases we might not have considered manually. We also
+extensively tested both AST construction and pretty printing output against
+many and varied example programs and error cases.
+
 ## Specification
 
-TODO: talk about how we resolved pretty-printing
+According to Ed, if and while bodies that are single statements without blocks
+do not require block parentheses.
+
+Pretty printing is slightly different; there are more line breaks for readability
+and empty lists have a space in between the parentheses. That said, the text matches
+up with the official output and our output seems to be correct in a whitespace-insensitive environment.
 
 ### CLI
 
@@ -77,10 +105,8 @@ not need to worry about this.
 
 ### AST
 
-Before designing the grammar (and, subsequently, our parser), we constructed our
-AST.
-All ASTNodes inherit from the ASTNode interface. Here is a graphical
-demonstration of the class hierarchy:
+Before designing the grammar (and, subsequently, our parser), we constructed our AST.
+All ASTNodes inherit from the ASTNode interface. Here is a graphical demonstration of the class hierarchy:
 
 ![AST class hierarchy diagram](docs/images/ASTNode.png)
 
@@ -121,45 +147,35 @@ binary_search(a: int[], x: int) : int {
 
 ![AST representation of binary search](docs/images/binary_search.png)
 
-From here, we wrote the grammar using the AST as a reference. Using Java CUP, we
-can construct an
+From here, we wrote the grammar using the AST as a reference. Using Java CUP, we can construct an
 AST from the grammar quite nicely.
-directly from the parser (which is really nice). We've documented a few notable
-decisions below:
+directly from the parser (which is really nice). We've documented a few notable decisions below:
 
 #### Notable Decisions
 
-- Because we support multiple assignments, we decided to re-use the same
-  variable assignment AST
+- Because we support multiple assignments, we decided to re-use the same variable assignment AST
   node
   for both multiple and singular assignments (i.e.
   `Assignment(List<Target> targets, List<Expr> values)`).
-  For traditional single assignments, we produce a singleton list on each side.
-  Note (at first, we
-  decided to try adding the logic for unifying the argument count on both sides,
-  but we decided to
-  punt this to the next assignment and include it as a part of our type system.
-  While there is
+  For traditional single assignments, we produce a singleton list on each side. Note (at first, we
+  decided to try adding the logic for unifying the argument count on both sides, but we decided to
+  punt this to the next assignment and include it as a part of our type system. While there is
   probably
-  some preliminary ways to disqualify invalid structures, the trade-off of
-  having logic strewn
+  some preliminary ways to disqualify invalid structures, the trade-off of having logic strewn
   around
   the codebase is not worth the cost in our opinion.
 
-- Right now, the AST folds procedures and functions into the same Node type with
-  a `isProcedure` boolean flag. We thought that at the parsing level, they are
-  pretty much the same.
-  Semantically, I think of procedures as functions that return `void` (or
-  `unit`), so I think this decision meshes well with resolving procedures to
-  functions with void return type.
+- Right now, the AST folds procedures and functions into the same Node type with a `isProcedure` boolean flag. We
+  thought that at the parsing level, they are pretty much the same.
+  Semantically, I think of procedures as functions that return `void` (or `unit`), so I think this decision meshes well
+  with resolving procedures to functions with void return type.
 
 ### Grammar
 
 ### Architecture
 
 The AST only contains type information as specified from lexical analysis.
-We will implement a decorated AST with type information in whichever assignment
-includes the
+We will implement a decorated AST with type information in whichever assignment includes the
 type-checking and semantic analysis step.
 
 ### Code design
@@ -180,35 +196,57 @@ Sometimes, the user will specify that they want to see both the lexer output and
 the
 parser output (i.e. by using both corresponding CLI flags). We can complete
 these requests using a single pass through the lexer/parser pipeline for each
-file, going only as far as we need. TOOD: Cam finish this section
-The ASTNode is a sealed interface, so it only allows selective inner members to
-extend itself.
-This allows us to take advantage of modern Java pattern matching, which brings
-compiler-checked
+file, going only as far as we need.
+
+TODO: Cam finish this section
+
+The ASTNode is a sealed interface, so it only allows selective inner members to extend itself.
+This allows us to take advantage of modern Java pattern matching, which brings compiler-checked
 exhaustivity.
 
 ### Programming
 
 ## Testing
 
-TODO: document why kmp_test and error_invalid_plus fails (it's intentional) or
-make kmp_test and error_invalid_plus
+Testing was done on a variety of example programs. We tested both the
+AST and the resulting pretty printed text. We also have two error test cases (
+error_invalid_plus and kmp_test) which checks that invalid formations and types
+return the appropriate unexpected token.
+
+In addition, we wrote a fuzzer for automated tests to ensure that the parser would be robust
+even against programs that we didn't think of. More on that below.
 
 ## Work plan
 
+We pair programmed a lot during this assignment as well. Our implementation strategy for the parser was top-down,
+as we knew which productions would require others. Overall though, our implementation for the entire assignment was
+bottom up, since we had split the assignment into a few parts and wanted to work on them in parallel.
+
+We reused and revised the Lexer from PA1 to play nice with CUP.
+
+Challenges we encountered were mostly centered around
+gradle issues, quirks in the associativity of the grammar (e.g. array access) that were preserved in the AST,
+and pretty-printing.
+
+Arnab rewrote the Lexer. Our initial sessions were focused on making the correct grammar and the AST.
+Later, we split into a few groups; Arnab, Shawn, and Adam worked on extensively testing and revising the parser as
+necessary, Cam worked on integrating the lexer and parser with the CLI, and Shawn worked on pretty-printing.
+
 ## AI usage
 
-We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed
-test setup,
-which includes a mutator for input. The idea is to use fuzzing for automated
-tests.
-Until we have a way to pretty print, we won't have great round-trip test
-coverage
-(which is the easiest way to take advantage of a fuzzer, combined with an AST
-mutation system).
-But, Claude's provided tests do provide a degree of security in that the parser
-succeeds for
+We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed test setup,
+which includes a mutator for input. The idea is to use fuzzing for automated tests.
+Until we have a way to pretty print, we won't have great round-trip test coverage
+(which is the easiest way to take advantage of a fuzzer, combined with an AST mutation system).
+But, Claude's provided tests do provide a degree of security in that the parser succeeds for
 the fuzzed program generation.
+
+Claude Code was also quite helpful in writing the cases for the pretty printer and giving us
+reasonable starting code, though we modified it for our purposes as it wasn't perfect at
+understanding the format.
+
+What Claude Code did excel at, however, was one-shotting the bug in the CodeWriterSexpPrinter. In `endList()`,
+we were missing the line `writer.allowBreak(0)`. Upon fixing the bug, our output immediately prettified.
 
 We used Gemini Pro to write the
 `src/main/java/ag2583/sz684/clm357/amh445/bonix/lexer/BufferedScanner.java` CUP
