@@ -80,6 +80,8 @@ many and varied example programs and error cases.
 
 ## Specification
 
+### Pretty-printing
+
 Per Ed post #151, the assignment spec is ambiguous on the amount of parentheses
 to use in the pretty-printer in certain cases. For example, some of our AST
 nodes
@@ -269,6 +271,15 @@ the
 parser output (i.e. by using both corresponding CLI flags). We can complete
 these requests using a single pass through the lexer/parser pipeline for each
 file, going only as far as we need in the pipeline to fulfill all CLI options.
+
+Implementing this required us to deviate from the default way of doing JFlex and
+CUP interface, i.e. passing the Lexer object directly into the Parser. Instead,
+we made the `BufferedScanner` wrapper for the CUP class `Scanner` that stores a
+list of pre-lexed tokens for later use. This enables separation of the lexing
+phase from the parsing phase by storing lexed tokens in a format a CUP parser
+can use later.
+
+#### ASTNode Class Design
 
 The ASTNode is a sealed interface, so it only allows selective inner members to
 extend itself.
