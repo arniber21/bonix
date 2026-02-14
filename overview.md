@@ -76,7 +76,9 @@ many and varied example programs and error cases.
 According to Ed, if and while bodies that are single statements without blocks
 do not require block parentheses.
 
-TODO: talk about how we resolved pretty-printing
+Pretty printing is slightly different; there are more line breaks for readability
+and empty lists have a space in between the parentheses. That said, the text matches
+up with the official output and our output seems to be correct in a whitespace-insensitive environment.
 
 ### CLI
 
@@ -240,8 +242,11 @@ But, Claude's provided tests do provide a degree of security in that the parser 
 the fuzzed program generation.
 
 Claude Code was also quite helpful in writing the cases for the pretty printer and giving us
-reasonable starting code, though we modified it for our purposes as it wasn't the best at
+reasonable starting code, though we modified it for our purposes as it wasn't perfect at
 understanding the format.
+
+What Claude Code did excel at, however, was one-shotting the bug in the CodeWriterSexpPrinter. In `endList()`,
+we were missing the line `writer.allowBreak(0)`. Upon fixing the bug, our output immediately prettified.
 
 We used Gemini Pro to write the
 `src/main/java/ag2583/sz684/clm357/amh445/bonix/lexer/BufferedScanner.java` CUP
