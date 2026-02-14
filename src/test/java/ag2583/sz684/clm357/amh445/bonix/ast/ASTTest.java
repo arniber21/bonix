@@ -26,17 +26,21 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 public class ASTTest {
 
-    /// Collects .eta and .eti sample programs, paired with their .ast golden files.
+    /// Collects .eta and .eti sample programs, paired with their .ast golden
+    /// files.
     static Stream<Pair<Path, Path>> samplePrograms() throws IOException {
-        var maybeTests = Maybe.from(new File(TestResources.EXAMPLES.path()).listFiles());
+        var maybeTests = Maybe.from(
+            new File(TestResources.EXAMPLES.path()).listFiles());
         Stream.Builder<Pair<Path, Path>> builder = Stream.builder();
         if (maybeTests instanceof Maybes.Some(File[] tests)) {
             for (File test : tests) {
                 if (test.isFile()
-                        && (test.getName().endsWith(".eta") || test.getName().endsWith(".eti"))) {
+                    && (test.getName().endsWith(".eta") || test.getName()
+                    .endsWith(".eti"))) {
                     String expected = test.getPath() + ".ast";
                     File expectedFile = new File(expected);
-                    builder.add(Pair.create(test.toPath(), expectedFile.toPath()));
+                    builder.add(
+                        Pair.create(test.toPath(), expectedFile.toPath()));
                 }
             }
         }
@@ -69,7 +73,8 @@ public class ASTTest {
 
         // Write .json sibling for interactive AST viewing
         if (result != null && result.value instanceof ASTNode astNode) {
-            Path jsonPath = Path.of(testCase.getRight().toString().replace(".ast", ".json"));
+            Path jsonPath = Path.of(
+                testCase.getRight().toString().replace(".ast", ".json"));
             Files.writeString(jsonPath, astNode.toJson());
         }
     }

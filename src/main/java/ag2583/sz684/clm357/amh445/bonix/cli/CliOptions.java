@@ -38,6 +38,11 @@ public class CliOptions implements Callable<Integer> {
         "--diagnostic-dir"}, description = "Directory for diagnostic output", defaultValue = ".")
     private Path diagnosticDir;
 
+    /// Enable specifying where to find input source files.
+    @Option(names = {
+        "-sourcepath"}, description = "Specify where to find input source files")
+    private Path sourcePath;
+
     /// Optimization level. Does nothing at the moment, but will soon.
     @Option(names = {"-O",
         "--optimize"}, description = "Optimization level (0-3)", defaultValue = "0")
@@ -46,7 +51,6 @@ public class CliOptions implements Callable<Integer> {
     /// Enable verbose mode, which just prints more things.
     @Option(names = {"-v", "--verbose"}, description = "Verbose output")
     private boolean verbose;
-
 
     @Override
     public Integer call() {
@@ -79,5 +83,9 @@ public class CliOptions implements Callable<Integer> {
 
     public boolean isVerbose() {
         return verbose;
+    }
+
+    public Path getSourcePath() {
+        return sourcePath;
     }
 }

@@ -44,8 +44,7 @@ To run the test harness from inside the Docker image, run:
 
 ### Running Our Tests
 
-You can use 
-
+You can use
 
 ## Summary
 
@@ -78,8 +77,10 @@ not need to worry about this.
 
 ### AST
 
-Before designing the grammar (and, subsequently, our parser), we constructed our AST.
-All ASTNodes inherit from the ASTNode interface. Here is a graphical demonstration of the class hierarchy:
+Before designing the grammar (and, subsequently, our parser), we constructed our
+AST.
+All ASTNodes inherit from the ASTNode interface. Here is a graphical
+demonstration of the class hierarchy:
 
 ![AST class hierarchy diagram](docs/images/ASTNode.png)
 
@@ -87,21 +88,22 @@ Roughly, we split the AST into:
 
 - Program-level (so `Program` or `Interface`)
 - Global Definitions (like use statements, functions, global variables)
-- Expressions (like RHS values)    
-  - Boolean Expressions
-  - Arithmetic Expressions
-  - Function Invocations
-  - Variables
-  - Array Access
+- Expressions (like RHS values)
+    - Boolean Expressions
+    - Arithmetic Expressions
+    - Function Invocations
+    - Variables
+    - Array Access
 - Statements
 - Types
 - Assignment Targets (like LHS values)
-  - Array
-  - Declaration
-  - Underscore
-  - Variable
+    - Array
+    - Declaration
+    - Underscore
+    - Variable
 
-Here is an example program (`binsearch.eta`) parsed using our AST: 
+Here is an example program (`binsearch.eta`) parsed using our AST:
+
 ```
 binary_search(a: int[], x: int) : int {
     n:int = length(a)
@@ -116,35 +118,48 @@ binary_search(a: int[], x: int) : int {
     return l
 }
 ```
+
 ![AST representation of binary search](docs/images/binary_search.png)
 
-From here, we wrote the grammar using the AST as a reference. Using Java CUP, we can construct an
-AST from the grammar quite nicely. 
-directly from the parser (which is really nice). We've documented a few notable decisions below:
+From here, we wrote the grammar using the AST as a reference. Using Java CUP, we
+can construct an
+AST from the grammar quite nicely.
+directly from the parser (which is really nice). We've documented a few notable
+decisions below:
 
 #### Notable Decisions
 
-- Because we support multiple assignments, we decided to re-use the same variable assignment AST
+- Because we support multiple assignments, we decided to re-use the same
+  variable assignment AST
   node
   for both multiple and singular assignments (i.e.
   `Assignment(List<Target> targets, List<Expr> values)`).
-  For traditional single assignments, we produce a singleton list on each side. Note (at first, we
-  decided to try adding the logic for unifying the argument count on both sides, but we decided to
-  punt this to the next assignment and include it as a part of our type system. While there is
+  For traditional single assignments, we produce a singleton list on each side.
+  Note (at first, we
+  decided to try adding the logic for unifying the argument count on both sides,
+  but we decided to
+  punt this to the next assignment and include it as a part of our type system.
+  While there is
   probably
-  some preliminary ways to disqualify invalid structures, the trade-off of having logic strewn
+  some preliminary ways to disqualify invalid structures, the trade-off of
+  having logic strewn
   around
   the codebase is not worth the cost in our opinion.
 
-- Right now, the AST folds procedures and functions into the same Node type with a `isProcedure` boolean flag. We thought that at the parsing level, they are pretty much the same. 
-  Semantically, I think of procedures as functions that return `void` (or `unit`), so I think this decision meshes well with resolving procedures to functions with void return type.
+- Right now, the AST folds procedures and functions into the same Node type with
+  a `isProcedure` boolean flag. We thought that at the parsing level, they are
+  pretty much the same.
+  Semantically, I think of procedures as functions that return `void` (or
+  `unit`), so I think this decision meshes well with resolving procedures to
+  functions with void return type.
 
 ### Grammar
 
 ### Architecture
 
 The AST only contains type information as specified from lexical analysis.
-We will implement a decorated AST with type information in whichever assignment includes the
+We will implement a decorated AST with type information in whichever assignment
+includes the
 type-checking and semantic analysis step.
 
 ### Code design
@@ -166,8 +181,10 @@ the
 parser output (i.e. by using both corresponding CLI flags). We can complete
 these requests using a single pass through the lexer/parser pipeline for each
 file, going only as far as we need. TOOD: Cam finish this section
-The ASTNode is a sealed interface, so it only allows selective inner members to extend itself.
-This allows us to take advantage of modern Java pattern matching, which brings compiler-checked
+The ASTNode is a sealed interface, so it only allows selective inner members to
+extend itself.
+This allows us to take advantage of modern Java pattern matching, which brings
+compiler-checked
 exhaustivity.
 
 ### Programming
@@ -181,11 +198,16 @@ make kmp_test and error_invalid_plus
 
 ## AI usage
 
-We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed test setup,
-which includes a mutator for input. The idea is to use fuzzing for automated tests.
-Until we have a way to pretty print, we won't have great round-trip test coverage
-(which is the easiest way to take advantage of a fuzzer, combined with an AST mutation system).
-But, Claude's provided tests do provide a degree of security in that the parser succeeds for
+We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed
+test setup,
+which includes a mutator for input. The idea is to use fuzzing for automated
+tests.
+Until we have a way to pretty print, we won't have great round-trip test
+coverage
+(which is the easiest way to take advantage of a fuzzer, combined with an AST
+mutation system).
+But, Claude's provided tests do provide a degree of security in that the parser
+succeeds for
 the fuzzed program generation.
 
 We used Gemini Pro to write the

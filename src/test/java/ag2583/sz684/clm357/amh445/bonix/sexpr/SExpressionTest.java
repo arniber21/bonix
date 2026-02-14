@@ -21,8 +21,8 @@ public class SExpressionTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
-            "hello.eta", "foo_bar.eta", "kmp.eta",
-            "kmp.eti", "mkmatrix.eti", "no_han_solo.eta"
+        "hello.eta", "foo_bar.eta", "kmp.eta",
+        "kmp.eti", "mkmatrix.eti", "no_han_solo.eta"
     })
     public void sExpressionMatchesExpected(String fileName) throws Exception {
         ASTNode ast = parse(fileName);
@@ -30,8 +30,8 @@ public class SExpressionTest {
         String expected = readExpected(fileName);
 
         assertThat(normalize(actual))
-                .as("S-expression for %s", fileName)
-                .isEqualTo(normalize(expected));
+            .as("S-expression for %s", fileName)
+            .isEqualTo(normalize(expected));
     }
 
     private String toSExpression(ASTNode ast) {
@@ -55,9 +55,10 @@ public class SExpressionTest {
         return TestResources.readNormalized(expected);
     }
 
-    /// Normalizes whitespace so that formatting differences don't cause false failures.
+    /// Normalizes whitespace so that formatting differences don't cause false
+    /// failures.
     private String normalize(String s) {
-        // return s.strip().replaceAll("\\s+", "");
-        return s;
+        return s.strip().replaceAll("\\s+", "");
+//        return s;
     }
 }
