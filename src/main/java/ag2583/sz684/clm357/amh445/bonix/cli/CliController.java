@@ -25,11 +25,6 @@ public class CliController {
     ///
     /// @return exit code
     public int run(CliOptions options) {
-//        // Ensure diagnostic directory exists TODO remove because we do this later in pipeline
-//        if (!ensureDirectoryExists(options.getDiagnosticDir())) {
-//            return 1;
-//        }
-
         // TODO: decide on error code semantics & print errors when some files succeed and others fail
         boolean success = true;
         for (Path sourceFile : options.getSourceFiles()) {
@@ -184,7 +179,8 @@ public class CliController {
         }
     }
 
-    /// Builds the output path: `diagnosticDir/{baseName}.{fileExtension}`.
+    /// Builds the output path:
+    /// `diagnosticDir/{relativeSourcePath}.{fileExtension}`.
     private Path createOutputPath(Path relativeSourcePath, CliOptions options,
         String fileExtension) {
         String fileName = relativeSourcePath.getFileName().toString();
