@@ -50,4 +50,9 @@ public enum TestResources {
     public static String readNormalized(Path path) throws IOException {
         return Files.readString(path).replace("\r", "");
     }
+
+    /// Reads a file, striping all whitespace
+    public static String readIgnoreWhitespace(Path path) throws IOException {
+        return Files.readString(path).replaceAll("\\s", "");
+    }
 }

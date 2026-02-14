@@ -1,30 +1,28 @@
 package ag2583.sz684.clm357.amh445.bonix.ast;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import ag2583.sz684.clm357.amh445.bonix.TestResources;
+import ag2583.sz684.clm357.amh445.bonix.cli.CliOptions;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
 import java_cup.runtime.Symbol;
-import java_cup.runtime.SymbolFactory;
 import org.graalvm.collections.Pair;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import picocli.CommandLine;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ASTTest {
+    private Path tempDir;
 
     /// Collects .eta and .eti sample programs, paired with their .ast golden
     /// files.
@@ -78,5 +76,38 @@ public class ASTTest {
             Files.writeString(jsonPath, astNode.toJson());
         }
     }
+
+    @ParameterizedTest
+    @MethodSource("samplePrograms")
+    public void testParserViaCli(Pair<Path, Path> testCase) throws IOException {
+        tempDir = Path.of(System.getProperty("java.io.tmpdir"), "bonix-test-" + System.currentTimeMillis());
+        Files.createDirectories(tempDir);
+
+        CliOptions options = new CliOptions();
+        CommandLine cmd = new CommandLine(options);
+
+        int exitCode = cmd.execute(
+                "--parse",
+                "-D", tempDir.toString(),
+                testCase.getLeft().toString()
+        );
+
+        // Verify CLI succeeded
+        assertEquals(0, exitCode, "CLI should return success exit code");
+        String sourceFileName = testCase.getLeft().getFileName().toString();
+        String baseName = sourceFileName.substring(0, sourceFileName.lastIndexOf('.'));
+        Path outputFile = tempDir.resolve(baseName + ".parsed");
+
+        // Verify output file was created
+        assertTrue(Files.exists(outputFile), "Parse output file not created");
+
+        // Compare output with expected
+        Path groundTruth = Path.of(testCase.getRight().toString().replace(".ast", ".parsedsol"));
+        assertTrue(groundTruth.toFile().exists(), "No pre-parsed ground truth found");
+        String expected = TestResources.readIgnoreWhitespace(groundTruth);
+        String actual = TestResources.readIgnoreWhitespace(outputFile);
+        assertEquals(expected, actual);
+    }
+
 
 }
