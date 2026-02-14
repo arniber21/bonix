@@ -296,6 +296,19 @@ exhaustivity.
 
 ### Programming
 
+Our implementation strategy for the parser was top-down, as we knew which productions would require others. Overall
+though, our implementation for the entire assignment was bottom up, since we had split the assignment into a few parts
+and wanted to work on them in parallel.
+
+We reused and revised the Lexer from PA1 to play nice with CUP.
+
+Challenges we encountered were mostly centered around gradle issues, quirks in the associativity of the grammar (e.g.
+array access) that were preserved in the AST, and pretty-printing.
+
+Arnab rewrote the Lexer. Our initial sessions were focused on making the correct grammar and the AST. Later, we split
+into a few groups; Arnab, Shawn, and Adam worked on extensively testing and revising the parser as necessary, Cam worked
+on integrating the lexer and parser with the CLI, and Shawn worked on pretty-printing.
+
 ## Testing
 
 Testing was done on a variety of example programs. We tested both the
@@ -363,26 +376,19 @@ testing report.
 
 ## Work plan
 
-We pair programmed a lot during this assignment as well. Our implementation
-strategy for the parser was top-down,
-as we knew which productions would require others. Overall though, our
-implementation for the entire assignment was
-bottom up, since we had split the assignment into a few parts and wanted to work
+We pair programmed a lot during this assignment as well. We had split the assignment into a few parts and wanted to work
 on them in parallel.
 
-We reused and revised the Lexer from PA1 to play nice with CUP.
-
-Challenges we encountered were mostly centered around
-gradle issues, quirks in the associativity of the grammar (e.g. array access)
-that were preserved in the AST,
-and pretty-printing.
-
-Arnab rewrote the Lexer. Our initial sessions were focused on making the correct
+We aimed to first finish translating the Lexer, then focus on making the correct
 grammar and the AST.
-Later, we split into a few groups; Arnab, Shawn, and Adam worked on extensively
+Later, we split into a few groups after realizing the deadline was close than we thought;
+Arnab, Shawn, and Adam worked
+on extensively
 testing and revising the parser as
 necessary, Cam worked on integrating the lexer and parser with the CLI, and
 Shawn worked on pretty-printing.
+
+We came together near the deadline just to make sure we were ready to submit across the board.
 
 ## AI usage
 
