@@ -110,7 +110,7 @@ public class CliController {
     /// @return whether the file was written successfully
     private boolean writeLexedFile(Path sourceFile, List<Symbol> tokenList,
         CliOptions options) {
-        System.out.println("fuck you fuck you fuck you");
+
         Path outputFile = createOutputPath(sourceFile,
             options, "lexed");
         try (BufferedWriter writer = new BufferedWriter(
@@ -189,30 +189,41 @@ public class CliController {
         String fileExtension) {
         String fileName = relativeSourcePath.getFileName().toString();
         String baseName = fileName.substring(0, fileName.lastIndexOf('.'));
+        String newFileName = baseName + "." + fileExtension;
 
-        // save input path parent
-        Path parent = relativeSourcePath.getParent();
-        Path fileWithExtension = Path.of(baseName + "." + fileExtension);
-
-        // get destination relative to parent
-        Path dest;
-        if (parent != null) {
-            dest = parent.resolve(fileWithExtension);
-        } else {
-            dest = fileWithExtension;
-        }
-
-        // handle -D
-        Path diagnosticDir;
+        // When -D is specified: only use the base filename
         if (options.getDiagnosticDir() != null) {
-            diagnosticDir = options.getDiagnosticDir();
+            Path diagnosticDir = options.getDiagnosticDir();
+            Path outputFile = diagnosticDir.resolve(newFileName);
 
-        } else {
-            diagnosticDir = Path.of(".");
+            // Ensure diagnostic directory exists
+            try {
+                Files.createDirectories(diagnosticDir);
+            } catch (IOException e) {
+                System.err.println(
+                    "Error creating diagnostic directory: " + e.getMessage());
+            }
+
+            return outputFile;
         }
 
-        System.out.println(diagnosticDir);
-        return diagnosticDir.resolve(dest);
+        // When -D is NOT specified: preserve the directory structure from command line
+        Path parent = relativeSourcePath.getParent();
+        Path outputPath;
+        if (parent != null) {
+            outputPath = parent.resolve(newFileName);
+            // Ensure parent directories exist
+            try {
+                Files.createDirectories(parent);
+            } catch (IOException e) {
+                System.err.println(
+                    "Error creating output directory: " + e.getMessage());
+            }
+        } else {
+            outputPath = Path.of(newFileName);
+        }
+
+        return outputPath;
     }
 
     /// Bo Nix
