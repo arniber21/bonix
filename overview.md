@@ -17,8 +17,6 @@ Shawn Zou (sz684).
 
 #### Using Gradle (preferred)
 
-TODO update this from readme and thoroughly test it
-
 On your local machine, ensure you have installed the **Java 25** runtime. Then,
 in our directory,
 run the
@@ -37,12 +35,12 @@ Ensure that you have Docker installed with the Docker Daemon running.
    `docker build -t campiler-4120 .`
 2. Run the image:
    `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
-    1. Ensure that the shared folder contains the compiler (this directory).
-3. Enjoy your virtual experience (using the test harness)
+3. Ensure that the shared folder contains the compiler (this directory).
+4. Enjoy your virtual experience (using the test harness)
 
-To run the test harness from inside the Docker image, run:
+To run the test harness from inside the Docker image, run from the **project root**:
 
-`eth -compilerpath shared/<project root> eth/tests/pa2/ethScript`
+`./eth/eth -compilerpath . eth/tests/pa2/ethScript -v 9`
 
 ### Running Our Tests
 
@@ -215,8 +213,7 @@ decisions below:
 
 ### Grammar
 
-We derived a relatively simple grammar after building the AST node hierarchy.
-The Lexer defines the
+We devised a relatively simple grammar after building the AST node hierarchy. The Lexer defines the
 set of terminals.
 Non-terminals are roughly categorized into the following:
 
@@ -228,14 +225,10 @@ Non-terminals are roughly categorized into the following:
 - Assignments
 - Expressions
 
-We used CUP's built in `associativity` operator to implement the given
-associativity specifications
-and ensure determinism, including `nonassoc` on `IF` and `ELSE` to prevent
-parsing conflicts.
-Where we needed to perform conditional AST construction logic (say, to
-distinguish procedures vs
-functions or interfaces vs programs), we used CUP's inline Java for certain
-conditional logic
+We used CUP's built in `associativity` and `precedence` to implement the given associativity specifications
+and ensure determinism, including `nonassoc` on `IF` and `ELSE` to prevent parsing conflicts.
+Where we needed to perform conditional AST construction logic (say, to distinguish procedures vs
+functions or interfaces vs programs), we used CUP's inline Java for certain conditional logic
 (as well as AST construction logic).
 
 ### Pretty Printing / S-Expression Form
@@ -246,21 +239,8 @@ of the pretty printing.
 We defined the logic for when to create a new S-expressions and exactly what to
 print as a recursive
 function `printSExp`.
-We used `startUnifiedBehavior` to get the line-break behavior we wanted for each
-`ASTNode`.
-
-Occasionally, our AST categories certain things (such as paremeter lists,
-variable assignments,
-etc.) as lists that the sample programs seem not to categorize as lists.
-This leads to our pretty printer, in certain scenarios, printing parentheses for
-singleton lists
-where the given sample programs might not do so.
-At first, we tried to match the sample programs by stripping parentheses for
-some singleton lists;
-however, we found a few discrepancies.
-So, we've opted to make the pretty-printer a thin layer over the AST and avoid
-custom parenthesis
-logic.
+Some of the logic was custom tailored to each node to handle cases where lists weren't in parentheses
+(e.g. function calls).
 
 ### Architecture
 
@@ -273,7 +253,7 @@ type-checking and semantic analysis step.
 
 #### Maybe
 
-In order to eliminate Null-Pointer Exceptions, we have decided to copy over the
+In order to eliminate Null-Pointer Exceptions, we decided to copy over the
 `Maybe` monad from
 CS2112 into our project. Ironically, our use of JFlex precludes the lexer from
 `Maybe` (since the
@@ -312,8 +292,8 @@ exhaustivity.
 ## Testing
 
 Testing was done on a variety of example programs. We tested both the
-AST and the resulting pretty printed text. We also have two error test cases (
-error_invalid_plus and kmp_test) which checks that invalid formations and types
+AST and the resulting pretty printed text. We also have a few error test cases (
+error_invalid_plus, error_question_mark, error_kmp_test) which checks that invalid formations and types
 return the appropriate unexpected token.
 
 In addition, we wrote a fuzzer for automated tests to ensure that the parser
@@ -336,12 +316,10 @@ track regressions and overall AST correctness.
 We experimented with adding fuzzed unit tests for the parser. That meant that we
 had to support
 program generation and mutation.
-Claude helped implement both. Right now, the Fuzzing tests just mutate input
-from a generatedly
+Claude helped implement both. Right now, the fuzzing tests just mutate input from a generatedly
 correct program and verify that the output is also parsed correctly.
-These tests aren't as helpful as we thought fuzzing would be (since we can't do
-round-trip testing
-w/ AST mutations, which would have been superb), but is nonetheless helpful.
+These tests aren't as helpful as we thought fuzzing would be (since we can't do round-trip testing
+w/ AST mutations, which would have been superb), but they are nonetheless helpful.
 
 We also included a basic AST mutator. We might use it in later assignments and
 maybe implement
@@ -349,14 +327,10 @@ round-trip testing at some point.
 
 ### S-Expression Tests
 
-We manually parsed a few sample programs into S-Expressions, as well. Since we
-believed that the AST
-tests covered correctness of tree generation, we mostly used these tests as a
-test of correctness
-for the printing logic rather than the tree formation. We also used these tests
-to ensure that we
-were inserting newlines properly. These are stored with a `.parsed ` extension
-to map the test
+We manually parsed a few sample programs into S-Expressions, as well. Since we believed that the AST
+tests covered correctness of tree generation, we mostly used these tests as a test of correctness
+for the printing logic rather than the tree formation. We also used these tests to ensure that we
+were inserting newlines properly. These are stored with a `.parsedsol ` extension to map the test
 harness.
 
 ### Integration Tests
@@ -397,16 +371,11 @@ Shawn worked on pretty-printing.
 
 ## AI usage
 
-We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed
-test setup,
-which includes a mutator for input. The idea is to use fuzzing for automated
-tests.
-Until we have a way to pretty print, we won't have great round-trip test
-coverage
-(which is the easiest way to take advantage of a fuzzer, combined with an AST
-mutation system).
-But, Claude's provided tests do provide a degree of security in that the parser
-succeeds for
+We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed test setup,
+which includes a mutator for input. The idea is to use fuzzing for automated tests.
+Until we have a way to pretty print, we won't have great round-trip test coverage
+(which is the easiest way to take advantage of a fuzzer, combined with an AST mutation system).
+Claude's provided tests do provide a degree of security in that the parser succeeds for
 the fuzzed program generation.
 
 Claude Code validated the correctness `.ast` files as a source of truth for
