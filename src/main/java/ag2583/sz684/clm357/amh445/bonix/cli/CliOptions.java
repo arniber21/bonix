@@ -35,7 +35,7 @@ public class CliOptions implements Callable<Integer> {
 
     /// Base directory for diagnostics
     @Option(names = {"-D",
-        "--diagnostic-dir"}, description = "Directory for diagnostic output", defaultValue = ".")
+        "--diagnostic-dir"}, description = "Directory for diagnostic output")
     private Path diagnosticDir;
 
     /// Enable specifying where to find input source files.
