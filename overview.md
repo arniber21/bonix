@@ -340,7 +340,12 @@ done by AI. We find AI very helpful for small, pre-planned modules like this.
 
 ## Known problems
 
-N/A
+As of right now, ./etac doesn't build correctly. Instead, do
+
+`./gradlew installDist
+./build/install/etac/bin/etac [flags] <path_to_file>`
+
+We are working on a fix.
 
 ## Comments
 
