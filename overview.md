@@ -49,7 +49,37 @@ otherwise.
 
 ## Summary
 
+This assignment involved building a parser for the Eta programming language
+using Java JFlex and CUP. Our approach was to design the AST, then write the grammar,
+which made the implementation process easier.
+
+We used Java's sealed interfaces and pattern matching to exhaustively check across all of the AST hierarchy.
+
+Challenging parts / issues of the assignment included handling grammar associativity quirks (e.g. array access),
+dealing with Gradle build issues, and implementing pretty printing that correctly preserved the structure of
+parsed programs.
+
+Key design decisions included:
+
+- Putting procedures and functions into a single AST node type with an `isProcedure`
+  flag and leaving the type checking for PA3
+- using the same Assignment node for both single and multiple
+  assignments by representing single assignments as singleton lists
+- using `Maybe` to eliminate null-pointer exceptions
+
+To ensure robustness, we used fuzzing for our tests, which mutates test
+programs to catch edge cases we might not have considered manually. We also
+extensively tested both AST construction and pretty printing output against
+many and varied example programs and error cases.
+
 ## Specification
+
+According to Ed, if and while bodies that are single statements without blocks
+do not require block parentheses.
+
+Pretty printing is slightly different; there are more line breaks for readability
+and empty lists have a space in between the parentheses. That said, the text matches
+up with the official output and our output seems to be correct in a whitespace-insensitive environment.
 
 ### CLI
 
@@ -205,7 +235,10 @@ Sometimes, the user will specify that they want to see both the lexer output and
 the
 parser output (i.e. by using both corresponding CLI flags). We can complete
 these requests using a single pass through the lexer/parser pipeline for each
-file, going only as far as we need. TOOD: Cam finish this section
+file, going only as far as we need.
+
+TODO: Cam finish this section
+
 The ASTNode is a sealed interface, so it only allows selective inner members to extend itself.
 This allows us to take advantage of modern Java pattern matching, which brings compiler-checked
 exhaustivity.
@@ -214,8 +247,13 @@ exhaustivity.
 
 ## Testing
 
-TODO: document why kmp_test and error_invalid_plus fails (it's intentional) or
-make kmp_test and error_invalid_plus
+Testing was done on a variety of example programs. We tested both the
+AST and the resulting pretty printed text. We also have two error test cases (
+error_invalid_plus and kmp_test) which checks that invalid formations and types
+return the appropriate unexpected token.
+
+In addition, we wrote a fuzzer for automated tests to ensure that the parser would be robust
+even against programs that we didn't think of. More on that below.
 
 ### AST Unit Tests
 
@@ -256,6 +294,20 @@ testing report.
 
 ## Work plan
 
+We pair programmed a lot during this assignment as well. Our implementation strategy for the parser was top-down,
+as we knew which productions would require others. Overall though, our implementation for the entire assignment was
+bottom up, since we had split the assignment into a few parts and wanted to work on them in parallel.
+
+We reused and revised the Lexer from PA1 to play nice with CUP.
+
+Challenges we encountered were mostly centered around
+gradle issues, quirks in the associativity of the grammar (e.g. array access) that were preserved in the AST,
+and pretty-printing.
+
+Arnab rewrote the Lexer. Our initial sessions were focused on making the correct grammar and the AST.
+Later, we split into a few groups; Arnab, Shawn, and Adam worked on extensively testing and revising the parser as
+necessary, Cam worked on integrating the lexer and parser with the CLI, and Shawn worked on pretty-printing.
+
 ## AI usage
 
 We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed test setup,
@@ -272,6 +324,13 @@ Claude,
 as the JSON is not crucial to the assignment. However, the output JSON for a given AST allowed us to
 really easily and prettily visualize our AST for the sample programs using the variety of JSON
 tree/graph viewers online (one of which was used to genreate the graph in the MD file).
+
+Claude Code was also quite helpful in writing the cases for the pretty printer and giving us
+reasonable starting code, though we modified it for our purposes as it wasn't perfect at
+understanding the format.
+
+What Claude Code did excel at, however, was one-shotting the bug in the CodeWriterSexpPrinter. In `endList()`,
+we were missing the line `writer.allowBreak(0)`. Upon fixing the bug, our output immediately prettified.
 
 We used Gemini Pro to write the
 `src/main/java/ag2583/sz684/clm357/amh445/bonix/lexer/BufferedScanner.java` CUP

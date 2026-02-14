@@ -80,6 +80,7 @@ public class CodeWriterSExpPrinter implements SExpPrinter {
     @Override
     public void endList() {
         writer.end();
+        writer.allowBreak(0);
         writer.write(")");
         addSpace = true;
         lists.remove(0);

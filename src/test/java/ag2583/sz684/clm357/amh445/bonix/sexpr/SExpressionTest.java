@@ -21,12 +21,20 @@ public class SExpressionTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
-            "hello.eta", "foo_bar.eta", "kmp.eta",
-            "kmp.eti", "mkmatrix.eti", "no_han_solo.eta"
+            "ack.eta", "arrays.eta", "binsearch.eta", "enigma.eta", "error_invalid_plus.eta",
+            "error_question_mark.eta", "fibonacci.eta", "foo_bar.eta",
+            "hello.eta", "kmp.eta",
+            "kmp.eti", "mkmatrix.eti", "no_han_solo.eta", "primes.eta", "simple.eta",
+            "simple2.eta", "simple_program.eta", "unicode.eta"
     })
     public void sExpressionMatchesExpected(String fileName) throws Exception {
-        ASTNode ast = parse(fileName);
-        String actual = toSExpression(ast);
+        String actual;
+        try {
+            ASTNode ast = parse(fileName);
+            actual = toSExpression(ast);
+        } catch (Exception e) {
+            actual = e.getMessage();
+        }
         String expected = readExpected(fileName);
 
         assertThat(normalize(actual))
@@ -57,7 +65,6 @@ public class SExpressionTest {
 
     /// Normalizes whitespace so that formatting differences don't cause false failures.
     private String normalize(String s) {
-        // return s.strip().replaceAll("\\s+", "");
-        return s;
+        return s.strip().replaceAll("\\s+", "");
     }
 }

@@ -19,7 +19,8 @@
 
 ## About
 
-Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to Campilers) course.
+Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to
+Campilers) course.
 
 ## Building and Running
 
@@ -48,9 +49,9 @@ Ensure that you have Docker installed with the Docker Daemon running.
     1. Ensure that the shared folder contains the compiler (this directory).
 3. Enjoy your virtual experience (using the test harness)
 
-To run the test harness from inside the Docker image, run:
+To run the test harness from inside the Docker image, run from the project root:
 
-`eth -compilerpath shared/<project root> eth/tests/pa2/ethScript`
+`./eth/eth -compilerpath . eth/tests/pa2/ethScript -v 9`
 
 ## Design Documents
 

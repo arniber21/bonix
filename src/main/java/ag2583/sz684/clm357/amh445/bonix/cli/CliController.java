@@ -25,10 +25,10 @@ public class CliController {
     ///
     /// @return exit code
     public int run(CliOptions options) {
-        // Ensure diagnostic directory exists
-        if (!ensureDirectoryExists(options.getDiagnosticDir())) {
-            return 1;
-        }
+//        // Ensure diagnostic directory exists TODO remove because we do this later in pipeline
+//        if (!ensureDirectoryExists(options.getDiagnosticDir())) {
+//            return 1;
+//        }
 
         // TODO: decide on error code semantics & print errors when some files succeed and others fail
         boolean success = true;
@@ -37,7 +37,14 @@ public class CliController {
                 System.out.println("Processing: " + sourceFile);
             }
 
-            Maybe<List<Symbol>> maybeTokenList = lexSource(sourceFile);
+            // handle -sourcepath
+            Path sourceRoot = Path.of(".");
+            if (options.getSourcePath() != null) {
+                sourceRoot = options.getSourcePath();
+            }
+            Path realSourceFile = sourceRoot.resolve(sourceFile);
+
+            Maybe<List<Symbol>> maybeTokenList = lexSource(realSourceFile);
             if (!maybeTokenList.isPresent()) {
                 success = false;
                 continue;
@@ -103,8 +110,9 @@ public class CliController {
     /// @return whether the file was written successfully
     private boolean writeLexedFile(Path sourceFile, List<Symbol> tokenList,
         CliOptions options) {
+        System.out.println("fuck you fuck you fuck you");
         Path outputFile = createOutputPath(sourceFile,
-            options.getDiagnosticDir(), "lexed");
+            options, "lexed");
         try (BufferedWriter writer = new BufferedWriter(
             new FileWriter(outputFile.toFile()))) {
             for (Symbol token : tokenList) {
@@ -131,17 +139,19 @@ public class CliController {
         return parser.parse();
     }
 
-    /// Writes the parsed AST as an S-expression to the `.parsed` diagnostic file.
+    /// Writes the parsed AST as an S-expression to the `.parsed` diagnostic
+    /// file.
     ///
     /// @return whether the file was written successfully
     private boolean writeParsedFile(Path sourceFile, Symbol ast,
         CliOptions options) {
         Path outputFile = createOutputPath(sourceFile,
-            options.getDiagnosticDir(), "parsed");
+            options, "parsed");
         try (BufferedWriter writer = new BufferedWriter(
             new FileWriter(outputFile.toFile()))) {
             PrintWriter printWriter = new PrintWriter(writer);
-            CodeWriterSExpPrinter sExpPrinter = new CodeWriterSExpPrinter(printWriter);
+            CodeWriterSExpPrinter sExpPrinter = new CodeWriterSExpPrinter(
+                printWriter);
             ASTNode.printSExp(sExpPrinter, (ASTNode) ast.value);
             sExpPrinter.close();
             if (options.isVerbose()) {
@@ -160,7 +170,7 @@ public class CliController {
     private boolean writeErrorFile(Path sourceFile, String errorMessage,
         CliOptions options, String fileExtension) {
         Path outputFile = createOutputPath(sourceFile,
-            options.getDiagnosticDir(), fileExtension);
+            options, fileExtension);
         try (BufferedWriter writer = new BufferedWriter(
             new FileWriter(outputFile.toFile()))) {
             writer.write(errorMessage);
@@ -175,11 +185,34 @@ public class CliController {
     }
 
     /// Builds the output path: `diagnosticDir/{baseName}.{fileExtension}`.
-    private Path createOutputPath(Path sourceFile, Path diagnosticDir,
+    private Path createOutputPath(Path relativeSourcePath, CliOptions options,
         String fileExtension) {
-        String fileName = sourceFile.getFileName().toString();
+        String fileName = relativeSourcePath.getFileName().toString();
         String baseName = fileName.substring(0, fileName.lastIndexOf('.'));
-        return diagnosticDir.resolve(baseName + "." + fileExtension);
+
+        // save input path parent
+        Path parent = relativeSourcePath.getParent();
+        Path fileWithExtension = Path.of(baseName + "." + fileExtension);
+
+        // get destination relative to parent
+        Path dest;
+        if (parent != null) {
+            dest = parent.resolve(fileWithExtension);
+        } else {
+            dest = fileWithExtension;
+        }
+
+        // handle -D
+        Path diagnosticDir;
+        if (options.getDiagnosticDir() != null) {
+            diagnosticDir = options.getDiagnosticDir();
+
+        } else {
+            diagnosticDir = Path.of(".");
+        }
+
+        System.out.println(diagnosticDir);
+        return diagnosticDir.resolve(dest);
     }
 
     /// Bo Nix

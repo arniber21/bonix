@@ -2,6 +2,7 @@ package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import ag2583.sz684.clm357.amh445.util.edu.cornell.cs.cs4120.util.SExpPrinter;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
+
 import java.util.List;
 
 public sealed interface ASTNode {
@@ -75,13 +76,13 @@ public sealed interface ASTNode {
     static void printSExp(SExpPrinter p, ASTNode node) {
         switch (node) {
             case Program(List<UseStatement> useStatements, List<Definition> definitions) -> {
-                p.startUnifiedList();
+                p.startList();
                 printList(p, useStatements);
                 printList(p, definitions);
                 p.endList();
             }
             case Interface(List<MethodSignature> signatures) -> {
-                p.startUnifiedList();
+                p.startList();
                 printList(p, signatures);
                 p.endList();
             }
@@ -92,7 +93,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case MethodSignature(
-                String name, List<Parameter> parameters, List<Type> returnTypes
+                    String name, List<Parameter> parameters, List<Type> returnTypes
             ) -> {
                 p.startList();
                 p.printAtom(name);
@@ -116,8 +117,8 @@ public sealed interface ASTNode {
             }
             // Definitions
             case FunctionDefinition(
-                String name, List<Parameter> parameters, List<Type> returnTypes, Block body,
-                boolean isProcedure
+                    String name, List<Parameter> parameters, List<Type> returnTypes, Block body,
+                    boolean isProcedure
             ) -> {
                 p.startList();
                 p.printAtom(name);
@@ -127,7 +128,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case GlobalVariableDeclaration(
-                String name, Type type, Maybe<Expression> initializer
+                    String name, Type type, Maybe<Expression> initializer
             ) -> {
                 p.startList();
                 p.printAtom(":global");
@@ -145,7 +146,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case VariableDeclaration(
-                List<VariableDeclarator> declarators, Maybe<Expression> initializer
+                    List<VariableDeclarator> declarators, Maybe<Expression> initializer
             ) -> {
                 if (declarators.size() == 1 && initializer.isEmpty()) {
                     printSExp(p, declarators.getFirst());
@@ -238,12 +239,11 @@ public sealed interface ASTNode {
             // Expressions
             case IntLiteral(Long value) -> p.printAtom(String.valueOf(value));
             case BoolLiteral(boolean value) -> p.printAtom(value ? "true" : "false");
-            case CharLiteral(int value) ->
-                p.printAtom("'" + escapeString(String.valueOf((char) value)) + "'");
+            case CharLiteral(int value) -> p.printAtom("'" + escapeString(String.valueOf((char) value)) + "'");
             case StringLiteral(String value) -> p.printAtom("\"" + escapeString(value) + "\"");
             case ArrayLiteral(List<Expression> elements) -> printList(p, elements);
             case ArithmeticBinaryOperation(
-                Expression left, ArithmeticBinaryOperationType op, Expression right
+                    Expression left, ArithmeticBinaryOperationType op, Expression right
             ) -> {
                 p.startList();
                 p.printAtom(arithmeticOpToString(op));
@@ -252,7 +252,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case BooleanBinaryOperation(
-                Expression left, BooleanBinaryOperationType op, Expression right
+                    Expression left, BooleanBinaryOperationType op, Expression right
             ) -> {
                 p.startList();
                 p.printAtom(booleanOpToString(op));
@@ -261,7 +261,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case ComparisonOperation(
-                Expression left, ComparisonOperationType op, Expression right
+                    Expression left, ComparisonOperationType op, Expression right
             ) -> {
                 p.startList();
                 p.printAtom(comparisonOpToString(op));
@@ -348,18 +348,18 @@ public sealed interface ASTNode {
     }
 
     sealed interface Definition extends ASTNode permits FunctionDefinition,
-        GlobalVariableDeclaration {
+            GlobalVariableDeclaration {
 
     }
 
     sealed interface Statement extends ASTNode permits Block, VariableDeclaration, Assignment,
-        IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
-        ProcedureCall {
+            IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
+            ProcedureCall {
 
     }
 
     sealed interface AssignmentTarget extends ASTNode permits IdentifierTarget, ArrayAccessTarget,
-        UnderscoreTarget, DeclarationTarget {
+            UnderscoreTarget, DeclarationTarget {
 
     }
 
@@ -376,7 +376,7 @@ public sealed interface ASTNode {
     }
 
     record Program(List<UseStatement> useStatements, List<Definition> definitions) implements
-        ASTNode {
+            ASTNode {
 
     }
 
@@ -433,7 +433,7 @@ public sealed interface ASTNode {
     }
 
     record IfElseStatement(Expression condition, Statement ifBody, Statement elseBody) implements
-        Statement {
+            Statement {
 
     }
 
@@ -505,12 +505,12 @@ public sealed interface ASTNode {
     }
 
     record ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand) implements
-        ArithmeticExpression {
+            ArithmeticExpression {
 
     }
 
     record BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand) implements
-        BooleanExpression {
+            BooleanExpression {
 
     }
 
