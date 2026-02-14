@@ -38,7 +38,8 @@ Ensure that you have Docker installed with the Docker Daemon running.
 3. Ensure that the shared folder contains the compiler (this directory).
 4. Enjoy your virtual experience (using the test harness)
 
-To run the test harness from inside the Docker image, run from the **project root**:
+To run the test harness from inside the Docker image, run from the **project
+root**:
 
 `./eth/eth -compilerpath . eth/tests/pa2/ethScript -v 9`
 
@@ -213,7 +214,8 @@ decisions below:
 
 ### Grammar
 
-We devised a relatively simple grammar after building the AST node hierarchy. The Lexer defines the
+We devised a relatively simple grammar after building the AST node hierarchy.
+The Lexer defines the
 set of terminals.
 Non-terminals are roughly categorized into the following:
 
@@ -225,10 +227,14 @@ Non-terminals are roughly categorized into the following:
 - Assignments
 - Expressions
 
-We used CUP's built in `associativity` and `precedence` to implement the given associativity specifications
-and ensure determinism, including `nonassoc` on `IF` and `ELSE` to prevent parsing conflicts.
-Where we needed to perform conditional AST construction logic (say, to distinguish procedures vs
-functions or interfaces vs programs), we used CUP's inline Java for certain conditional logic
+We used CUP's built in `associativity` and `precedence` to implement the given
+associativity specifications
+and ensure determinism, including `nonassoc` on `IF` and `ELSE` to prevent
+parsing conflicts.
+Where we needed to perform conditional AST construction logic (say, to
+distinguish procedures vs
+functions or interfaces vs programs), we used CUP's inline Java for certain
+conditional logic
 (as well as AST construction logic).
 
 ### Pretty Printing / S-Expression Form
@@ -239,7 +245,8 @@ of the pretty printing.
 We defined the logic for when to create a new S-expressions and exactly what to
 print as a recursive
 function `printSExp`.
-Some of the logic was custom tailored to each node to handle cases where lists weren't in parentheses
+Some of the logic was custom tailored to each node to handle cases where lists
+weren't in parentheses
 (e.g. function calls).
 
 ### Architecture
@@ -293,7 +300,8 @@ exhaustivity.
 
 Testing was done on a variety of example programs. We tested both the
 AST and the resulting pretty printed text. We also have a few error test cases (
-error_invalid_plus, error_question_mark, error_kmp_test) which checks that invalid formations and types
+error_invalid_plus, error_question_mark, error_kmp_test) which checks that
+invalid formations and types
 return the appropriate unexpected token.
 
 In addition, we wrote a fuzzer for automated tests to ensure that the parser
@@ -316,10 +324,13 @@ track regressions and overall AST correctness.
 We experimented with adding fuzzed unit tests for the parser. That meant that we
 had to support
 program generation and mutation.
-Claude helped implement both. Right now, the fuzzing tests just mutate input from a generatedly
+Claude helped implement both. Right now, the fuzzing tests just mutate input
+from a generatedly
 correct program and verify that the output is also parsed correctly.
-These tests aren't as helpful as we thought fuzzing would be (since we can't do round-trip testing
-w/ AST mutations, which would have been superb), but they are nonetheless helpful.
+These tests aren't as helpful as we thought fuzzing would be (since we can't do
+round-trip testing
+w/ AST mutations, which would have been superb), but they are nonetheless
+helpful.
 
 We also included a basic AST mutator. We might use it in later assignments and
 maybe implement
@@ -327,10 +338,14 @@ round-trip testing at some point.
 
 ### S-Expression Tests
 
-We manually parsed a few sample programs into S-Expressions, as well. Since we believed that the AST
-tests covered correctness of tree generation, we mostly used these tests as a test of correctness
-for the printing logic rather than the tree formation. We also used these tests to ensure that we
-were inserting newlines properly. These are stored with a `.parsedsol ` extension to map the test
+We manually parsed a few sample programs into S-Expressions, as well. Since we
+believed that the AST
+tests covered correctness of tree generation, we mostly used these tests as a
+test of correctness
+for the printing logic rather than the tree formation. We also used these tests
+to ensure that we
+were inserting newlines properly. These are stored with a `.parsedsol `
+extension to map the test
 harness.
 
 ### Integration Tests
@@ -371,11 +386,16 @@ Shawn worked on pretty-printing.
 
 ## AI usage
 
-We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed test setup,
-which includes a mutator for input. The idea is to use fuzzing for automated tests.
-Until we have a way to pretty print, we won't have great round-trip test coverage
-(which is the easiest way to take advantage of a fuzzer, combined with an AST mutation system).
-Claude's provided tests do provide a degree of security in that the parser succeeds for
+We used Claude Code to write tests. Claude Code wrote a quite complicated fuzzed
+test setup,
+which includes a mutator for input. The idea is to use fuzzing for automated
+tests.
+Until we have a way to pretty print, we won't have great round-trip test
+coverage
+(which is the easiest way to take advantage of a fuzzer, combined with an AST
+mutation system).
+Claude's provided tests do provide a degree of security in that the parser
+succeeds for
 the fuzzed program generation.
 
 Claude Code validated the correctness `.ast` files as a source of truth for
@@ -414,4 +434,9 @@ N/A
 
 ## Comments
 
-N/A
+It felt like 90% of the struggle on this assignment was dealing with
+integration. It's perhaps unavoidable, but this was awfully frusturating. One
+useful piece of advice would have been to set up `.gitattributes` to enforce
+which line separators are used -- this would have squashed *many* of our
+problems long before they came up (really, it felt absurd how many of our issues
+were due to line separator differences).
