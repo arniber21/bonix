@@ -1,5 +1,6 @@
 .gradle
 build/
+lib/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
@@ -9,6 +10,8 @@ build/
 
 # test results
 eth/tests/**/*.results
+
+docs/pa/pa2-release
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
@@ -54,3 +57,4 @@ bin/
 
 **/Lexer.java
 **/*.java~
+*~

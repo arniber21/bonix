@@ -39,10 +39,20 @@ dependencies {
     // CUP runtime (needed by generated parser at runtime)
     implementation("com.github.vbmacher:java-cup-runtime:11b-20160615-1")
 
+    // GraalVM collections (Pair, etc.) — explicit dep so any JDK works
+    testImplementation("org.graalvm.sdk:collections:24.1.1")
+
     // Testing frameworks
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // Fuzzing
+    implementation(
+        group = "com.code-intelligence",
+        name = "jazzer-junit",
+        version = "0.29.1"
+    )
 
     // Property-based testing
     testImplementation("net.jqwik:jqwik:1.8.2")
@@ -96,6 +106,7 @@ tasks.register<JavaExec>("generateCup") {
         "-parser", "Parser",
         "-symbols", "Symbols",
         "-package", "ag2583.sz684.clm357.amh445.bonix.parser",
+        "-expect", "2",
         inputFile.absolutePath
     )
 
@@ -119,6 +130,61 @@ sourceSets {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+// Run eth test harness for pa2
+tasks.register<Exec>("ethTest") {
+    group = "verification"
+    description = "Run eth test harness against pa2 test script"
+    dependsOn("installDist")
+
+    workingDir = projectDir
+    commandLine("./eth/eth", "-compilerpath", ".", "eth/tests/pa2/ethScript")
+}
+
+// Build the Docker image from the project Dockerfile
+tasks.register<Exec>("dockerBuild") {
+    group = "docker"
+    description = "Build the Docker test image from the project Dockerfile"
+    workingDir = projectDir
+    commandLine("docker", "build", "-t", "bonix-test", ".")
+}
+
+// Run eth test harness inside Docker
+tasks.register<Exec>("dockerEthTest") {
+    group = "docker"
+    description = "Run eth test harness inside Docker container"
+    dependsOn("dockerBuild")
+    workingDir = projectDir
+    commandLine(
+        "docker", "run", "--rm",
+        "-v", "${projectDir}:/home/student/bonix",
+        "-w", "/home/student/bonix",
+        "bonix-test",
+        "bash", "-c", "./eth/eth -compilerpath . eth/tests/pa2/ethScript"
+    )
+}
+
+// Run JUnit tests inside Docker
+tasks.register<Exec>("dockerUnitTest") {
+    group = "docker"
+    description = "Run JUnit tests inside Docker container"
+    dependsOn("dockerBuild")
+    workingDir = projectDir
+    commandLine(
+        "docker", "run", "--rm",
+        "-v", "${projectDir}:/home/student/bonix",
+        "-w", "/home/student/bonix",
+        "bonix-test",
+        "bash", "-c", "gradle --no-daemon test"
+    )
+}
+
+// Run all tests inside Docker
+tasks.register("dockerTestAll") {
+    group = "docker"
+    description = "Run all tests (JUnit + eth) inside Docker container"
+    dependsOn("dockerUnitTest", "dockerEthTest")
 }
 
 // Custom task to clean generated sources

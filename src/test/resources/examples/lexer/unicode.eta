@@ -1,0 +1,11 @@
+// Unicode string handling test
+use io
+
+main(args: int[][]) {
+    // Test various Unicode escapes
+    greeting: int[] = "Hello, 世界! \x{1F44B}"
+    emoji: int[] = "\x{1F680}\x{1F681}\x{1F682}"
+
+    println(greeting)
+    println(emoji)
+}

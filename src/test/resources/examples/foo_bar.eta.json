@@ -1,0 +1,280 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "foo",
+      "parameters": [],
+      "returnTypes": [
+        {
+          "_type": "BoolType"
+        },
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "expr",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "IntLiteral",
+                  "value": 1
+                },
+                "op": "MINUS",
+                "right": {
+                  "_type": "ArithmeticBinaryOperation",
+                  "left": {
+                    "_type": "ArithmeticBinaryOperation",
+                    "left": {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "IntLiteral",
+                        "value": 2
+                      },
+                      "op": "TIMES",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 3
+                      }
+                    },
+                    "op": "TIMES",
+                    "right": {
+                      "_type": "ArithmeticUnaryOperation",
+                      "op": "MINUS",
+                      "operand": {
+                        "_type": "IntLiteral",
+                        "value": 4
+                      }
+                    }
+                  },
+                  "op": "TIMES",
+                  "right": {
+                    "_type": "IntLiteral",
+                    "value": 5
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "pred",
+                "type": {
+                  "_type": "BoolType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "BooleanBinaryOperation",
+                "left": {
+                  "_type": "BooleanBinaryOperation",
+                  "left": {
+                    "_type": "BoolLiteral",
+                    "value": true
+                  },
+                  "op": "AND",
+                  "right": {
+                    "_type": "BoolLiteral",
+                    "value": true
+                  }
+                },
+                "op": "OR",
+                "right": {
+                  "_type": "BoolLiteral",
+                  "value": false
+                }
+              }
+            ]
+          },
+          {
+            "_type": "IfElseStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "expr"
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "_type": "IntLiteral",
+                "value": 47
+              }
+            },
+            "ifBody": {
+              "_type": "Block",
+              "statements": []
+            },
+            "elseBody": {
+              "_type": "Assignment",
+              "targets": [
+                {
+                  "_type": "IdentifierTarget",
+                  "name": "pred"
+                }
+              ],
+              "value": [
+                {
+                  "_type": "BooleanUnaryOperation",
+                  "op": "NOT",
+                  "operand": {
+                    "_type": "VariableIdentifier",
+                    "name": "pred"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "_type": "IfStatement",
+            "condition": {
+              "_type": "VariableIdentifier",
+              "name": "pred"
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "expr"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "IntLiteral",
+                      "value": 59
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "pred"
+              },
+              {
+                "_type": "VariableIdentifier",
+                "name": "expr"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "bar",
+      "parameters": [],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "UnderscoreTarget"
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "i",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "foo",
+                "arguments": []
+              }
+            ]
+          },
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "b",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": {
+                    "_type": "VariableIdentifier",
+                    "name": "i"
+                  }
+                }
+              }
+            ],
+            "initializer": null
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "ArrayAccessTarget",
+                "array": {
+                  "_type": "VariableIdentifier",
+                  "name": "b"
+                },
+                "index": {
+                  "_type": "IntLiteral",
+                  "value": 0
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArrayLiteral",
+                "elements": [
+                  {
+                    "_type": "IntLiteral",
+                    "value": 1
+                  },
+                  {
+                    "_type": "IntLiteral",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}

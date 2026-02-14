@@ -1,5 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build a runnable distribution under build/install/etac/
-./gradlew --no-daemon installDist
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR"
+
+# Build distribution (force rebuild while debugging)
+./gradlew --no-daemon --no-watch-fs installDist --rerun-tasks
+
+# Replace lib/ completely so we never keep old jars
+rm -rf "$SCRIPT_DIR/lib"
+mkdir -p "$SCRIPT_DIR/lib"
+cp -a "$SCRIPT_DIR/build/install/etac/lib/." "$SCRIPT_DIR/lib/"
+
+# Rebuild ./etac launcher next to lib/ (your sed patch)
+sed 's|"${APP_HOME:-./}.."|"${APP_HOME:-./}."|' \
+  "$SCRIPT_DIR/build/install/etac/bin/etac" > "$SCRIPT_DIR/etac"
+chmod +x "$SCRIPT_DIR/etac"

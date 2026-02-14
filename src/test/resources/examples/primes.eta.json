@@ -1,0 +1,475 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    },
+    {
+      "_type": "UseStatement",
+      "moduleName": "conv"
+    }
+  ],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "gcd",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "a",
+          "type": {
+            "_type": "IntType"
+          }
+        },
+        {
+          "_type": "Parameter",
+          "name": "b",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "a"
+              },
+              "op": "NOT_EQUAL",
+              "right": {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "IfElseStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "VariableIdentifier",
+                      "name": "a"
+                    },
+                    "op": "LESS_THAN",
+                    "right": {
+                      "_type": "VariableIdentifier",
+                      "name": "b"
+                    }
+                  },
+                  "ifBody": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "b"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "b"
+                        },
+                        "op": "MINUS",
+                        "right": {
+                          "_type": "VariableIdentifier",
+                          "name": "a"
+                        }
+                      }
+                    ]
+                  },
+                  "elseBody": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "a"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "ArithmeticBinaryOperation",
+                        "left": {
+                          "_type": "VariableIdentifier",
+                          "name": "a"
+                        },
+                        "op": "MINUS",
+                        "right": {
+                          "_type": "VariableIdentifier",
+                          "name": "b"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "isprime",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "n",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "BoolType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "i",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "VariableIdentifier",
+                  "name": "i"
+                },
+                "op": "TIMES",
+                "right": {
+                  "_type": "VariableIdentifier",
+                  "name": "i"
+                }
+              },
+              "op": "LESS_THAN_OR_EQUAL",
+              "right": {
+                "_type": "VariableIdentifier",
+                "name": "n"
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "IfStatement",
+                  "condition": {
+                    "_type": "ComparisonOperation",
+                    "left": {
+                      "_type": "FunctionCall",
+                      "name": "gcd",
+                      "arguments": [
+                        {
+                          "_type": "VariableIdentifier",
+                          "name": "i"
+                        },
+                        {
+                          "_type": "VariableIdentifier",
+                          "name": "n"
+                        }
+                      ]
+                    },
+                    "op": "NOT_EQUAL",
+                    "right": {
+                      "_type": "IntLiteral",
+                      "value": 1
+                    }
+                  },
+                  "body": {
+                    "_type": "Block",
+                    "statements": [
+                      {
+                        "_type": "ReturnStatement",
+                        "values": [
+                          {
+                            "_type": "BoolLiteral",
+                            "value": false
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "i"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "i"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "BoolLiteral",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "largestprime",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "max",
+          "type": {
+            "_type": "IntType"
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "a",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "largest",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "a"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "VariableIdentifier",
+                "name": "max"
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "IfStatement",
+                  "condition": {
+                    "_type": "FunctionCall",
+                    "name": "isprime",
+                    "arguments": [
+                      {
+                        "_type": "VariableIdentifier",
+                        "name": "a"
+                      }
+                    ]
+                  },
+                  "body": {
+                    "_type": "Assignment",
+                    "targets": [
+                      {
+                        "_type": "IdentifierTarget",
+                        "name": "largest"
+                      }
+                    ],
+                    "value": [
+                      {
+                        "_type": "VariableIdentifier",
+                        "name": "a"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "a"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "a"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "largest"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ProcedureCall",
+            "name": "print",
+            "arguments": [
+              {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "StringLiteral",
+                  "value": "Largest prime less than 1,000,000 is "
+                },
+                "op": "PLUS",
+                "right": {
+                  "_type": "FunctionCall",
+                  "name": "unparseInt",
+                  "arguments": [
+                    {
+                      "_type": "FunctionCall",
+                      "name": "largestprime",
+                      "arguments": [
+                        {
+                          "_type": "IntLiteral",
+                          "value": 1000000
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}

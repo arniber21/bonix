@@ -1,0 +1,8 @@
+(
+(
+(use io)
+)
+(
+(main () () ((println "test")))
+)
+)

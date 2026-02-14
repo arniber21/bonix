@@ -1,4 +1,3 @@
-
 <h1 align=center> 
    Bo Nix
 </h1>
@@ -19,7 +18,9 @@
 </p>
 
 ## About
-Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to Campilers) course. 
+
+Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to
+Campilers) course.
 
 ## Building and Running
 
@@ -33,9 +34,7 @@ run the
 `./etac-build` script (which just runs the `./gradlew installDist` command).
 Then, you can run the
 compiler using
-`./etac`, which is a script that just redirects output to the compiled
-executable. That actual
-generated executable lives in `/build/install/etac/bin/etac`.
+`./etac`, which is copied from `/build/install/etac/bin/etac`.
 
 #### Using Docker / the Test Harness
 
@@ -43,23 +42,22 @@ Complete the following instructions from the project root directory (
 `campiler`).
 Ensure that you have Docker installed with the Docker Daemon running.
 
-1. Build our Docker image using our custom `Dockerfile` built on top of
-   charlessherk/cs4120-vm:
+1. Build our Docker image using our custom `Dockerfile`:
    `docker build -t campiler-4120 .`
 2. Run the image:
    `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
     1. Ensure that the shared folder contains the compiler (this directory).
 3. Enjoy your virtual experience (using the test harness)
 
-To run the test harness from inside the Docker image, run:
+To run the test harness from inside the Docker image, run from the **project root**:
 
-`eth -compilerpath shared/<project root> eth/tests/pa1/ethScript`
+`./eth/eth -compilerpath . eth/tests/pa2/ethScript -v 9`
 
 ## Design Documents
 
-- [PA1 Design Doc](overview.md)
-- [PA2 Design Doc](docs/pa/dd2.md)
-- [PA3 Design Doc](docs/pa/dd3.md)
-- [PA4 Design Doc](docs/pa/dd4.md)
-- [PA5 Design Doc](docs/pa/dd5.md)
-- [PA6 Design Doc](docs/pa/dd6.md)
+- [PA1 Design Doc](docs/pa1.md)
+- [PA2 Design Doc](overview.md)
+- ~~[PA3 Design Doc](docs/dd3.md)~~
+- ~~[PA4 Design Doc](docs/dd4.md)~~
+- ~~[PA5 Design Doc](docs/dd5.md)~~
+- ~~[PA6 Design Doc](docs/dd6.md)~~
