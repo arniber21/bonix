@@ -49,7 +49,7 @@ Ensure that you have Docker installed with the Docker Daemon running.
     1. Ensure that the shared folder contains the compiler (this directory).
 3. Enjoy your virtual experience (using the test harness)
 
-To run the test harness from inside the Docker image, run from the project root:
+To run the test harness from inside the Docker image, run from the **project root**:
 
 `./eth/eth -compilerpath . eth/tests/pa2/ethScript -v 9`
 
