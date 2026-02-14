@@ -23,7 +23,7 @@ public class SExpressionTest {
     @ValueSource(strings = {
             "ack.eta", "arrays.eta", "binsearch.eta", "enigma.eta", "error_invalid_plus.eta",
             "error_question_mark.eta", "fibonacci.eta", "foo_bar.eta",
-            "hello.eta", "kmp.eta",
+            "hello.eta", "kmp.eta", "error_kmp_test.eta",
             "kmp.eti", "mkmatrix.eti", "no_han_solo.eta", "primes.eta", "simple.eta",
             "simple2.eta", "simple_program.eta", "unicode.eta"
     })
