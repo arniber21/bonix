@@ -35,12 +35,12 @@ Ensure that you have Docker installed with the Docker Daemon running.
    `docker build -t campiler-4120 .`
 2. Run the image:
    `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
-    1. Ensure that the shared folder contains the compiler (this directory).
-3. Enjoy your virtual experience (using the test harness)
+3. Ensure that the shared folder contains the compiler (this directory).
+4. Enjoy your virtual experience (using the test harness)
 
-To run the test harness from inside the Docker image, run:
+To run the test harness from inside the Docker image, run from the **project root**:
 
-`eth -compilerpath shared/<project root> eth/tests/pa2/ethScript`
+`./eth/eth -compilerpath . eth/tests/pa2/ethScript -v 9`
 
 ### Running Our Tests
 
