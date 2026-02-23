@@ -15,12 +15,21 @@ parser code {:
         if (cur.value instanceof Token.LexError err) {
             throw new IllegalStateException(cur.value.toString());
         } else if (cur.value instanceof Token tok) {
-            throw new IllegalStateException(
-                tok.location() + " error:Unexpected token " + tok.tokenName());
+            throw new IllegalStateException(cur.value.toString().replaceFirst("( [^ ]+ )|( (?=[^ ]+$))", " error:Unexpected token "));
         } else {
             throw new IllegalStateException("Unexpected token");
         }
     }
+    
+    @Override
+    public void unrecovered_syntax_error(Symbol cur) {
+        syntax_error(cur); // throws
+    }
+    
+    @Override
+     public void report_fatal_error(String message, Object info) {
+         throw new IllegalStateException(message);
+     }
 :}
 
 action code {:
@@ -62,7 +71,7 @@ terminal Lexer.Token.KeywordLength LENGTH;
 // Arithmetic operators
 terminal Lexer.Token.OpPlus PLUS;
 terminal Lexer.Token.OpMinus MINUS;
-terminal Lexer.Token.OpMinus UMINUS;
+terminal UMINUS;
 terminal Lexer.Token.OpTimes TIMES;
 terminal Lexer.Token.OpSlash DIVIDE;
 terminal Lexer.Token.OpMod MODULO;
@@ -113,6 +122,8 @@ nonterminal GlobalVariableDeclaration global_var_decl;
 nonterminal Type type;
 nonterminal Type base_type;
 nonterminal List<Maybe<Expression>> type_suffixes;
+nonterminal List<Maybe<Expression>> sized_suffixes;
+nonterminal List<Maybe<Expression>> unsized_suffixes;
 nonterminal List<Type> return_types;
 nonterminal List<Type> return_types_opt;
 
@@ -142,6 +153,7 @@ nonterminal Expression lhs_indexable;
 nonterminal Expression expr;
 nonterminal List<Expression> expr_list;
 nonterminal List<Expression> expr_list_opt;
+nonterminal List<Expression> array_init_list;
 
 precedence nonassoc IF;
 precedence nonassoc ELSE;
@@ -160,19 +172,35 @@ start with compilation_unit;
 compilation_unit ::=
     use_stmts_opt:uses top_level_items_opt:items
     {:
+        boolean isEmpty = true;
         boolean allMethodSigs = !items.isEmpty();
         List<MethodSignature> sigs = new ArrayList<>();
         List<Definition> defs = new ArrayList<>();
         for (ASTNode item : items) {
             if (item instanceof MethodSignature ms) {
                 sigs.add(ms);
+                isEmpty = false;
             } else if (item instanceof Definition d) {
                 defs.add(d);
                 allMethodSigs = false;
+                isEmpty = false;
             } else {
                 allMethodSigs = false;
             }
         }
+        
+        if (isEmpty) {
+            throw new IllegalStateException("No functions declared in file");
+        }
+        
+        if (!sigs.isEmpty() && !defs.isEmpty()) {
+            throw new IllegalStateException("File has both signatures and definitions");
+        }
+        
+        if (!sigs.isEmpty() && !uses.isEmpty()) {
+            throw new IllegalStateException("File has both signatures and use statements");
+        }
+        
         if (allMethodSigs && uses.isEmpty()) {
             RESULT = new Interface(sigs);
         } else {
@@ -199,7 +227,7 @@ use_stmts ::=
     ;
 
 use_stmt ::=
-    USE IDENTIFIER:id {: RESULT = new UseStatement(id.name()); :}
+    USE IDENTIFIER:id semi {: RESULT = new UseStatement(id.name()); :}
     ;
 
 top_level_items_opt ::=
@@ -247,7 +275,7 @@ function_def ::=
 
 // Global variable declaration
 global_var_decl ::=
-    IDENTIFIER:name COLON type:t GETS expr:initial
+    IDENTIFIER:name COLON base_type:t GETS expr:initial
     {: RESULT = new GlobalVariableDeclaration(name.name(), t, Maybe.some(initial)); :}
     | IDENTIFIER:name COLON type:t
     {: RESULT = new GlobalVariableDeclaration(name.name(), t, Maybe.none()); :}
@@ -306,11 +334,28 @@ type ::=
     ;
     
 type_suffixes ::=
+    sized_suffixes:s unsized_suffixes:u
+    {: s.addAll(u); RESULT = s; :}
+    | sized_suffixes:s
+    {: RESULT = s; :}
+    | unsized_suffixes:u
+    {: RESULT = u; :}
+    |
     {: RESULT = new ArrayList<>(); :}
-    | type_suffixes:s OPEN_BRACKET CLOSE_BRACKET
-    {: s.add(Maybe.none()); RESULT = s; :}
-    | type_suffixes:s OPEN_BRACKET expr:e CLOSE_BRACKET
+    ;
+
+sized_suffixes ::=
+    OPEN_BRACKET expr:e CLOSE_BRACKET
+    {: List<Maybe<Expression>> s = new ArrayList<>(); s.add(Maybe.some(e)); RESULT = s; :}
+    | sized_suffixes:s OPEN_BRACKET expr:e CLOSE_BRACKET
     {: s.add(Maybe.some(e)); RESULT = s; :}
+    ;
+
+unsized_suffixes ::=
+    OPEN_BRACKET CLOSE_BRACKET
+    {: List<Maybe<Expression>> u = new ArrayList<>(); u.add(Maybe.none()); RESULT = u; :}
+    | unsized_suffixes:u OPEN_BRACKET CLOSE_BRACKET
+    {: u.add(Maybe.none()); RESULT = u; :}
     ;
 
 base_type ::=
@@ -373,13 +418,6 @@ semi ::=
 singleDecl ::=
     IDENTIFIER:id COLON type:t
     {: RESULT = new DeclarationTarget(id.name(), t); :}
-    | IDENTIFIER:id COLON type:t OPEN_BRACKET expr:e CLOSE_BRACKET
-    {:
-        RESULT = new DeclarationTarget(
-            id.name(),
-            new ArrayType(t, Maybe.some(e))
-        );
-    :}
     ;
 
 // Identifier list for multi-variable declarations: x, y, z
@@ -487,7 +525,12 @@ var_decl ::=
     :}
     ;
 
-
+array_init_list ::=
+    expr_list:list {: RESULT = list; :}
+    | expr_list:list COMMA {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<Expression>(); :}
+    ;
+    
 // Expressions
 expr_list_opt ::=
     expr_list:list {: RESULT = list; :}
@@ -520,7 +563,7 @@ expr ::=
     {: RESULT = new BoolLiteral(false); :}
 
     // Array literal
-    | OPEN_BRACE expr_list_opt:elements CLOSE_BRACE
+    | OPEN_BRACE array_init_list:elements CLOSE_BRACE
     {: RESULT = new ArrayLiteral(elements); :}
 
     // Identifiers

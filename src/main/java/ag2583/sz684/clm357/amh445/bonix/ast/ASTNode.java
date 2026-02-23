@@ -132,8 +132,11 @@ public sealed interface ASTNode {
             ) -> {
                 p.startList();
                 p.printAtom(":global");
+                initializer.thenDo(_ -> p.printAtom("="));
+                initializer.thenDo(_ -> p.startList());
                 p.printAtom(name);
                 printSExp(p, type);
+                initializer.thenDo(_ -> p.endList());
                 initializer.thenDo(init -> printSExp(p, init));
                 p.endList();
             }

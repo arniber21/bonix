@@ -28,17 +28,17 @@ public class ASTTest {
     /// files.
     static Stream<Pair<Path, Path>> samplePrograms() throws IOException {
         var maybeTests = Maybe.from(
-            new File(TestResources.EXAMPLES.path()).listFiles());
+                new File(TestResources.EXAMPLES.path()).listFiles());
         Stream.Builder<Pair<Path, Path>> builder = Stream.builder();
         if (maybeTests instanceof Maybes.Some(File[] tests)) {
             for (File test : tests) {
                 if (test.isFile()
-                    && (test.getName().endsWith(".eta") || test.getName()
-                    .endsWith(".eti"))) {
+                        && (test.getName().endsWith(".eta") || test.getName()
+                        .endsWith(".eti"))) {
                     String expected = test.getPath() + ".ast";
                     File expectedFile = new File(expected);
                     builder.add(
-                        Pair.create(test.toPath(), expectedFile.toPath()));
+                            Pair.create(test.toPath(), expectedFile.toPath()));
                 }
             }
         }
@@ -64,15 +64,13 @@ public class ASTTest {
             String expected = TestResources.readNormalized(testCase.getRight());
             assertEquals(expected, actual);
         } else {
-            try (var writer = new BufferedWriter(new FileWriter(goldenFile))) {
-                writer.write(actual);
-            }
+            fail("Golden file does not exist: " + goldenFile.getAbsolutePath());
         }
 
         // Write .json sibling for interactive AST viewing
         if (result != null && result.value instanceof ASTNode astNode) {
             Path jsonPath = Path.of(
-                testCase.getRight().toString().replace(".ast", ".json"));
+                    testCase.getRight().toString().replace(".ast", ".json"));
             Files.writeString(jsonPath, astNode.toJson());
         }
     }

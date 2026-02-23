@@ -21,11 +21,13 @@ public class SExpressionTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
-            "ack.eta", "arrays.eta", "binsearch.eta", "enigma.eta", "error_invalid_plus.eta",
-            "error_question_mark.eta", "fibonacci.eta", "foo_bar.eta",
-            "hello.eta", "kmp.eta", "error_kmp_test.eta",
-            "kmp.eti", "mkmatrix.eti", "no_han_solo.eta", "primes.eta", "simple.eta",
-            "simple2.eta", "simple_program.eta", "unicode.eta"
+            "ack.eta", "arrays.eta", "binsearch.eta", "enigma.eta", "err_arr_bracket.eta",
+            "error_invalid_plus.eta",
+            "error_question_mark.eta", "error_use.eti", "error_empty.eti", "error_def_and_sig.eti",
+            "fibonacci.eta", "foo_bar.eta", "global_arr.eta", "err_global_arr.eta", "hello_global_decl.eta",
+            "hello.eta", "kmp.eta", "error_kmp_test.eta", "comma_array.eta",
+            "kmp.eti", "mkmatrix.eti", "no_han_solo.eta", "primes.eta", "error_no_def.eta",
+            "simple_program.eta", "unicode.eta", "use_semi.eta"
     })
     public void sExpressionMatchesExpected(String fileName) throws Exception {
         String actual;

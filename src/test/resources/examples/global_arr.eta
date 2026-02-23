@@ -1,0 +1,7 @@
+// Simple hello world program
+use io
+
+a:int[][]
+main(args: int[][]) {
+    println("Hello, Bo Nix!")
+}

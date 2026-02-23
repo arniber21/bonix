@@ -1,0 +1,12 @@
+// Simple hello world program
+use io
+
+s:int = 1
+main(args: int[][]) {
+    println("Hello, Bo Nix!")
+}
+t:int = -2
+sigma(args: int[][]) {
+    a:int[][2]
+    println("Hello, Bo Nix!")
+}

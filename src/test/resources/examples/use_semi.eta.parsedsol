@@ -1,0 +1,8 @@
+(
+    ((use io))
+    (   (main ((args ([] ([] int)))) ()
+            ( (println "Hello, Bo Nix!")
+            )
+        )
+    )
+)

@@ -49,15 +49,15 @@ class CliOptionsTest {
         assertEquals(0, exitCode, "Compilation should succeed");
         assertTrue(options.writeLexedFile(), "Lex-only flag should be set");
         assertNotNull(options.getSourceFiles(),
-            "Source files should not be null");
+                "Source files should not be null");
         assertEquals(1, options.getSourceFiles().size(),
-            "Should have one source file");
+                "Should have one source file");
     }
 
     @Test
     void testMultipleSourceFiles() {
-        Path file1 = TestResources.EXAMPLES.resolve("simple.eta");
-        Path file2 = TestResources.EXAMPLES.resolve("simple2.eta");
+        Path file1 = TestResources.EXAMPLES.resolve("hello.eta");
+        Path file2 = TestResources.EXAMPLES.resolve("primes.eta");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -66,28 +66,28 @@ class CliOptionsTest {
 
         assertEquals(0, exitCode);
         assertEquals(2, options.getSourceFiles().size(),
-            "Should have two source files");
+                "Should have two source files");
     }
 
     @Test
     void testDiagnosticDirOption(@TempDir Path tempDir) {
-        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
+        Path sourceFile = TestResources.EXAMPLES.resolve("hello.eta");
         Path diagnosticDir = tempDir.resolve("diagnostics");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
 
         int exitCode = cmd.execute("-D", diagnosticDir.toString(),
-            sourceFile.toString());
+                sourceFile.toString());
 
         assertEquals(0, exitCode);
         assertEquals(diagnosticDir, options.getDiagnosticDir(),
-            "Diagnostic dir should match");
+                "Diagnostic dir should match");
     }
 
     @Test
     void testOptimizationLevels() {
-        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
+        Path sourceFile = TestResources.EXAMPLES.resolve("hello.eta");
 
         // Test each optimization level
         for (int level = 0; level <= 3; level++) {
@@ -95,17 +95,17 @@ class CliOptionsTest {
             CommandLine cmd = new CommandLine(options);
 
             int exitCode = cmd.execute("-O", String.valueOf(level),
-                sourceFile.toString());
+                    sourceFile.toString());
 
             assertEquals(0, exitCode);
             assertEquals(level, options.getOptimizationLevel(),
-                "Optimization level should be " + level);
+                    "Optimization level should be " + level);
         }
     }
 
     @Test
     void testDefaultOptimizationLevel() {
-        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
+        Path sourceFile = TestResources.EXAMPLES.resolve("hello.eta");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -113,12 +113,12 @@ class CliOptionsTest {
         cmd.execute(sourceFile.toString());
 
         assertEquals(0, options.getOptimizationLevel(),
-            "Default optimization level should be 0");
+                "Default optimization level should be 0");
     }
 
     @Test
     void testVerboseFlag() {
-        Path sourceFile = TestResources.EXAMPLES.resolve("simple.eta");
+        Path sourceFile = TestResources.EXAMPLES.resolve("hello.eta");
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
@@ -139,18 +139,18 @@ class CliOptionsTest {
         CommandLine cmd = new CommandLine(options);
 
         int exitCode = cmd.execute(
-            "--lex",
-            "-v",
-            "-O", "2",
-            "-D", diagnosticDir.toString(),
-            sourceFile.toString()
+                "--lex",
+                "-v",
+                "-O", "2",
+                "-D", diagnosticDir.toString(),
+                sourceFile.toString()
         );
 
         assertEquals(0, exitCode);
         assertTrue(options.writeLexedFile(), "Lex-only should be set");
         assertTrue(options.isVerbose(), "Verbose should be set");
         assertEquals(2, options.getOptimizationLevel(),
-            "Optimization should be 2");
+                "Optimization should be 2");
         assertEquals(diagnosticDir, options.getDiagnosticDir());
     }
 }

@@ -1,0 +1,279 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    }
+  ],
+  "definitions": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "sumArray",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "arr",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType"
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType"
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "sum",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "i",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "_type": "WhileStatement",
+            "condition": {
+              "_type": "ComparisonOperation",
+              "left": {
+                "_type": "VariableIdentifier",
+                "name": "i"
+              },
+              "op": "LESS_THAN",
+              "right": {
+                "_type": "LengthExpression",
+                "array": {
+                  "_type": "VariableIdentifier",
+                  "name": "arr"
+                }
+              }
+            },
+            "body": {
+              "_type": "Block",
+              "statements": [
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "sum"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "sum"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "ArrayAccess",
+                        "array": {
+                          "_type": "VariableIdentifier",
+                          "name": "arr"
+                        },
+                        "index": {
+                          "_type": "VariableIdentifier",
+                          "name": "i"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "_type": "Assignment",
+                  "targets": [
+                    {
+                      "_type": "IdentifierTarget",
+                      "name": "i"
+                    }
+                  ],
+                  "value": [
+                    {
+                      "_type": "ArithmeticBinaryOperation",
+                      "left": {
+                        "_type": "VariableIdentifier",
+                        "name": "i"
+                      },
+                      "op": "PLUS",
+                      "right": {
+                        "_type": "IntLiteral",
+                        "value": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "VariableIdentifier",
+                "name": "sum"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": false
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "numbers",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType"
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArrayLiteral",
+                "elements": [
+                  {
+                    "_type": "IntLiteral",
+                    "value": 1
+                  },
+                  {
+                    "_type": "IntLiteral",
+                    "value": 2
+                  },
+                  {
+                    "_type": "IntLiteral",
+                    "value": 3
+                  },
+                  {
+                    "_type": "IntLiteral",
+                    "value": 4
+                  },
+                  {
+                    "_type": "IntLiteral",
+                    "value": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "total",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "FunctionCall",
+                "name": "sumArray",
+                "arguments": [
+                  {
+                    "_type": "VariableIdentifier",
+                    "name": "numbers"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "StringLiteral",
+                  "value": "Sum: "
+                },
+                "op": "PLUS",
+                "right": {
+                  "_type": "FunctionCall",
+                  "name": "unparseInt",
+                  "arguments": [
+                    {
+                      "_type": "VariableIdentifier",
+                      "name": "total"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}

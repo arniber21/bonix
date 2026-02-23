@@ -1,0 +1,156 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io"
+    }
+  ],
+  "definitions": [
+    {
+      "_type": "GlobalVariableDeclaration",
+      "name": "s",
+      "type": {
+        "_type": "IntType"
+      },
+      "initializer": {
+        "_type": "IntLiteral",
+        "value": 1
+      }
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "StringLiteral",
+                "value": "Hello, Bo Nix!"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    },
+    {
+      "_type": "GlobalVariableDeclaration",
+      "name": "t",
+      "type": {
+        "_type": "IntType"
+      },
+      "initializer": {
+        "_type": "ArithmeticUnaryOperation",
+        "op": "MINUS",
+        "operand": {
+          "_type": "ArithmeticUnaryOperation",
+          "op": "MINUS",
+          "operand": {
+            "_type": "IntLiteral",
+            "value": 2
+          }
+        }
+      }
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "sigma",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType"
+              },
+              "size": null
+            },
+            "size": null
+          }
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "a",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType"
+                    },
+                    "size": null
+                  },
+                  "size": null
+                }
+              }
+            ],
+            "initializer": null
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "b",
+                "type": {
+                  "_type": "IntType"
+                }
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "StringLiteral",
+                "value": "Hello, Bo Nix!"
+              }
+            ]
+          }
+        ]
+      },
+      "isProcedure": true
+    }
+  ]
+}

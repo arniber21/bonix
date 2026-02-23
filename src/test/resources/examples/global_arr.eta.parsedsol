@@ -1,0 +1,8 @@
+( ((use io))
+  ( (:global a ([] ([] int) ) )
+    (main ((args ([] ([] int)))) ()
+      ( (println "Hello, Bo Nix!")
+      )
+    )
+  )
+)
