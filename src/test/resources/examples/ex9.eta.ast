@@ -1,0 +1,1 @@
+Program[useStatements=[], defsAndDecls=[FunctionDefinition[name=foo, parameters=[], returnTypes=[], body=Block[statements=[Assignment[targets=[UnderscoreTarget[line=1, column=9]], value=[IntLiteral[value=2, line=1, column=13]], line=1, column=9]], line=1, column=7], isProcedure=true, line=1, column=1]], line=1, column=1]

@@ -42,16 +42,33 @@ import java.util.Map;
  * The pretty-printing algorithm is loosely based on the Modula-3 pretty-printer, and on notes by
  * Greg Nelson. It was extended to support breaks at multiple levels.
  *
- * <p>OptimalCodeWriter follows the "break from root" rule: if a break is broken, breaks of equal or
- * lower level in all containing blocks must also be broken, and breaks in the same block must also
- * be broken if they are of strictly lower level or if they are of the same level but marked as
+ * <p>OptimalCodeWriter follows the "break from root" rule: if a break is broken, breaks of equal
+ * or lower level in all containing blocks must also be broken, and breaks in the same block must
+ * also be broken if they are of strictly lower level or if they are of the same level but marked as
  * "unified".
  */
 public class OptimalCodeWriter extends CodeWriter {
+
+    public static final boolean debug = false; // show every step
+    public static final boolean showInput = false; // show input
+    public static final boolean visualize = false; // visualize formatting
+    public static final boolean precompute = true; // use memoization
+    protected static OCItem top;
+    protected static int format_calls = 0;
+    protected List<BlockItem> blockStack = new LinkedList<>();
+    protected BlockItem input;
+    protected BlockItem current;
+    protected PrintWriter output;
+    protected int width;
+    /**
+     * Amount to indent during tracing.
+     */
+    protected int trace_indent = 0;
+
     /**
      * Create a OptimalCodeWriter object with output stream {@code o} and width {@code width_}.
      *
-     * @param o the writer to write to. Must be non-null.
+     * @param o      the writer to write to. Must be non-null.
      * @param width_ the formatting width. Must be positive.
      */
     public OptimalCodeWriter(OutputStream o, int width_) {
@@ -61,7 +78,7 @@ public class OptimalCodeWriter extends CodeWriter {
     /**
      * Create a OptimalCodeWriter object.
      *
-     * @param o the writer to write to. Must be non-null.
+     * @param o      the writer to write to. Must be non-null.
      * @param width_ the formatting width. Must be positive.
      */
     public OptimalCodeWriter(PrintWriter o, int width_) {
@@ -76,7 +93,7 @@ public class OptimalCodeWriter extends CodeWriter {
     /**
      * Create a OptimalCodeWriter object.
      *
-     * @param o the writer to write to. Must be non-null.
+     * @param o      the writer to write to. Must be non-null.
      * @param width_ the formatting width. Must be positive.
      */
     public OptimalCodeWriter(Writer o, int width_) {
@@ -85,7 +102,9 @@ public class OptimalCodeWriter extends CodeWriter {
 
     @Override
     public void write(String s) {
-        if (s.length() > 0) write(s, s.length());
+        if (s.length() > 0) {
+            write(s, s.length());
+        }
     }
 
     @Override
@@ -95,8 +114,6 @@ public class OptimalCodeWriter extends CodeWriter {
         }
         current.add(new TextItem(s, length));
     }
-
-    protected List<BlockItem> blockStack = new LinkedList<>();
 
     /**
      * Start a new block with a relative indentation of {@code n} characters.
@@ -115,7 +132,7 @@ public class OptimalCodeWriter extends CodeWriter {
      * the position {@code pos+n}.
      *
      * @param n the number of characters increased on indentation (relative to the current position)
-     *     for all lines in the block. Requires: n >= 0.
+     *          for all lines in the block. Requires: n >= 0.
      */
     @Override
     public void begin(int n) {
@@ -129,14 +146,18 @@ public class OptimalCodeWriter extends CodeWriter {
         current = b;
     }
 
-    /** Terminate the most recent outstanding {@code begin}. */
+    /**
+     * Terminate the most recent outstanding {@code begin}.
+     */
     @Override
     public void end() {
         if (OptimalCodeWriter.showInput) {
             decIndent();
             trace("end");
         }
-        if (blockStack.isEmpty()) throw new InternalCompilerError("Mismatched blocks");
+        if (blockStack.isEmpty()) {
+            throw new InternalCompilerError("Mismatched blocks");
+        }
         current = blockStack.remove(0);
     }
 
@@ -148,7 +169,9 @@ public class OptimalCodeWriter extends CodeWriter {
         current.add(new AllowBreak(n, level, alt, altlen, false));
     }
 
-    /** @see polyglot.util.CodeWriter#unifiedBreak */
+    /**
+     * @see polyglot.util.CodeWriter#unifiedBreak
+     */
     @Override
     public void unifiedBreak(int n, int level, String alt, int altlen) {
         if (OptimalCodeWriter.showInput) {
@@ -157,7 +180,9 @@ public class OptimalCodeWriter extends CodeWriter {
         current.add(new AllowBreak(n, level, alt, altlen, true));
     }
 
-    /** Like newline(), but forces a newline with a specified indentation. */
+    /**
+     * Like newline(), but forces a newline with a specified indentation.
+     */
     @Override
     public void newline(int n, int level) {
         if (OptimalCodeWriter.showInput) {
@@ -189,13 +214,18 @@ public class OptimalCodeWriter extends CodeWriter {
         if (OptimalCodeWriter.showInput) {
             trace("flush");
         }
-        if (!blockStack.isEmpty()) throw new InternalCompilerError("Mismatched blocks");
+        if (!blockStack.isEmpty()) {
+            throw new InternalCompilerError("Mismatched blocks");
+        }
         boolean success = true;
         format_calls = 0;
 
         Map<AllowBreak, Boolean> brkAssignment;
-        if (format) brkAssignment = OCItem.format(input, width);
-        else brkAssignment = Collections.emptyMap();
+        if (format) {
+            brkAssignment = OCItem.format(input, width);
+        } else {
+            brkAssignment = Collections.emptyMap();
+        }
         input.sendOutput(output, 0, 0, brkAssignment);
 
         output.flush();
@@ -206,12 +236,15 @@ public class OptimalCodeWriter extends CodeWriter {
         current = input = new BlockItem(0);
         return success;
     }
+    // (requires VT100 terminal)
 
     @Override
     public void close() throws IOException {
         flush();
         output.close();
     }
+
+    // Debugging methods
 
     /**
      * Return a readable representation of all the structured input given to the CodeWriter since
@@ -222,45 +255,48 @@ public class OptimalCodeWriter extends CodeWriter {
         return input.toString();
     }
 
-    protected BlockItem input;
-    protected BlockItem current;
-
-    protected static OCItem top;
-
-    protected PrintWriter output;
-    protected int width;
-    protected static int format_calls = 0;
-    public static final boolean debug = false; // show every step
-    public static final boolean showInput = false; // show input
-    public static final boolean visualize = false; // visualize formatting
-    // (requires VT100 terminal)
-
-    public static final boolean precompute = true; // use memoization
-
-    // Debugging methods
-
-    /** Amount to indent during tracing. */
-    protected int trace_indent = 0;
-
-    /** Increment tracing indentation. */
+    /**
+     * Increment tracing indentation.
+     */
     void incIndent() {
         trace_indent++;
     }
 
-    /** Decrement tracing indentation. */
+    /**
+     * Decrement tracing indentation.
+     */
     void decIndent() {
         trace_indent--;
-        if (trace_indent < 0) throw new RuntimeException("unmatched end");
+        if (trace_indent < 0) {
+            throw new RuntimeException("unmatched end");
+        }
     }
 
-    /** Print a debug message. */
+    /**
+     * Print a debug message.
+     */
     void trace(String s) {
-        for (int i = 0; i < trace_indent; i++) System.out.print(" ");
+        for (int i = 0; i < trace_indent; i++) {
+            System.out.print(" ");
+        }
         System.out.println(s);
     }
 }
 
 class ConsList<T> {
+
+    T elem;
+    ConsList<T> next;
+    private int length = -1;
+
+    private ConsList() {
+    }
+
+    private ConsList(T elem, ConsList<T> next) {
+        this.elem = elem;
+        this.next = next;
+    }
+
     static <T> ConsList<T> empty() {
         return new ConsList<>();
     }
@@ -269,29 +305,21 @@ class ConsList<T> {
         return new ConsList<>(elem, next);
     }
 
-    T elem;
-    ConsList<T> next;
-
-    private ConsList() {}
-
-    private ConsList(T elem, ConsList<T> next) {
-        this.elem = elem;
-        this.next = next;
-    }
-
     boolean isEmpty() {
         return next == null;
     }
 
-    private int length = -1;
-
     int length() {
-        if (length == -1) length = next == null ? 0 : 1 + next.length();
+        if (length == -1) {
+            length = next == null ? 0 : 1 + next.length();
+        }
         return length;
     }
 
     String toStringAux() {
-        if (next == null) return "";
+        if (next == null) {
+            return "";
+        }
         return elem + ", " + next.toStringAux();
     }
 
@@ -302,13 +330,20 @@ class ConsList<T> {
 
     @Override
     public boolean equals(Object o) {
-        if (o instanceof ConsList<?>) {
-            ConsList<?> l = (ConsList<?>) o;
-            if (length() != l.length()) return false;
+        if (o instanceof ConsList<?> l) {
+            if (length() != l.length()) {
+                return false;
+            }
             if (elem == null || l.elem == null) {
-                if (elem != l.elem) return false;
-            } else if (!elem.equals(l.elem)) return false;
-            if (next == null || l.next == null) return next == l.next;
+                if (elem != l.elem) {
+                    return false;
+                }
+            } else if (!elem.equals(l.elem)) {
+                return false;
+            }
+            if (next == null || l.next == null) {
+                return next == l.next;
+            }
             return next.equals(l.next);
         }
         return false;
@@ -317,7 +352,9 @@ class ConsList<T> {
     @Override
     public int hashCode() {
         int hc = 0;
-        if (next == null) hc = next.hashCode() * 31;
+        if (next == null) {
+            hc = next.hashCode() * 31;
+        }
         return hc + elem.hashCode();
     }
 }
@@ -341,14 +378,14 @@ class SearchState implements Cloneable {
     SearchState prevBreak;
 
     SearchState(
-            int lmargin,
-            int rmargin,
-            int pos,
-            int minbr,
-            int minbu,
-            int minbo,
-            int maxbr,
-            int maxbi) {
+        int lmargin,
+        int rmargin,
+        int pos,
+        int minbr,
+        int minbu,
+        int minbo,
+        int maxbr,
+        int maxbi) {
         this.lmargin = lmargin;
         this.rmargin = rmargin;
         this.pos = pos;
@@ -397,8 +434,12 @@ class SearchState implements Cloneable {
         minbus = minbus.next;
         // The min break levels are the max required levels so far.
         minbr = minbu = minbo;
-        if (minbr < outerminbr) minbr = outerminbr;
-        if (minbu < outerminbu) minbu = outerminbu;
+        if (minbr < outerminbr) {
+            minbr = outerminbr;
+        }
+        if (minbu < outerminbu) {
+            minbu = outerminbu;
+        }
         minbo = minbos.elem;
         minbos = minbos.next;
         maxbr = maxbrs.elem;
@@ -423,7 +464,10 @@ class SearchState implements Cloneable {
  * possibly empty list of items that follow it.
  */
 abstract class OCItem {
-    /** next is null if this is the last item in the list. */
+
+    /**
+     * next is null if this is the last item in the list.
+     */
     OCItem next;
 
     protected OCItem() {
@@ -440,41 +484,42 @@ abstract class OCItem {
      */
     static Map<AllowBreak, Boolean> format(OCItem it, int rmargin) {
         SearchState s =
-                new SearchState(0, rmargin, 0, 0, 0, 0, Integer.MAX_VALUE, Integer.MAX_VALUE);
+            new SearchState(0, rmargin, 0, 0, 0, 0, Integer.MAX_VALUE, Integer.MAX_VALUE);
         for (OCItem cur = it; cur != null; ) {
             OptimalCodeWriter.format_calls++;
             if (OptimalCodeWriter.debug) {
                 if (cur != OptimalCodeWriter.top) {
                     System.err.println("SNAPSHOT:");
                     PrintWriter w = new PrintWriter(new OutputStreamWriter(System.err));
-                    cur.sendOutput(w, 0, 0, Collections.<AllowBreak, Boolean>emptyMap());
+                    cur.sendOutput(w, 0, 0, Collections.emptyMap());
                     w.write("<END>\n");
                     w.flush();
                 }
                 System.err.println(
-                        "Format: "
-                                + cur
-                                + "\n  lmargin = "
-                                + s.lmargin
-                                + " pos = "
-                                + s.pos
-                                + " max break levels: "
-                                + s.maxbr
-                                + "/"
-                                + s.maxbi
-                                + " min break levels: "
-                                + s.minbr
-                                + "/"
-                                + s.minbu);
+                    "Format: "
+                        + cur
+                        + "\n  lmargin = "
+                        + s.lmargin
+                        + " pos = "
+                        + s.pos
+                        + " max break levels: "
+                        + s.maxbr
+                        + "/"
+                        + s.maxbi
+                        + " min break levels: "
+                        + s.minbr
+                        + "/"
+                        + s.minbu);
 
                 System.err.flush();
             }
             cur.selfFormat(s);
             if (s.forward) {
-                if (cur instanceof BlockItem) {
-                    BlockItem bi = (BlockItem) cur;
+                if (cur instanceof BlockItem bi) {
                     cur = bi.first;
-                } else cur = cur.next;
+                } else {
+                    cur = cur.next;
+                }
                 while (cur == null && !s.blks.isEmpty()) {
                     // Retrieve next item in the outer block.
                     cur = s.popBlock().next;
@@ -507,51 +552,55 @@ abstract class OCItem {
     /**
      * Try to format this item.
      *
-     * @param lmargin is the current left margin.
-     * @param pos is the current cursor position.
-     * @param rmargin is the current right margin.
-     * @param fin is a bound on the final cursor position after formatting the whole item.
-     * @param maxLevel is the maximum level at which breaks may be broken in the current block.
-     * @param maxLevelInner is the maximum level at which breaks may be broken in nested blocks.
-     * @param minLevel is the minimum level at which breaks must be broken.
+     * @param lmargin         is the current left margin.
+     * @param pos             is the current cursor position.
+     * @param rmargin         is the current right margin.
+     * @param fin             is a bound on the final cursor position after formatting the whole
+     *                        item.
+     * @param maxLevel        is the maximum level at which breaks may be broken in the current
+     *                        block.
+     * @param maxLevelInner   is the maximum level at which breaks may be broken in nested blocks.
+     * @param minLevel        is the minimum level at which breaks must be broken.
      * @param minLevelUnified is the minimum level at which unified breaks must be broken.
-     *     <p>Breaks may be broken up to level maxLevel, which is set whenever a break is not
-     *     broken. Not breaking an ordinary break means that equal or higher-level breaks in all
-     *     contained blocks must not be broken either, and breaks of strictly higher level in the
-     *     same block must not be broken. Not breaking a unified break means that breaks of the same
-     *     level in the same block must not also be broken. The parameter maxLevelInner controls the
-     *     maxLevel in nested blocks; it is equal to either maxLevel or maxLevel-1.
-     *     <p>
-     *     <dl>
-     *       <dt>Example 1:
-     *       <dd>Suppose we have a current maxLevel of 4, and an ordinary, non-unified break of
-     *           level 2 is not broken. Then for that block, maxLevel is set to 2 and maxLevelInner
-     *           is set to 1. This permits further breaks of level 1 or 2 in the same block, but
-     *           only level-1 breaks in inner blocks.
-     *       <dt>Example 2:
-     *       <dd>Suppose we have a current maxLevel of 4, and a unified break of level 2 is not
-     *           broken. Then for that block, maxLevel and maxLevelInner are set to 1. This permits
-     *           no breaks in this block or in any nested blocks.
-     *     </dl>
-     *     <p>When a break is broken in a nested block, it means that all equal or higher-level
-     *     breaks in containing blocks must be broken. However, these breaks may be encountered
-     *     after the nested block. The parameter {@code minLevel} is used to communicate the level
-     *     of breaks broken in nested blocks (and earlier in the current block). Any break of level
-     *     <= minLevel <em>must</em> be broken. The parameter {@code minLevelUnified} is the minimum
-     *     level at which unified breaks must be broken. minLevelUnified is equal to either minLevel
-     *     or minLevel+1.
-     *     <dl>
-     *       <dt>Example 3:
-     *       <dd>Suppose we have a current maxLevel of 4, and a break of level 2 is broken. Then for
-     *           its block, minLevel is at least 1, and minLevelUnified is at least 2. For
-     *           containing blocks, minLevel is at least 2.
-     *     </dl>
-     *     <b>Note: </b> It is important that formatN not necessarily convert overruns in its final
-     *     position into exceptions. This allows the calling routine to distinguish between
-     *     'internal' overruns and ones that it can tack on a conservative estimate of how much
-     *     formatting the rest of the list will make the overrun go up by. Also, it simplifies the
-     *     coding of formatN. Requires: rmargin &lt; lmargin, pos &lt;= rmargin, lmargin &lt;
-     *     rmargin, pos &le; rmargin, lmargin &ge; 0
+     *                        <p>Breaks may be broken up to level maxLevel, which is set whenever a
+     *                        break is not broken. Not breaking an ordinary break means that equal
+     *                        or higher-level breaks in all contained blocks must not be broken
+     *                        either, and breaks of strictly higher level in the same block must not
+     *                        be broken. Not breaking a unified break means that breaks of the same
+     *                        level in the same block must not also be broken. The parameter
+     *                        maxLevelInner controls the maxLevel in nested blocks; it is equal to
+     *                        either maxLevel or maxLevel-1.
+     *                        <p>
+     *                        <dl>
+     *                          <dt>Example 1:
+     *                          <dd>Suppose we have a current maxLevel of 4, and an ordinary, non-unified break of
+     *                              level 2 is not broken. Then for that block, maxLevel is set to 2 and maxLevelInner
+     *                              is set to 1. This permits further breaks of level 1 or 2 in the same block, but
+     *                              only level-1 breaks in inner blocks.
+     *                          <dt>Example 2:
+     *                          <dd>Suppose we have a current maxLevel of 4, and a unified break of level 2 is not
+     *                              broken. Then for that block, maxLevel and maxLevelInner are set to 1. This permits
+     *                              no breaks in this block or in any nested blocks.
+     *                        </dl>
+     *                        <p>When a break is broken in a nested block, it means that all equal or higher-level
+     *                        breaks in containing blocks must be broken. However, these breaks may be encountered
+     *                        after the nested block. The parameter {@code minLevel} is used to communicate the level
+     *                        of breaks broken in nested blocks (and earlier in the current block). Any break of level
+     *                        <= minLevel <em>must</em> be broken. The parameter {@code minLevelUnified} is the minimum
+     *                        level at which unified breaks must be broken. minLevelUnified is equal to either minLevel
+     *                        or minLevel+1.
+     *                        <dl>
+     *                          <dt>Example 3:
+     *                          <dd>Suppose we have a current maxLevel of 4, and a break of level 2 is broken. Then for
+     *                              its block, minLevel is at least 1, and minLevelUnified is at least 2. For
+     *                              containing blocks, minLevel is at least 2.
+     *                        </dl>
+     *                        <b>Note: </b> It is important that formatN not necessarily convert overruns in its final
+     *                        position into exceptions. This allows the calling routine to distinguish between
+     *                        'internal' overruns and ones that it can tack on a conservative estimate of how much
+     *                        formatting the rest of the list will make the overrun go up by. Also, it simplifies the
+     *                        coding of formatN. Requires: rmargin &lt; lmargin, pos &lt;= rmargin, lmargin &lt;
+     *                        rmargin, pos &le; rmargin, lmargin &ge; 0
      */
     abstract void selfFormat(SearchState s);
 
@@ -561,16 +610,20 @@ abstract class OCItem {
      * @param success
      */
     abstract int sendOutput(
-            PrintWriter out, int lmargin, int pos, Map<AllowBreak, Boolean> brkAssignment);
+        PrintWriter out, int lmargin, int pos, Map<AllowBreak, Boolean> brkAssignment);
 
     public String summarize(String s) {
-        if (s.length() <= 79) return s;
+        if (s.length() <= 79) {
+            return s;
+        }
         return s.substring(0, 76) + "...";
     }
 
     @Override
     public String toString() {
-        if (next == null) return summarize(selfToString());
+        if (next == null) {
+            return summarize(selfToString());
+        }
         return summarize(selfToString() + next.toString());
     }
 
@@ -586,10 +639,14 @@ abstract class OCItem {
     abstract int[] minBreakLevels();
 }
 
-/** A simple string. */
+/**
+ * A simple string.
+ */
 class TextItem extends OCItem {
+
     String s; // @ invariant s != null
     int length;
+    int[] minBreakLevels = {0, 0, 0};
 
     TextItem(String s_, int length_) {
         s = s_;
@@ -617,8 +674,6 @@ class TextItem extends OCItem {
         return pos + length;
     }
 
-    int[] minBreakLevels = {0, 0, 0};
-
     @Override
     int[] minBreakLevels() {
         return minBreakLevels;
@@ -629,13 +684,18 @@ class TextItem extends OCItem {
         java.io.StringWriter sw = new java.io.StringWriter();
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c == ' ') sw.write("\\ ");
-            else sw.write(c);
+            if (c == ' ') {
+                sw.write("\\ ");
+            } else {
+                sw.write(c);
+            }
         }
         return sw.toString();
     }
 
-    /** @param item */
+    /**
+     * @param item
+     */
     public void appendTextItem(TextItem item) {
         s += item.s;
         length += item.length;
@@ -643,6 +703,7 @@ class TextItem extends OCItem {
 }
 
 class AllowBreak extends OCItem {
+
     final int indent;
     final int level;
     final boolean unified;
@@ -651,6 +712,12 @@ class AllowBreak extends OCItem {
 
     // @ invariant indent >= 0
     // @ invariant alt != null
+    int minovf;
+    ConsList<Boolean> afterBrkAssignment;
+    /* maxbr -> maxbi -> pos -> minovf * afterBrkAssignment */
+    Map<Integer, Map<Integer, Map<Integer, Pair<Integer, ConsList<Boolean>>>>> cache =
+        new HashMap<>();
+    int[] minBreakLevels = {0, 0, 0};
 
     // @ requires n_ >= 0
     // @ requires alt_ != null
@@ -662,18 +729,13 @@ class AllowBreak extends OCItem {
         unified = u;
     }
 
-    int minovf;
-    ConsList<Boolean> afterBrkAssignment;
-
-    /* maxbr -> maxbi -> pos -> minovf * afterBrkAssignment */
-    Map<Integer, Map<Integer, Map<Integer, Pair<Integer, ConsList<Boolean>>>>> cache =
-            new HashMap<>();
-
-    /** Get results from state s into cache */
+    /**
+     * Get results from state s into cache
+     */
     Pair<Integer, ConsList<Boolean>> cacheGet(SearchState s) {
         if (cache.containsKey(s.maxbr)) {
             Map<Integer, Map<Integer, Pair<Integer, ConsList<Boolean>>>> brCache =
-                    cache.get(s.maxbr);
+                cache.get(s.maxbr);
             if (brCache.containsKey(s.maxbi)) {
                 Map<Integer, Pair<Integer, ConsList<Boolean>>> biCache = brCache.get(s.maxbi);
                 if (biCache.containsKey(s.pos)) {
@@ -685,18 +747,22 @@ class AllowBreak extends OCItem {
         return null;
     }
 
-    /** Put results of state s into cache */
+    /**
+     * Put results of state s into cache
+     */
     void cachePut(SearchState s) {
         // Memoize overflow results before backtracking.
         Map<Integer, Map<Integer, Pair<Integer, ConsList<Boolean>>>> brCache;
-        if (cache.containsKey(s.maxbr)) brCache = cache.get(s.maxbr);
-        else {
+        if (cache.containsKey(s.maxbr)) {
+            brCache = cache.get(s.maxbr);
+        } else {
             brCache = new HashMap<>();
             cache.put(s.maxbr, brCache);
         }
         Map<Integer, Pair<Integer, ConsList<Boolean>>> biCache;
-        if (brCache.containsKey(s.maxbi)) biCache = brCache.get(s.maxbi);
-        else {
+        if (brCache.containsKey(s.maxbi)) {
+            biCache = brCache.get(s.maxbi);
+        } else {
             biCache = new HashMap<>();
             brCache.put(s.maxbi, biCache);
         }
@@ -747,7 +813,9 @@ class AllowBreak extends OCItem {
                     // Since we could not break, the amount of minimal overflow is by not breaking.
                     s.minovf = rpos - s.rmargin;
                 }
-            } else throw new InternalCompilerError("Could not either break or not break." + this);
+            } else {
+                throw new InternalCompilerError("Could not either break or not break." + this);
+            }
         } else {
             // Later item failed to stay within width limit
             if (!s.brkAssignment.get(this) && canBreak(s.maxbr)) {
@@ -763,8 +831,8 @@ class AllowBreak extends OCItem {
                 if (afterBrkAssignment != null) {
                     // We tried both breaking and not breaking.
                     if (afterBrkAssignment.length() > s.afterBrkAssignment.length()
-                            || afterBrkAssignment.length() == s.afterBrkAssignment.length()
-                                    && minovf <= s.minovf) {
+                        || afterBrkAssignment.length() == s.afterBrkAssignment.length()
+                        && minovf <= s.minovf) {
                         // Not breaking causes overflow later.
                         //  or
                         // Overflow at the same location,
@@ -773,7 +841,9 @@ class AllowBreak extends OCItem {
                         // Restore saved assignments.
                         s.minovf = minovf;
                         s.afterBrkAssignment = afterBrkAssignment;
-                    } else assignment = true;
+                    } else {
+                        assignment = true;
+                    }
                     minovf = Integer.MAX_VALUE;
                     afterBrkAssignment = null;
                 } else {
@@ -817,11 +887,17 @@ class AllowBreak extends OCItem {
                 // Break is broken.
                 s.pos = s.lmargin + indent;
                 // Since we are breaking, all breaks of lower levels must also be broken.
-                if (s.minbr < level) s.minbr = level - 1;
+                if (s.minbr < level) {
+                    s.minbr = level - 1;
+                }
                 // If this is a unified break, all unified breaks of our level must also be broken.
-                if (unified && s.minbu < level) s.minbu = level;
+                if (unified && s.minbu < level) {
+                    s.minbu = level;
+                }
                 // The min break level of outer block must be at least this level.
-                if (s.minbo < level) s.minbo = level;
+                if (s.minbo < level) {
+                    s.minbo = level;
+                }
             } else {
                 // Break is not broken.
                 s.pos += altlen;
@@ -837,7 +913,9 @@ class AllowBreak extends OCItem {
                     }
                 }
                 // The max break level of inner block must be less than our level.
-                if (s.maxbi >= level) s.maxbi = level - 1;
+                if (s.maxbi >= level) {
+                    s.maxbi = level - 1;
+                }
             }
         }
     }
@@ -851,7 +929,9 @@ class AllowBreak extends OCItem {
         } else {
             // Break.
             o.println();
-            for (int i = 0; i < lmargin + indent; i++) o.print(" ");
+            for (int i = 0; i < lmargin + indent; i++) {
+                o.print(" ");
+            }
             return lmargin + indent;
         }
     }
@@ -864,8 +944,6 @@ class AllowBreak extends OCItem {
         return level > minLevelUnified || !unified && level > minLevel;
     }
 
-    int[] minBreakLevels = {0, 0, 0};
-
     @Override
     int[] minBreakLevels() {
         return minBreakLevels;
@@ -875,28 +953,43 @@ class AllowBreak extends OCItem {
     String selfToString() {
         String result = unified ? "@<" : "<";
         result += level + ">";
-        if (indent > 0) result += "^" + indent;
+        if (indent > 0) {
+            result += "^" + indent;
+        }
         return result + " ";
     }
 }
 
-/** A Newline is simply an {@code AllowBreak} that must be broken. */
+/**
+ * A Newline is simply an {@code AllowBreak} that must be broken.
+ */
 class Newline extends AllowBreak {
+
+    int[] minBreakLevels = {level, level > 0 ? level - 1 : 0, level};
+
     Newline(int n, int level) {
         super(n, level, "\n", 0, true);
     }
 
     @Override
     void selfFormat(SearchState s) {
-        if (!canBreak(s.maxbr)) throw new InternalCompilerError("Newline cannot be broken.");
+        if (!canBreak(s.maxbr)) {
+            throw new InternalCompilerError("Newline cannot be broken.");
+        }
         // Break is broken.
         s.pos = s.lmargin + indent;
         // Since we are breaking, all breaks of lower levels must also be broken.
-        if (s.minbr < level) s.minbr = level - 1;
+        if (s.minbr < level) {
+            s.minbr = level - 1;
+        }
         // If this is a unified break, all unified breaks of our level must also be broken.
-        if (unified && s.minbu < level) s.minbu = level;
+        if (unified && s.minbu < level) {
+            s.minbu = level;
+        }
         // The min break level of outer block must be at least this level.
-        if (s.minbo < level) s.minbo = level;
+        if (s.minbo < level) {
+            s.minbo = level;
+        }
     }
 
     @Override
@@ -906,11 +999,12 @@ class Newline extends AllowBreak {
 
     @Override
     String selfToString() {
-        if (indent == 0) return "\\n";
-        else return "\\n[" + indent + "]";
+        if (indent == 0) {
+            return "\\n";
+        } else {
+            return "\\n[" + indent + "]";
+        }
     }
-
-    int[] minBreakLevels = {level, level > 0 ? level - 1 : 0, level};
 
     @Override
     int[] minBreakLevels() {
@@ -918,11 +1012,15 @@ class Newline extends AllowBreak {
     }
 }
 
-/** A BlockItem is a formatting unit containing a list of other items to be formatted. */
+/**
+ * A BlockItem is a formatting unit containing a list of other items to be formatted.
+ */
 class BlockItem extends OCItem {
+
     OCItem first;
     OCItem last;
     int indent; // @ invariant indent >= 0
+    int[] minBreakLevels = null;
 
     BlockItem(int indent_) {
         first = last = null;
@@ -937,8 +1035,7 @@ class BlockItem extends OCItem {
         if (first == null) {
             first = it;
         } else {
-            if (it instanceof TextItem && last instanceof TextItem) {
-                TextItem lasts = (TextItem) last;
+            if (it instanceof TextItem && last instanceof TextItem lasts) {
                 lasts.appendTextItem((TextItem) it);
                 return;
             } else {
@@ -967,12 +1064,11 @@ class BlockItem extends OCItem {
     @Override
     int sendOutput(PrintWriter o, int lmargin, int pos, Map<AllowBreak, Boolean> brkAssignment) {
         lmargin = pos + indent;
-        for (OCItem it = first; it != null; it = it.next)
+        for (OCItem it = first; it != null; it = it.next) {
             pos = it.sendOutput(o, lmargin, pos, brkAssignment);
+        }
         return pos;
     }
-
-    int[] minBreakLevels = null;
 
     /**
      * Returns an integer array of length 5 such that - [0] is the minimum break level that any
@@ -985,12 +1081,18 @@ class BlockItem extends OCItem {
     @Override
     int[] minBreakLevels() {
         if (minBreakLevels == null) {
-            minBreakLevels = new int[] {0, 0, 0, 0, 0};
+            minBreakLevels = new int[]{0, 0, 0, 0, 0};
             for (OCItem it = first; it != null; it = it.next) {
                 int[] mbls = it.minBreakLevels();
-                if (minBreakLevels[2] < mbls[0]) minBreakLevels[2] = mbls[0];
-                if (minBreakLevels[3] < mbls[1]) minBreakLevels[3] = mbls[1];
-                if (minBreakLevels[4] < mbls[2]) minBreakLevels[4] = mbls[2];
+                if (minBreakLevels[2] < mbls[0]) {
+                    minBreakLevels[2] = mbls[0];
+                }
+                if (minBreakLevels[3] < mbls[1]) {
+                    minBreakLevels[3] = mbls[1];
+                }
+                if (minBreakLevels[4] < mbls[2]) {
+                    minBreakLevels[4] = mbls[2];
+                }
             }
             minBreakLevels[0] = minBreakLevels[1] = minBreakLevels[2];
         }
@@ -999,7 +1101,10 @@ class BlockItem extends OCItem {
 
     @Override
     String selfToString() {
-        if (indent == 0) return "[" + first + "]";
-        else return "[" + indent + first + "]";
+        if (indent == 0) {
+            return "[" + first + "]";
+        } else {
+            return "[" + indent + first + "]";
+        }
     }
 }

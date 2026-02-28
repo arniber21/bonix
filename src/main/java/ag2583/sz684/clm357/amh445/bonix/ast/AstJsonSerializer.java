@@ -1,12 +1,10 @@
 package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
-
 import java.lang.reflect.RecordComponent;
 import java.util.List;
 
-/// JSON serializer for the AST
-/// So that we can use JSON graph serialization tools
+/// JSON serializer for the AST So that we can use JSON graph serialization tools
 public class AstJsonSerializer {
 
     public static String serialize(Object obj) {
@@ -26,8 +24,8 @@ public class AstJsonSerializer {
             sb.append("null");
             return;
         }
-        if (obj instanceof Maybes.Some<?> some) {
-            serialize(some.value(), sb, indent);
+        if (obj instanceof Maybes.Some<?>(Object value)) {
+            serialize(value, sb, indent);
             return;
         }
 
@@ -67,7 +65,9 @@ public class AstJsonSerializer {
             for (int i = 0; i < list.size(); i++) {
                 indent(sb, indent + 1);
                 serialize(list.get(i), sb, indent + 1);
-                if (i < list.size() - 1) sb.append(',');
+                if (i < list.size() - 1) {
+                    sb.append(',');
+                }
                 sb.append('\n');
             }
             indent(sb, indent);

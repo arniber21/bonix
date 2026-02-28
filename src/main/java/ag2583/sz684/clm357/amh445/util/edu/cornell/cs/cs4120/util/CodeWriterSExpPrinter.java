@@ -15,9 +15,8 @@ import java.util.List;
 public class CodeWriterSExpPrinter implements SExpPrinter {
 
     private final CodeWriter writer;
-
-    private boolean addSpace;
     private final List<Boolean> lists = new LinkedList<>();
+    private boolean addSpace;
 
     /**
      * Constructs a new {@linkplain SExpPrinter} instance that prints programs using the given

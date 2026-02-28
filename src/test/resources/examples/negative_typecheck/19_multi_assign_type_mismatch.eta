@@ -1,0 +1,9 @@
+pair(): int, bool {
+  return 1, true
+}
+
+main(args:int[][]) {
+  a:int = 0
+  b:int = 0
+  a, b = pair()
+}

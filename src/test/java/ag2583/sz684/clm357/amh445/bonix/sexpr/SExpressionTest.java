@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ag2583.sz684.clm357.amh445.bonix.TestResources;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode;
+import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaFrontendException;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 
@@ -21,27 +22,35 @@ public class SExpressionTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
-            "ack.eta", "arrays.eta", "binsearch.eta", "enigma.eta", "err_arr_bracket.eta",
-            "error_invalid_plus.eta",
-            "error_question_mark.eta", "error_use.eti", "error_empty.eti", "error_def_and_sig.eti",
-            "fibonacci.eta", "foo_bar.eta", "global_arr.eta", "err_global_arr.eta", "hello_global_decl.eta",
-            "hello.eta", "kmp.eta", "error_kmp_test.eta", "comma_array.eta",
-            "kmp.eti", "mkmatrix.eti", "no_han_solo.eta", "primes.eta", "error_no_def.eta",
-            "simple_program.eta", "unicode.eta", "use_semi.eta"
+        "ack.eta", "arrays.eta", "array_of_arrays.eta",
+        "binsearch.eta", "decl.eta", "empty_init_for_multidim_array.eta", "enigma.eta",
+        "err_arr_bracket.eta",
+        "error_invalid_plus.eta",
+        "error_question_mark.eta", "error_use.eti", "error_empty.eti", "error_def_and_sig.eti",
+        "ex9.eta", "fibonacci.eta", "foo_bar.eta", "global_arr.eta", "err_global_arr.eta",
+        "global_decl2.eta",
+        "hello_global_decl.eta",
+        "hello.eta", "io.eti", "conv.eti", "kmp.eta", "error_kmp_test.eta", "comma_array.eta",
+        "kmp.eti", "mkmatrix.eti", "no_han_solo.eta", "primes.eta", "error_no_def.eta",
+        "scope_shenanigans.eta", "simple_program.eta", "unicode.eta", "use_semi.eta",
+        "string_as_array.eta",
+        "string_int_arr_char_int_conv.eta"
     })
     public void sExpressionMatchesExpected(String fileName) throws Exception {
         String actual;
         try {
             ASTNode ast = parse(fileName);
             actual = toSExpression(ast);
+        } catch (EtaFrontendException e) {
+            actual = e.toFileMessage();
         } catch (Exception e) {
             actual = e.getMessage();
         }
         String expected = readExpected(fileName);
 
         assertThat(normalize(actual))
-                .as("S-expression for %s", fileName)
-                .isEqualTo(normalize(expected));
+            .as("S-expression for %s", fileName)
+            .isEqualTo(normalize(expected));
     }
 
     private String toSExpression(ASTNode ast) {

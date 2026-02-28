@@ -1,0 +1,8 @@
+foo() {
+}
+
+foo(x:int) {
+}
+
+main(args:int[][]) {
+}

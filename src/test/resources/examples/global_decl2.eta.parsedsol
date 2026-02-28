@@ -1,0 +1,13 @@
+(()
+(
+(=(aint)2)
+(=((bint)(cint))34)
+(=((dint)(ebool))1true)
+((iint)(jbool))
+(main((args([]([]int))))()
+(
+((fint)(gbool)(hint))
+)
+)
+)
+)

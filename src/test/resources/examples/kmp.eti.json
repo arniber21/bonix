@@ -11,10 +11,16 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 3,
+              "column": 9
             },
-            "size": null
-          }
+            "size": null,
+            "line": 3,
+            "column": 9
+          },
+          "line": 3,
+          "column": 7
         },
         {
           "_type": "Parameter",
@@ -22,21 +28,33 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 3,
+              "column": 18
             },
-            "size": null
-          }
+            "size": null,
+            "line": 3,
+            "column": 18
+          },
+          "line": 3,
+          "column": 16
         }
       ],
       "returnTypes": [
         {
           "_type": "ArrayType",
           "baseType": {
-            "_type": "IntType"
+            "_type": "IntType",
+            "line": 3,
+            "column": 27
           },
-          "size": null
+          "size": null,
+          "line": 3,
+          "column": 27
         }
-      ]
+      ],
+      "line": 3,
+      "column": 1
     },
     {
       "_type": "MethodSignature",
@@ -48,10 +66,16 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 5,
+              "column": 8
             },
-            "size": null
-          }
+            "size": null,
+            "line": 5,
+            "column": 8
+          },
+          "line": 5,
+          "column": 6
         },
         {
           "_type": "Parameter",
@@ -59,10 +83,16 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 5,
+              "column": 17
             },
-            "size": null
-          }
+            "size": null,
+            "line": 5,
+            "column": 17
+          },
+          "line": 5,
+          "column": 15
         },
         {
           "_type": "Parameter",
@@ -70,24 +100,40 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 5,
+              "column": 27
             },
-            "size": null
-          }
+            "size": null,
+            "line": 5,
+            "column": 27
+          },
+          "line": 5,
+          "column": 24
         },
         {
           "_type": "Parameter",
           "name": "i",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 5,
+            "column": 36
+          },
+          "line": 5,
+          "column": 34
         }
       ],
       "returnTypes": [
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 5,
+          "column": 41
         }
-      ]
+      ],
+      "line": 5,
+      "column": 1
     }
-  ]
+  ],
+  "line": 3,
+  "column": 1
 }

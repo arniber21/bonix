@@ -1,0 +1,159 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "defsAndDecls": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "f",
+      "parameters": [],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "IntType",
+            "line": 1,
+            "column": 5
+          },
+          "size": null,
+          "line": 1,
+          "column": 5
+        }
+      ],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ReturnStatement",
+            "values": [
+              {
+                "_type": "ArrayLiteral",
+                "elements": [],
+                "line": 2,
+                "column": 12
+              }
+            ],
+            "line": 2,
+            "column": 5
+          }
+        ],
+        "line": 1,
+        "column": 11
+      },
+      "isProcedure": false,
+      "line": 1,
+      "column": 1
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType",
+                "line": 5,
+                "column": 11
+              },
+              "size": null,
+              "line": 5,
+              "column": 11
+            },
+            "size": null,
+            "line": 5,
+            "column": 11
+          },
+          "line": 5,
+          "column": 6
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "a",
+                "type": {
+                  "_type": "IntType",
+                  "line": 6,
+                  "column": 7
+                },
+                "global": false,
+                "line": 6,
+                "column": 5
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "g",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType",
+                    "line": 6,
+                    "column": 14
+                  },
+                  "size": null,
+                  "line": 6,
+                  "column": 14
+                },
+                "global": false,
+                "line": 6,
+                "column": 12
+              },
+              {
+                "_type": "DeclarationTarget",
+                "name": "h",
+                "type": {
+                  "_type": "BoolType",
+                  "line": 6,
+                  "column": 23
+                },
+                "global": false,
+                "line": 6,
+                "column": 21
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 1,
+                "line": 6,
+                "column": 30
+              },
+              {
+                "_type": "FunctionCall",
+                "name": "f",
+                "arguments": [],
+                "line": 6,
+                "column": 33
+              },
+              {
+                "_type": "BoolLiteral",
+                "value": true,
+                "line": 6,
+                "column": 38
+              }
+            ],
+            "line": 6,
+            "column": 5
+          }
+        ],
+        "line": 5,
+        "column": 20
+      },
+      "isProcedure": true,
+      "line": 5,
+      "column": 1
+    }
+  ],
+  "line": 1,
+  "column": 1
+}

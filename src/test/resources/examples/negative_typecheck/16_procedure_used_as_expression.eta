@@ -1,0 +1,6 @@
+p() {
+}
+
+main(args:int[][]) {
+  x:int = p()
+}

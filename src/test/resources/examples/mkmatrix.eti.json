@@ -9,8 +9,12 @@
           "_type": "Parameter",
           "name": "i",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 1,
+            "column": 12
+          },
+          "line": 1,
+          "column": 10
         }
       ],
       "returnTypes": [
@@ -19,13 +23,23 @@
           "baseType": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 1,
+              "column": 19
             },
-            "size": null
+            "size": null,
+            "line": 1,
+            "column": 19
           },
-          "size": null
+          "size": null,
+          "line": 1,
+          "column": 19
         }
-      ]
+      ],
+      "line": 1,
+      "column": 1
     }
-  ]
+  ],
+  "line": 1,
+  "column": 1
 }

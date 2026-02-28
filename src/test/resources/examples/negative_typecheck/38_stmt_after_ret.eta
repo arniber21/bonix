@@ -1,0 +1,4 @@
+main(args:int[][]) {
+  return;
+  a:int = 67;
+}

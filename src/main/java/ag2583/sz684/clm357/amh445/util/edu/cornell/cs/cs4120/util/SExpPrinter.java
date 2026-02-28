@@ -1,7 +1,10 @@
 package ag2583.sz684.clm357.amh445.util.edu.cornell.cs.cs4120.util;
 
-/** A pretty-printer for S-expressions. */
+/**
+ * A pretty-printer for S-expressions.
+ */
 public interface SExpPrinter extends AutoCloseable {
+
     /**
      * Prints an atom.
      *
@@ -9,7 +12,9 @@ public interface SExpPrinter extends AutoCloseable {
      */
     void printAtom(String atom);
 
-    /** Prints the open parenthesis of an S-expression list. */
+    /**
+     * Prints the open parenthesis of an S-expression list.
+     */
     void startList();
 
     /**
@@ -21,7 +26,9 @@ public interface SExpPrinter extends AutoCloseable {
         startList();
     }
 
-    /** Prints the close parenthesis of an S-expression list. */
+    /**
+     * Prints the close parenthesis of an S-expression list.
+     */
     void endList();
 
     /**

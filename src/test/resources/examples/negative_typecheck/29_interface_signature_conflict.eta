@@ -1,0 +1,7 @@
+use io
+
+print(x:int) {
+}
+
+main(args:int[][]) {
+}

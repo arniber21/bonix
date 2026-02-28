@@ -3,14 +3,18 @@
   "useStatements": [
     {
       "_type": "UseStatement",
-      "moduleName": "io"
+      "moduleName": "io",
+      "line": 1,
+      "column": 5
     },
     {
       "_type": "UseStatement",
-      "moduleName": "conv"
+      "moduleName": "conv",
+      "line": 2,
+      "column": 5
     }
   ],
-  "definitions": [
+  "defsAndDecls": [
     {
       "_type": "FunctionDefinition",
       "name": "toLower",
@@ -19,13 +23,19 @@
           "_type": "Parameter",
           "name": "c",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 17,
+            "column": 12
+          },
+          "line": 17,
+          "column": 9
         }
       ],
       "returnTypes": [
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 17,
+          "column": 18
         }
       ],
       "body": {
@@ -39,27 +49,41 @@
                 "_type": "ComparisonOperation",
                 "left": {
                   "_type": "VariableIdentifier",
-                  "name": "c"
+                  "name": "c",
+                  "line": 18,
+                  "column": 9
                 },
                 "op": "GREATER_THAN_OR_EQUAL",
                 "right": {
                   "_type": "CharLiteral",
-                  "value": 65
-                }
+                  "value": 65,
+                  "line": 18,
+                  "column": 14
+                },
+                "line": 18,
+                "column": 9
               },
               "op": "AND",
               "right": {
                 "_type": "ComparisonOperation",
                 "left": {
                   "_type": "VariableIdentifier",
-                  "name": "c"
+                  "name": "c",
+                  "line": 18,
+                  "column": 20
                 },
                 "op": "LESS_THAN_OR_EQUAL",
                 "right": {
                   "_type": "CharLiteral",
-                  "value": 90
-                }
-              }
+                  "value": 90,
+                  "line": 18,
+                  "column": 25
+                },
+                "line": 18,
+                "column": 20
+              },
+              "line": 18,
+              "column": 9
             },
             "body": {
               "_type": "Block",
@@ -73,37 +97,61 @@
                         "_type": "ArithmeticBinaryOperation",
                         "left": {
                           "_type": "VariableIdentifier",
-                          "name": "c"
+                          "name": "c",
+                          "line": 18,
+                          "column": 39
                         },
                         "op": "MINUS",
                         "right": {
                           "_type": "CharLiteral",
-                          "value": 65
-                        }
+                          "value": 65,
+                          "line": 18,
+                          "column": 43
+                        },
+                        "line": 18,
+                        "column": 39
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "CharLiteral",
-                        "value": 97
-                      }
+                        "value": 97,
+                        "line": 18,
+                        "column": 49
+                      },
+                      "line": 18,
+                      "column": 39
                     }
-                  ]
+                  ],
+                  "line": 18,
+                  "column": 32
                 }
-              ]
-            }
+              ],
+              "line": 18,
+              "column": 30
+            },
+            "line": 18,
+            "column": 9
           },
           {
             "_type": "ReturnStatement",
             "values": [
               {
                 "_type": "VariableIdentifier",
-                "name": "c"
+                "name": "c",
+                "line": 19,
+                "column": 12
               }
-            ]
+            ],
+            "line": 19,
+            "column": 5
           }
-        ]
+        ],
+        "line": 17,
+        "column": 22
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 17,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -115,10 +163,16 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 25,
+              "column": 19
             },
-            "size": null
-          }
+            "size": null,
+            "line": 25,
+            "column": 19
+          },
+          "line": 25,
+          "column": 13
         },
         {
           "_type": "Parameter",
@@ -126,10 +180,16 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 25,
+              "column": 31
             },
-            "size": null
-          }
+            "size": null,
+            "line": 25,
+            "column": 31
+          },
+          "line": 25,
+          "column": 26
         }
       ],
       "returnTypes": [],
@@ -143,16 +203,25 @@
                 "_type": "DeclarationTarget",
                 "name": "c",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 26,
+                  "column": 8
+                },
+                "global": false,
+                "line": 26,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 26,
+                "column": 14
               }
-            ]
+            ],
+            "line": 26,
+            "column": 5
           },
           {
             "_type": "WhileStatement",
@@ -160,13 +229,19 @@
               "_type": "ComparisonOperation",
               "left": {
                 "_type": "VariableIdentifier",
-                "name": "c"
+                "name": "c",
+                "line": 27,
+                "column": 11
               },
               "op": "LESS_THAN",
               "right": {
                 "_type": "IntLiteral",
-                "value": 26
-              }
+                "value": 26,
+                "line": 27,
+                "column": 15
+              },
+              "line": 27,
+              "column": 11
             },
             "body": {
               "_type": "Block",
@@ -178,34 +253,50 @@
                       "_type": "ArrayAccessTarget",
                       "array": {
                         "_type": "VariableIdentifier",
-                        "name": "inv"
+                        "name": "inv",
+                        "line": 29,
+                        "column": 9
                       },
                       "index": {
                         "_type": "ArrayAccess",
                         "array": {
                           "_type": "VariableIdentifier",
-                          "name": "base"
+                          "name": "base",
+                          "line": 29,
+                          "column": 13
                         },
                         "index": {
                           "_type": "VariableIdentifier",
-                          "name": "c"
-                        }
-                      }
+                          "name": "c",
+                          "line": 29,
+                          "column": 18
+                        },
+                        "line": 29,
+                        "column": 13
+                      },
+                      "line": 29,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "VariableIdentifier",
-                      "name": "c"
+                      "name": "c",
+                      "line": 29,
+                      "column": 24
                     }
-                  ]
+                  ],
+                  "line": 29,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "c"
+                      "name": "c",
+                      "line": 30,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -213,22 +304,38 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "VariableIdentifier",
-                        "name": "c"
+                        "name": "c",
+                        "line": 30,
+                        "column": 13
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 1
-                      }
+                        "value": 1,
+                        "line": 30,
+                        "column": 17
+                      },
+                      "line": 30,
+                      "column": 13
                     }
-                  ]
+                  ],
+                  "line": 30,
+                  "column": 9
                 }
-              ]
-            }
+              ],
+              "line": 27,
+              "column": 18
+            },
+            "line": 27,
+            "column": 11
           }
-        ]
+        ],
+        "line": 25,
+        "column": 38
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 25,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -238,8 +345,12 @@
           "_type": "Parameter",
           "name": "n",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 34,
+            "column": 13
+          },
+          "line": 34,
+          "column": 10
         }
       ],
       "returnTypes": [
@@ -248,11 +359,17 @@
           "baseType": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 34,
+              "column": 20
             },
-            "size": null
+            "size": null,
+            "line": 34,
+            "column": 20
           },
-          "size": null
+          "size": null,
+          "line": 34,
+          "column": 20
         }
       ],
       "body": {
@@ -269,34 +386,57 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 36,
+                      "column": 8
                     },
                     "size": {
                       "_type": "VariableIdentifier",
-                      "name": "n"
-                    }
+                      "name": "n",
+                      "line": 36,
+                      "column": 15
+                    },
+                    "line": 36,
+                    "column": 8
                   },
                   "size": {
                     "_type": "VariableIdentifier",
-                    "name": "n"
-                  }
-                }
+                    "name": "n",
+                    "line": 36,
+                    "column": 12
+                  },
+                  "line": 36,
+                  "column": 8
+                },
+                "global": false,
+                "line": 36,
+                "column": 5
               }
             ],
-            "initializer": null
+            "initializer": null,
+            "line": 36,
+            "column": 5
           },
           {
             "_type": "ReturnStatement",
             "values": [
               {
                 "_type": "VariableIdentifier",
-                "name": "a"
+                "name": "a",
+                "line": 37,
+                "column": 12
               }
-            ]
+            ],
+            "line": 37,
+            "column": 5
           }
-        ]
+        ],
+        "line": 35,
+        "column": 1
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 34,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -308,10 +448,16 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 41,
+              "column": 16
             },
-            "size": null
-          }
+            "size": null,
+            "line": 41,
+            "column": 16
+          },
+          "line": 41,
+          "column": 11
         }
       ],
       "returnTypes": [
@@ -320,25 +466,39 @@
           "baseType": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 41,
+              "column": 24
             },
-            "size": null
+            "size": null,
+            "line": 41,
+            "column": 24
           },
-          "size": null
+          "size": null,
+          "line": 41,
+          "column": 24
         },
         {
           "_type": "ArrayType",
           "baseType": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 41,
+              "column": 33
             },
-            "size": null
+            "size": null,
+            "line": 41,
+            "column": 33
           },
-          "size": null
+          "size": null,
+          "line": 41,
+          "column": 33
         },
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 41,
+          "column": 42
         }
       ],
       "body": {
@@ -355,12 +515,21 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 42,
+                      "column": 15
                     },
-                    "size": null
+                    "size": null,
+                    "line": 42,
+                    "column": 15
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 42,
+                  "column": 15
+                },
+                "global": false,
+                "line": 42,
+                "column": 5
               }
             ],
             "value": [
@@ -370,11 +539,17 @@
                 "arguments": [
                   {
                     "_type": "IntLiteral",
-                    "value": 26
+                    "value": 26,
+                    "line": 42,
+                    "column": 34
                   }
-                ]
+                ],
+                "line": 42,
+                "column": 25
               }
-            ]
+            ],
+            "line": 42,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -387,12 +562,21 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 43,
+                      "column": 15
                     },
-                    "size": null
+                    "size": null,
+                    "line": 43,
+                    "column": 15
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 43,
+                  "column": 15
+                },
+                "global": false,
+                "line": 43,
+                "column": 5
               }
             ],
             "value": [
@@ -402,11 +586,17 @@
                 "arguments": [
                   {
                     "_type": "IntLiteral",
-                    "value": 26
+                    "value": 26,
+                    "line": 43,
+                    "column": 34
                   }
-                ]
+                ],
+                "line": 43,
+                "column": 25
               }
-            ]
+            ],
+            "line": 43,
+            "column": 5
           },
           {
             "_type": "VariableDeclaration",
@@ -417,16 +607,27 @@
                 "type": {
                   "_type": "ArrayType",
                   "baseType": {
-                    "_type": "IntType"
+                    "_type": "IntType",
+                    "line": 45,
+                    "column": 11
                   },
                   "size": {
                     "_type": "IntLiteral",
-                    "value": 26
-                  }
-                }
+                    "value": 26,
+                    "line": 45,
+                    "column": 15
+                  },
+                  "line": 45,
+                  "column": 11
+                },
+                "global": false,
+                "line": 45,
+                "column": 5
               }
             ],
-            "initializer": null
+            "initializer": null,
+            "line": 45,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -435,16 +636,25 @@
                 "_type": "DeclarationTarget",
                 "name": "c",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 47,
+                  "column": 8
+                },
+                "global": false,
+                "line": 47,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 47,
+                "column": 14
               }
-            ]
+            ],
+            "line": 47,
+            "column": 5
           },
           {
             "_type": "WhileStatement",
@@ -452,13 +662,19 @@
               "_type": "ComparisonOperation",
               "left": {
                 "_type": "VariableIdentifier",
-                "name": "c"
+                "name": "c",
+                "line": 48,
+                "column": 11
               },
               "op": "LESS_THAN",
               "right": {
                 "_type": "IntLiteral",
-                "value": 26
-              }
+                "value": 26,
+                "line": 48,
+                "column": 15
+              },
+              "line": 48,
+              "column": 11
             },
             "body": {
               "_type": "Block",
@@ -470,8 +686,13 @@
                       "_type": "DeclarationTarget",
                       "name": "cd",
                       "type": {
-                        "_type": "IntType"
-                      }
+                        "_type": "IntType",
+                        "line": 49,
+                        "column": 13
+                      },
+                      "global": false,
+                      "line": 49,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -485,22 +706,36 @@
                             "_type": "ArrayAccess",
                             "array": {
                               "_type": "VariableIdentifier",
-                              "name": "sig"
+                              "name": "sig",
+                              "line": 49,
+                              "column": 27
                             },
                             "index": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
-                            }
+                              "name": "c",
+                              "line": 49,
+                              "column": 31
+                            },
+                            "line": 49,
+                            "column": 27
                           }
-                        ]
+                        ],
+                        "line": 49,
+                        "column": 19
                       },
                       "op": "MINUS",
                       "right": {
                         "_type": "CharLiteral",
-                        "value": 97
-                      }
+                        "value": 97,
+                        "line": 49,
+                        "column": 37
+                      },
+                      "line": 49,
+                      "column": 19
                     }
-                  ]
+                  ],
+                  "line": 49,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
@@ -509,27 +744,39 @@
                       "_type": "ArrayAccessTarget",
                       "array": {
                         "_type": "VariableIdentifier",
-                        "name": "base"
+                        "name": "base",
+                        "line": 50,
+                        "column": 9
                       },
                       "index": {
                         "_type": "VariableIdentifier",
-                        "name": "c"
-                      }
+                        "name": "c",
+                        "line": 50,
+                        "column": 14
+                      },
+                      "line": 50,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "VariableIdentifier",
-                      "name": "cd"
+                      "name": "cd",
+                      "line": 50,
+                      "column": 19
                     }
-                  ]
+                  ],
+                  "line": 50,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "c"
+                      "name": "c",
+                      "line": 51,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -537,18 +784,30 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "VariableIdentifier",
-                        "name": "c"
+                        "name": "c",
+                        "line": 51,
+                        "column": 13
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 1
-                      }
+                        "value": 1,
+                        "line": 51,
+                        "column": 17
+                      },
+                      "line": 51,
+                      "column": 13
                     }
-                  ]
+                  ],
+                  "line": 51,
+                  "column": 9
                 }
-              ]
-            }
+              ],
+              "line": 48,
+              "column": 18
+            },
+            "line": 48,
+            "column": 11
           },
           {
             "_type": "VariableDeclaration",
@@ -559,16 +818,27 @@
                 "type": {
                   "_type": "ArrayType",
                   "baseType": {
-                    "_type": "IntType"
+                    "_type": "IntType",
+                    "line": 54,
+                    "column": 10
                   },
                   "size": {
                     "_type": "IntLiteral",
-                    "value": 26
-                  }
-                }
+                    "value": 26,
+                    "line": 54,
+                    "column": 14
+                  },
+                  "line": 54,
+                  "column": 10
+                },
+                "global": false,
+                "line": 54,
+                "column": 5
               }
             ],
-            "initializer": null
+            "initializer": null,
+            "line": 54,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -577,16 +847,25 @@
                 "_type": "DeclarationTarget",
                 "name": "rot",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 56,
+                  "column": 10
+                },
+                "global": false,
+                "line": 56,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 56,
+                "column": 16
               }
-            ]
+            ],
+            "line": 56,
+            "column": 5
           },
           {
             "_type": "WhileStatement",
@@ -594,13 +873,19 @@
               "_type": "ComparisonOperation",
               "left": {
                 "_type": "VariableIdentifier",
-                "name": "rot"
+                "name": "rot",
+                "line": 57,
+                "column": 11
               },
               "op": "LESS_THAN",
               "right": {
                 "_type": "IntLiteral",
-                "value": 26
-              }
+                "value": 26,
+                "line": 57,
+                "column": 17
+              },
+              "line": 57,
+              "column": 11
             },
             "body": {
               "_type": "Block",
@@ -610,15 +895,21 @@
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "c"
+                      "name": "c",
+                      "line": 59,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "IntLiteral",
-                      "value": 0
+                      "value": 0,
+                      "line": 59,
+                      "column": 13
                     }
-                  ]
+                  ],
+                  "line": 59,
+                  "column": 9
                 },
                 {
                   "_type": "WhileStatement",
@@ -626,13 +917,19 @@
                     "_type": "ComparisonOperation",
                     "left": {
                       "_type": "VariableIdentifier",
-                      "name": "c"
+                      "name": "c",
+                      "line": 60,
+                      "column": 15
                     },
                     "op": "LESS_THAN",
                     "right": {
                       "_type": "IntLiteral",
-                      "value": 26
-                    }
+                      "value": 26,
+                      "line": 60,
+                      "column": 19
+                    },
+                    "line": 60,
+                    "column": 15
                   },
                   "body": {
                     "_type": "Block",
@@ -646,17 +943,27 @@
                               "_type": "ArrayAccess",
                               "array": {
                                 "_type": "VariableIdentifier",
-                                "name": "forward"
+                                "name": "forward",
+                                "line": 61,
+                                "column": 13
                               },
                               "index": {
                                 "_type": "VariableIdentifier",
-                                "name": "rot"
-                              }
+                                "name": "rot",
+                                "line": 61,
+                                "column": 21
+                              },
+                              "line": 61,
+                              "column": 13
                             },
                             "index": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
-                            }
+                              "name": "c",
+                              "line": 61,
+                              "column": 26
+                            },
+                            "line": 61,
+                            "column": 13
                           }
                         ],
                         "value": [
@@ -664,21 +971,31 @@
                             "_type": "ArrayAccess",
                             "array": {
                               "_type": "VariableIdentifier",
-                              "name": "base"
+                              "name": "base",
+                              "line": 61,
+                              "column": 31
                             },
                             "index": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
-                            }
+                              "name": "c",
+                              "line": 61,
+                              "column": 36
+                            },
+                            "line": 61,
+                            "column": 31
                           }
-                        ]
+                        ],
+                        "line": 61,
+                        "column": 13
                       },
                       {
                         "_type": "Assignment",
                         "targets": [
                           {
                             "_type": "IdentifierTarget",
-                            "name": "c"
+                            "name": "c",
+                            "line": 62,
+                            "column": 13
                           }
                         ],
                         "value": [
@@ -686,18 +1003,30 @@
                             "_type": "ArithmeticBinaryOperation",
                             "left": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
+                              "name": "c",
+                              "line": 62,
+                              "column": 17
                             },
                             "op": "PLUS",
                             "right": {
                               "_type": "IntLiteral",
-                              "value": 1
-                            }
+                              "value": 1,
+                              "line": 62,
+                              "column": 21
+                            },
+                            "line": 62,
+                            "column": 17
                           }
-                        ]
+                        ],
+                        "line": 62,
+                        "column": 13
                       }
-                    ]
-                  }
+                    ],
+                    "line": 60,
+                    "column": 22
+                  },
+                  "line": 60,
+                  "column": 15
                 },
                 {
                   "_type": "ProcedureCall",
@@ -705,28 +1034,40 @@
                   "arguments": [
                     {
                       "_type": "VariableIdentifier",
-                      "name": "base"
+                      "name": "base",
+                      "line": 66,
+                      "column": 21
                     },
                     {
                       "_type": "VariableIdentifier",
-                      "name": "inv"
+                      "name": "inv",
+                      "line": 66,
+                      "column": 27
                     }
-                  ]
+                  ],
+                  "line": 66,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "c"
+                      "name": "c",
+                      "line": 69,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "IntLiteral",
-                      "value": 0
+                      "value": 0,
+                      "line": 69,
+                      "column": 13
                     }
-                  ]
+                  ],
+                  "line": 69,
+                  "column": 9
                 },
                 {
                   "_type": "WhileStatement",
@@ -734,13 +1075,19 @@
                     "_type": "ComparisonOperation",
                     "left": {
                       "_type": "VariableIdentifier",
-                      "name": "c"
+                      "name": "c",
+                      "line": 70,
+                      "column": 15
                     },
                     "op": "LESS_THAN",
                     "right": {
                       "_type": "IntLiteral",
-                      "value": 26
-                    }
+                      "value": 26,
+                      "line": 70,
+                      "column": 19
+                    },
+                    "line": 70,
+                    "column": 15
                   },
                   "body": {
                     "_type": "Block",
@@ -754,17 +1101,27 @@
                               "_type": "ArrayAccess",
                               "array": {
                                 "_type": "VariableIdentifier",
-                                "name": "backward"
+                                "name": "backward",
+                                "line": 71,
+                                "column": 13
                               },
                               "index": {
                                 "_type": "VariableIdentifier",
-                                "name": "rot"
-                              }
+                                "name": "rot",
+                                "line": 71,
+                                "column": 22
+                              },
+                              "line": 71,
+                              "column": 13
                             },
                             "index": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
-                            }
+                              "name": "c",
+                              "line": 71,
+                              "column": 27
+                            },
+                            "line": 71,
+                            "column": 13
                           }
                         ],
                         "value": [
@@ -772,21 +1129,31 @@
                             "_type": "ArrayAccess",
                             "array": {
                               "_type": "VariableIdentifier",
-                              "name": "inv"
+                              "name": "inv",
+                              "line": 71,
+                              "column": 32
                             },
                             "index": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
-                            }
+                              "name": "c",
+                              "line": 71,
+                              "column": 36
+                            },
+                            "line": 71,
+                            "column": 32
                           }
-                        ]
+                        ],
+                        "line": 71,
+                        "column": 13
                       },
                       {
                         "_type": "Assignment",
                         "targets": [
                           {
                             "_type": "IdentifierTarget",
-                            "name": "c"
+                            "name": "c",
+                            "line": 72,
+                            "column": 13
                           }
                         ],
                         "value": [
@@ -794,18 +1161,30 @@
                             "_type": "ArithmeticBinaryOperation",
                             "left": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
+                              "name": "c",
+                              "line": 72,
+                              "column": 17
                             },
                             "op": "PLUS",
                             "right": {
                               "_type": "IntLiteral",
-                              "value": 1
-                            }
+                              "value": 1,
+                              "line": 72,
+                              "column": 21
+                            },
+                            "line": 72,
+                            "column": 17
                           }
-                        ]
+                        ],
+                        "line": 72,
+                        "column": 13
                       }
-                    ]
-                  }
+                    ],
+                    "line": 70,
+                    "column": 22
+                  },
+                  "line": 70,
+                  "column": 15
                 },
                 {
                   "_type": "Assignment",
@@ -814,8 +1193,13 @@
                       "_type": "DeclarationTarget",
                       "name": "first",
                       "type": {
-                        "_type": "IntType"
-                      }
+                        "_type": "IntType",
+                        "line": 76,
+                        "column": 15
+                      },
+                      "global": false,
+                      "line": 76,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -829,32 +1213,52 @@
                             "_type": "ArrayAccess",
                             "array": {
                               "_type": "VariableIdentifier",
-                              "name": "base"
+                              "name": "base",
+                              "line": 76,
+                              "column": 22
                             },
                             "index": {
                               "_type": "IntLiteral",
-                              "value": 0
-                            }
+                              "value": 0,
+                              "line": 76,
+                              "column": 27
+                            },
+                            "line": 76,
+                            "column": 22
                           },
                           "op": "MINUS",
                           "right": {
                             "_type": "IntLiteral",
-                            "value": 1
-                          }
+                            "value": 1,
+                            "line": 76,
+                            "column": 32
+                          },
+                          "line": 76,
+                          "column": 22
                         },
                         "op": "PLUS",
                         "right": {
                           "_type": "IntLiteral",
-                          "value": 26
-                        }
+                          "value": 26,
+                          "line": 76,
+                          "column": 36
+                        },
+                        "line": 76,
+                        "column": 22
                       },
                       "op": "MODULO",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 26
-                      }
+                        "value": 26,
+                        "line": 76,
+                        "column": 40
+                      },
+                      "line": 76,
+                      "column": 22
                     }
-                  ]
+                  ],
+                  "line": 76,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
@@ -863,16 +1267,25 @@
                       "_type": "DeclarationTarget",
                       "name": "pos",
                       "type": {
-                        "_type": "IntType"
-                      }
+                        "_type": "IntType",
+                        "line": 77,
+                        "column": 13
+                      },
+                      "global": false,
+                      "line": 77,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "IntLiteral",
-                      "value": 1
+                      "value": 1,
+                      "line": 77,
+                      "column": 19
                     }
-                  ]
+                  ],
+                  "line": 77,
+                  "column": 9
                 },
                 {
                   "_type": "WhileStatement",
@@ -880,13 +1293,19 @@
                     "_type": "ComparisonOperation",
                     "left": {
                       "_type": "VariableIdentifier",
-                      "name": "pos"
+                      "name": "pos",
+                      "line": 78,
+                      "column": 15
                     },
                     "op": "LESS_THAN",
                     "right": {
                       "_type": "IntLiteral",
-                      "value": 26
-                    }
+                      "value": 26,
+                      "line": 78,
+                      "column": 21
+                    },
+                    "line": 78,
+                    "column": 15
                   },
                   "body": {
                     "_type": "Block",
@@ -898,20 +1317,30 @@
                             "_type": "ArrayAccessTarget",
                             "array": {
                               "_type": "VariableIdentifier",
-                              "name": "base"
+                              "name": "base",
+                              "line": 79,
+                              "column": 13
                             },
                             "index": {
                               "_type": "ArithmeticBinaryOperation",
                               "left": {
                                 "_type": "VariableIdentifier",
-                                "name": "pos"
+                                "name": "pos",
+                                "line": 79,
+                                "column": 18
                               },
                               "op": "MINUS",
                               "right": {
                                 "_type": "IntLiteral",
-                                "value": 1
-                              }
-                            }
+                                "value": 1,
+                                "line": 79,
+                                "column": 22
+                              },
+                              "line": 79,
+                              "column": 18
+                            },
+                            "line": 79,
+                            "column": 13
                           }
                         ],
                         "value": [
@@ -925,39 +1354,61 @@
                                   "_type": "ArrayAccess",
                                   "array": {
                                     "_type": "VariableIdentifier",
-                                    "name": "base"
+                                    "name": "base",
+                                    "line": 79,
+                                    "column": 28
                                   },
                                   "index": {
                                     "_type": "VariableIdentifier",
-                                    "name": "pos"
-                                  }
+                                    "name": "pos",
+                                    "line": 79,
+                                    "column": 33
+                                  },
+                                  "line": 79,
+                                  "column": 28
                                 },
                                 "op": "MINUS",
                                 "right": {
                                   "_type": "IntLiteral",
-                                  "value": 1
-                                }
+                                  "value": 1,
+                                  "line": 79,
+                                  "column": 40
+                                },
+                                "line": 79,
+                                "column": 28
                               },
                               "op": "PLUS",
                               "right": {
                                 "_type": "IntLiteral",
-                                "value": 26
-                              }
+                                "value": 26,
+                                "line": 79,
+                                "column": 44
+                              },
+                              "line": 79,
+                              "column": 28
                             },
                             "op": "MODULO",
                             "right": {
                               "_type": "IntLiteral",
-                              "value": 26
-                            }
+                              "value": 26,
+                              "line": 79,
+                              "column": 48
+                            },
+                            "line": 79,
+                            "column": 28
                           }
-                        ]
+                        ],
+                        "line": 79,
+                        "column": 13
                       },
                       {
                         "_type": "Assignment",
                         "targets": [
                           {
                             "_type": "IdentifierTarget",
-                            "name": "pos"
+                            "name": "pos",
+                            "line": 80,
+                            "column": 13
                           }
                         ],
                         "value": [
@@ -965,18 +1416,30 @@
                             "_type": "ArithmeticBinaryOperation",
                             "left": {
                               "_type": "VariableIdentifier",
-                              "name": "pos"
+                              "name": "pos",
+                              "line": 80,
+                              "column": 19
                             },
                             "op": "PLUS",
                             "right": {
                               "_type": "IntLiteral",
-                              "value": 1
-                            }
+                              "value": 1,
+                              "line": 80,
+                              "column": 25
+                            },
+                            "line": 80,
+                            "column": 19
                           }
-                        ]
+                        ],
+                        "line": 80,
+                        "column": 13
                       }
-                    ]
-                  }
+                    ],
+                    "line": 78,
+                    "column": 24
+                  },
+                  "line": 78,
+                  "column": 15
                 },
                 {
                   "_type": "Assignment",
@@ -985,27 +1448,39 @@
                       "_type": "ArrayAccessTarget",
                       "array": {
                         "_type": "VariableIdentifier",
-                        "name": "base"
+                        "name": "base",
+                        "line": 83,
+                        "column": 9
                       },
                       "index": {
                         "_type": "IntLiteral",
-                        "value": 25
-                      }
+                        "value": 25,
+                        "line": 83,
+                        "column": 14
+                      },
+                      "line": 83,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "VariableIdentifier",
-                      "name": "first"
+                      "name": "first",
+                      "line": 83,
+                      "column": 20
                     }
-                  ]
+                  ],
+                  "line": 83,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "rot"
+                      "name": "rot",
+                      "line": 85,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -1013,39 +1488,63 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "VariableIdentifier",
-                        "name": "rot"
+                        "name": "rot",
+                        "line": 85,
+                        "column": 15
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 1
-                      }
+                        "value": 1,
+                        "line": 85,
+                        "column": 21
+                      },
+                      "line": 85,
+                      "column": 15
                     }
-                  ]
+                  ],
+                  "line": 85,
+                  "column": 9
                 }
-              ]
-            }
+              ],
+              "line": 57,
+              "column": 20
+            },
+            "line": 57,
+            "column": 11
           },
           {
             "_type": "ReturnStatement",
             "values": [
               {
                 "_type": "VariableIdentifier",
-                "name": "forward"
+                "name": "forward",
+                "line": 88,
+                "column": 12
               },
               {
                 "_type": "VariableIdentifier",
-                "name": "backward"
+                "name": "backward",
+                "line": 88,
+                "column": 21
               },
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 88,
+                "column": 31
               }
-            ]
+            ],
+            "line": 88,
+            "column": 5
           }
-        ]
+        ],
+        "line": 41,
+        "column": 46
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 41,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -1059,12 +1558,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 91,
+                "column": 30
               },
-              "size": null
+              "size": null,
+              "line": 91,
+              "column": 30
             },
-            "size": null
-          }
+            "size": null,
+            "line": 91,
+            "column": 30
+          },
+          "line": 91,
+          "column": 21
         },
         {
           "_type": "Parameter",
@@ -1074,31 +1581,49 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 91,
+                "column": 49
               },
-              "size": null
+              "size": null,
+              "line": 91,
+              "column": 49
             },
-            "size": null
-          }
+            "size": null,
+            "line": 91,
+            "column": 49
+          },
+          "line": 91,
+          "column": 39
         },
         {
           "_type": "Parameter",
           "name": "pos",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 91,
+            "column": 63
+          },
+          "line": 91,
+          "column": 58
         },
         {
           "_type": "Parameter",
           "name": "letter",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 91,
+            "column": 76
+          },
+          "line": 91,
+          "column": 68
         }
       ],
       "returnTypes": [
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 91,
+          "column": 82
         }
       ],
       "body": {
@@ -1113,23 +1638,39 @@
                   "_type": "ArrayAccess",
                   "array": {
                     "_type": "VariableIdentifier",
-                    "name": "forward"
+                    "name": "forward",
+                    "line": 92,
+                    "column": 12
                   },
                   "index": {
                     "_type": "VariableIdentifier",
-                    "name": "pos"
-                  }
+                    "name": "pos",
+                    "line": 92,
+                    "column": 20
+                  },
+                  "line": 92,
+                  "column": 12
                 },
                 "index": {
                   "_type": "VariableIdentifier",
-                  "name": "letter"
-                }
+                  "name": "letter",
+                  "line": 92,
+                  "column": 25
+                },
+                "line": 92,
+                "column": 12
               }
-            ]
+            ],
+            "line": 92,
+            "column": 5
           }
-        ]
+        ],
+        "line": 91,
+        "column": 86
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 91,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -1143,12 +1684,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 95,
+                "column": 27
               },
-              "size": null
+              "size": null,
+              "line": 95,
+              "column": 27
             },
-            "size": null
-          }
+            "size": null,
+            "line": 95,
+            "column": 27
+          },
+          "line": 95,
+          "column": 18
         },
         {
           "_type": "Parameter",
@@ -1158,31 +1707,49 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 95,
+                "column": 46
               },
-              "size": null
+              "size": null,
+              "line": 95,
+              "column": 46
             },
-            "size": null
-          }
+            "size": null,
+            "line": 95,
+            "column": 46
+          },
+          "line": 95,
+          "column": 36
         },
         {
           "_type": "Parameter",
           "name": "pos",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 95,
+            "column": 60
+          },
+          "line": 95,
+          "column": 55
         },
         {
           "_type": "Parameter",
           "name": "letter",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 95,
+            "column": 73
+          },
+          "line": 95,
+          "column": 65
         }
       ],
       "returnTypes": [
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 95,
+          "column": 79
         }
       ],
       "body": {
@@ -1197,23 +1764,39 @@
                   "_type": "ArrayAccess",
                   "array": {
                     "_type": "VariableIdentifier",
-                    "name": "backward"
+                    "name": "backward",
+                    "line": 96,
+                    "column": 12
                   },
                   "index": {
                     "_type": "VariableIdentifier",
-                    "name": "pos"
-                  }
+                    "name": "pos",
+                    "line": 96,
+                    "column": 21
+                  },
+                  "line": 96,
+                  "column": 12
                 },
                 "index": {
                   "_type": "VariableIdentifier",
-                  "name": "letter"
-                }
+                  "name": "letter",
+                  "line": 96,
+                  "column": 26
+                },
+                "line": 96,
+                "column": 12
               }
-            ]
+            ],
+            "line": 96,
+            "column": 5
           }
-        ]
+        ],
+        "line": 95,
+        "column": 83
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 95,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -1225,19 +1808,29 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 104,
+              "column": 25
             },
-            "size": null
-          }
+            "size": null,
+            "line": 104,
+            "column": 25
+          },
+          "line": 104,
+          "column": 15
         }
       ],
       "returnTypes": [
         {
           "_type": "ArrayType",
           "baseType": {
-            "_type": "IntType"
+            "_type": "IntType",
+            "line": 104,
+            "column": 33
           },
-          "size": null
+          "size": null,
+          "line": 104,
+          "column": 33
         }
       ],
       "body": {
@@ -1252,16 +1845,27 @@
                 "type": {
                   "_type": "ArrayType",
                   "baseType": {
-                    "_type": "IntType"
+                    "_type": "IntType",
+                    "line": 105,
+                    "column": 10
                   },
                   "size": {
                     "_type": "IntLiteral",
-                    "value": 26
-                  }
-                }
+                    "value": 26,
+                    "line": 105,
+                    "column": 14
+                  },
+                  "line": 105,
+                  "column": 10
+                },
+                "global": false,
+                "line": 105,
+                "column": 5
               }
             ],
-            "initializer": null
+            "initializer": null,
+            "line": 105,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -1270,16 +1874,25 @@
                 "_type": "DeclarationTarget",
                 "name": "c",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 108,
+                  "column": 8
+                },
+                "global": false,
+                "line": 108,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 108,
+                "column": 14
               }
-            ]
+            ],
+            "line": 108,
+            "column": 5
           },
           {
             "_type": "WhileStatement",
@@ -1287,13 +1900,19 @@
               "_type": "ComparisonOperation",
               "left": {
                 "_type": "VariableIdentifier",
-                "name": "c"
+                "name": "c",
+                "line": 109,
+                "column": 11
               },
               "op": "LESS_THAN",
               "right": {
                 "_type": "IntLiteral",
-                "value": 26
-              }
+                "value": 26,
+                "line": 109,
+                "column": 15
+              },
+              "line": 109,
+              "column": 11
             },
             "body": {
               "_type": "Block",
@@ -1305,8 +1924,13 @@
                       "_type": "DeclarationTarget",
                       "name": "cd",
                       "type": {
-                        "_type": "IntType"
-                      }
+                        "_type": "IntType",
+                        "line": 110,
+                        "column": 13
+                      },
+                      "global": false,
+                      "line": 110,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -1320,22 +1944,36 @@
                             "_type": "ArrayAccess",
                             "array": {
                               "_type": "VariableIdentifier",
-                              "name": "encoding"
+                              "name": "encoding",
+                              "line": 110,
+                              "column": 27
                             },
                             "index": {
                               "_type": "VariableIdentifier",
-                              "name": "c"
-                            }
+                              "name": "c",
+                              "line": 110,
+                              "column": 36
+                            },
+                            "line": 110,
+                            "column": 27
                           }
-                        ]
+                        ],
+                        "line": 110,
+                        "column": 19
                       },
                       "op": "MINUS",
                       "right": {
                         "_type": "CharLiteral",
-                        "value": 97
-                      }
+                        "value": 97,
+                        "line": 110,
+                        "column": 40
+                      },
+                      "line": 110,
+                      "column": 19
                     }
-                  ]
+                  ],
+                  "line": 110,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
@@ -1344,27 +1982,39 @@
                       "_type": "ArrayAccessTarget",
                       "array": {
                         "_type": "VariableIdentifier",
-                        "name": "perm"
+                        "name": "perm",
+                        "line": 111,
+                        "column": 9
                       },
                       "index": {
                         "_type": "VariableIdentifier",
-                        "name": "c"
-                      }
+                        "name": "c",
+                        "line": 111,
+                        "column": 14
+                      },
+                      "line": 111,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "VariableIdentifier",
-                      "name": "cd"
+                      "name": "cd",
+                      "line": 111,
+                      "column": 19
                     }
-                  ]
+                  ],
+                  "line": 111,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "c"
+                      "name": "c",
+                      "line": 112,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -1372,31 +2022,51 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "VariableIdentifier",
-                        "name": "c"
+                        "name": "c",
+                        "line": 112,
+                        "column": 13
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 1
-                      }
+                        "value": 1,
+                        "line": 112,
+                        "column": 17
+                      },
+                      "line": 112,
+                      "column": 13
                     }
-                  ]
+                  ],
+                  "line": 112,
+                  "column": 9
                 }
-              ]
-            }
+              ],
+              "line": 109,
+              "column": 18
+            },
+            "line": 109,
+            "column": 11
           },
           {
             "_type": "ReturnStatement",
             "values": [
               {
                 "_type": "VariableIdentifier",
-                "name": "perm"
+                "name": "perm",
+                "line": 114,
+                "column": 12
               }
-            ]
+            ],
+            "line": 114,
+            "column": 5
           }
-        ]
+        ],
+        "line": 104,
+        "column": 39
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 104,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -1408,22 +2078,34 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 117,
+              "column": 24
             },
-            "size": null
-          }
+            "size": null,
+            "line": 117,
+            "column": 24
+          },
+          "line": 117,
+          "column": 18
         },
         {
           "_type": "Parameter",
           "name": "l",
           "type": {
-            "_type": "IntType"
-          }
+            "_type": "IntType",
+            "line": 117,
+            "column": 33
+          },
+          "line": 117,
+          "column": 31
         }
       ],
       "returnTypes": [
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 117,
+          "column": 39
         }
       ],
       "body": {
@@ -1436,18 +2118,30 @@
                 "_type": "ArrayAccess",
                 "array": {
                   "_type": "VariableIdentifier",
-                  "name": "perm"
+                  "name": "perm",
+                  "line": 118,
+                  "column": 12
                 },
                 "index": {
                   "_type": "VariableIdentifier",
-                  "name": "l"
-                }
+                  "name": "l",
+                  "line": 118,
+                  "column": 17
+                },
+                "line": 118,
+                "column": 12
               }
-            ]
+            ],
+            "line": 118,
+            "column": 5
           }
-        ]
+        ],
+        "line": 117,
+        "column": 43
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 117,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -1461,12 +2155,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 121,
+                "column": 9
               },
-              "size": null
+              "size": null,
+              "line": 121,
+              "column": 9
             },
-            "size": null
-          }
+            "size": null,
+            "line": 121,
+            "column": 9
+          },
+          "line": 121,
+          "column": 6
         }
       ],
       "returnTypes": [],
@@ -1484,12 +2186,21 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 122,
+                      "column": 12
                     },
-                    "size": null
+                    "size": null,
+                    "line": 122,
+                    "column": 12
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 122,
+                  "column": 12
+                },
+                "global": false,
+                "line": 122,
+                "column": 5
               }
             ],
             "value": [
@@ -1501,148 +2212,222 @@
                     "elements": [
                       {
                         "_type": "IntLiteral",
-                        "value": 12
+                        "value": 12,
+                        "line": 123,
+                        "column": 7
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 27
+                        "value": 27,
+                        "line": 123,
+                        "column": 11
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 6
+                        "value": 6,
+                        "line": 123,
+                        "column": 15
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 57
+                        "value": 57,
+                        "line": 123,
+                        "column": 18
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 25
+                        "value": 25,
+                        "line": 123,
+                        "column": 22
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 51
+                        "value": 51,
+                        "line": 123,
+                        "column": 26
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 52
+                        "value": 52,
+                        "line": 123,
+                        "column": 30
                       },
                       {
                         "_type": "ArithmeticUnaryOperation",
                         "op": "MINUS",
                         "operand": {
                           "_type": "IntLiteral",
-                          "value": 1
-                        }
+                          "value": 1,
+                          "line": 123,
+                          "column": 35
+                        },
+                        "line": 123,
+                        "column": 34
                       }
-                    ]
+                    ],
+                    "line": 123,
+                    "column": 6
                   },
                   {
                     "_type": "ArrayLiteral",
                     "elements": [
                       {
                         "_type": "IntLiteral",
-                        "value": 12
+                        "value": 12,
+                        "line": 124,
+                        "column": 7
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 27
+                        "value": 27,
+                        "line": 124,
+                        "column": 11
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 6
+                        "value": 6,
+                        "line": 124,
+                        "column": 15
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 55
+                        "value": 55,
+                        "line": 124,
+                        "column": 18
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 25
+                        "value": 25,
+                        "line": 124,
+                        "column": 22
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 51
+                        "value": 51,
+                        "line": 124,
+                        "column": 26
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 52
+                        "value": 52,
+                        "line": 124,
+                        "column": 30
                       },
                       {
                         "_type": "ArithmeticUnaryOperation",
                         "op": "MINUS",
                         "operand": {
                           "_type": "IntLiteral",
-                          "value": 1
-                        }
+                          "value": 1,
+                          "line": 124,
+                          "column": 35
+                        },
+                        "line": 124,
+                        "column": 34
                       }
-                    ]
+                    ],
+                    "line": 124,
+                    "column": 6
                   },
                   {
                     "_type": "ArrayLiteral",
                     "elements": [
                       {
                         "_type": "IntLiteral",
-                        "value": 12
+                        "value": 12,
+                        "line": 125,
+                        "column": 7
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 46
+                        "value": 46,
+                        "line": 125,
+                        "column": 11
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 47
+                        "value": 47,
+                        "line": 125,
+                        "column": 15
                       },
                       {
                         "_type": "ArithmeticUnaryOperation",
                         "op": "MINUS",
                         "operand": {
                           "_type": "IntLiteral",
-                          "value": 1
-                        }
+                          "value": 1,
+                          "line": 125,
+                          "column": 20
+                        },
+                        "line": 125,
+                        "column": 19
                       }
-                    ]
+                    ],
+                    "line": 125,
+                    "column": 6
                   },
                   {
                     "_type": "ArrayLiteral",
                     "elements": [
                       {
                         "_type": "IntLiteral",
-                        "value": 12
+                        "value": 12,
+                        "line": 126,
+                        "column": 7
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 27
+                        "value": 27,
+                        "line": 126,
+                        "column": 11
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 6
+                        "value": 6,
+                        "line": 126,
+                        "column": 15
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 16
+                        "value": 16,
+                        "line": 126,
+                        "column": 18
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 11
+                        "value": 11,
+                        "line": 126,
+                        "column": 22
                       },
                       {
                         "_type": "IntLiteral",
-                        "value": 52
+                        "value": 52,
+                        "line": 126,
+                        "column": 26
                       },
                       {
                         "_type": "ArithmeticUnaryOperation",
                         "op": "MINUS",
                         "operand": {
                           "_type": "IntLiteral",
-                          "value": 1
-                        }
+                          "value": 1,
+                          "line": 126,
+                          "column": 31
+                        },
+                        "line": 126,
+                        "column": 30
                       }
-                    ]
+                    ],
+                    "line": 126,
+                    "column": 6
                   }
-                ]
+                ],
+                "line": 122,
+                "column": 22
               }
-            ]
+            ],
+            "line": 122,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -1655,12 +2440,21 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 130,
+                      "column": 10
                     },
-                    "size": null
+                    "size": null,
+                    "line": 130,
+                    "column": 10
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 130,
+                  "column": 10
+                },
+                "global": false,
+                "line": 130,
+                "column": 5
               },
               {
                 "_type": "DeclarationTarget",
@@ -1670,19 +2464,33 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 130,
+                      "column": 24
                     },
-                    "size": null
+                    "size": null,
+                    "line": 130,
+                    "column": 24
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 130,
+                  "column": 24
+                },
+                "global": false,
+                "line": 130,
+                "column": 19
               },
               {
                 "_type": "DeclarationTarget",
                 "name": "r1p",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 130,
+                  "column": 38
+                },
+                "global": false,
+                "line": 130,
+                "column": 33
               }
             ],
             "value": [
@@ -1692,11 +2500,17 @@
                 "arguments": [
                   {
                     "_type": "StringLiteral",
-                    "value": "EKMFLGDQVZNTOWYHXUSPAIBRCJ"
+                    "value": "EKMFLGDQVZNTOWYHXUSPAIBRCJ",
+                    "line": 130,
+                    "column": 54
                   }
-                ]
+                ],
+                "line": 130,
+                "column": 44
               }
-            ]
+            ],
+            "line": 130,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -1709,12 +2523,21 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 131,
+                      "column": 10
                     },
-                    "size": null
+                    "size": null,
+                    "line": 131,
+                    "column": 10
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 131,
+                  "column": 10
+                },
+                "global": false,
+                "line": 131,
+                "column": 5
               },
               {
                 "_type": "DeclarationTarget",
@@ -1724,19 +2547,33 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 131,
+                      "column": 24
                     },
-                    "size": null
+                    "size": null,
+                    "line": 131,
+                    "column": 24
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 131,
+                  "column": 24
+                },
+                "global": false,
+                "line": 131,
+                "column": 19
               },
               {
                 "_type": "DeclarationTarget",
                 "name": "r2p",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 131,
+                  "column": 38
+                },
+                "global": false,
+                "line": 131,
+                "column": 33
               }
             ],
             "value": [
@@ -1746,11 +2583,17 @@
                 "arguments": [
                   {
                     "_type": "StringLiteral",
-                    "value": "AJDKSIRUXBLHWTMCQGZNPYFVOE"
+                    "value": "AJDKSIRUXBLHWTMCQGZNPYFVOE",
+                    "line": 131,
+                    "column": 54
                   }
-                ]
+                ],
+                "line": 131,
+                "column": 44
               }
-            ]
+            ],
+            "line": 131,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -1763,12 +2606,21 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 132,
+                      "column": 10
                     },
-                    "size": null
+                    "size": null,
+                    "line": 132,
+                    "column": 10
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 132,
+                  "column": 10
+                },
+                "global": false,
+                "line": 132,
+                "column": 5
               },
               {
                 "_type": "DeclarationTarget",
@@ -1778,19 +2630,33 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 132,
+                      "column": 24
                     },
-                    "size": null
+                    "size": null,
+                    "line": 132,
+                    "column": 24
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 132,
+                  "column": 24
+                },
+                "global": false,
+                "line": 132,
+                "column": 19
               },
               {
                 "_type": "DeclarationTarget",
                 "name": "r3p",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 132,
+                  "column": 38
+                },
+                "global": false,
+                "line": 132,
+                "column": 33
               }
             ],
             "value": [
@@ -1800,11 +2666,17 @@
                 "arguments": [
                   {
                     "_type": "StringLiteral",
-                    "value": "BDFHJLCPRTXVZNYEIWGAKMUSQO"
+                    "value": "BDFHJLCPRTXVZNYEIWGAKMUSQO",
+                    "line": 132,
+                    "column": 54
                   }
-                ]
+                ],
+                "line": 132,
+                "column": 44
               }
-            ]
+            ],
+            "line": 132,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -1815,10 +2687,17 @@
                 "type": {
                   "_type": "ArrayType",
                   "baseType": {
-                    "_type": "IntType"
+                    "_type": "IntType",
+                    "line": 133,
+                    "column": 9
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 133,
+                  "column": 9
+                },
+                "global": false,
+                "line": 133,
+                "column": 5
               }
             ],
             "value": [
@@ -1828,11 +2707,17 @@
                 "arguments": [
                   {
                     "_type": "StringLiteral",
-                    "value": "YRUHQSLDPXNGOKMIEBFZCWVJAT"
+                    "value": "YRUHQSLDPXNGOKMIEBFZCWVJAT",
+                    "line": 133,
+                    "column": 31
                   }
-                ]
+                ],
+                "line": 133,
+                "column": 17
               }
-            ]
+            ],
+            "line": 133,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -1841,16 +2726,25 @@
                 "_type": "DeclarationTarget",
                 "name": "pos",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 135,
+                  "column": 10
+                },
+                "global": false,
+                "line": 135,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 135,
+                "column": 16
               }
-            ]
+            ],
+            "line": 135,
+            "column": 5
           },
           {
             "_type": "WhileStatement",
@@ -1858,7 +2752,9 @@
               "_type": "ComparisonOperation",
               "left": {
                 "_type": "VariableIdentifier",
-                "name": "pos"
+                "name": "pos",
+                "line": 136,
+                "column": 12
               },
               "op": "LESS_THAN",
               "right": {
@@ -1867,20 +2763,32 @@
                   "_type": "ArithmeticBinaryOperation",
                   "left": {
                     "_type": "IntLiteral",
-                    "value": 26
+                    "value": 26,
+                    "line": 136,
+                    "column": 18
                   },
                   "op": "TIMES",
                   "right": {
                     "_type": "IntLiteral",
-                    "value": 26
-                  }
+                    "value": 26,
+                    "line": 136,
+                    "column": 21
+                  },
+                  "line": 136,
+                  "column": 18
                 },
                 "op": "TIMES",
                 "right": {
                   "_type": "IntLiteral",
-                  "value": 26
-                }
-              }
+                  "value": 26,
+                  "line": 136,
+                  "column": 24
+                },
+                "line": 136,
+                "column": 18
+              },
+              "line": 136,
+              "column": 12
             },
             "body": {
               "_type": "Block",
@@ -1892,16 +2800,25 @@
                       "_type": "DeclarationTarget",
                       "name": "guess",
                       "type": {
-                        "_type": "IntType"
-                      }
+                        "_type": "IntType",
+                        "line": 138,
+                        "column": 16
+                      },
+                      "global": false,
+                      "line": 138,
+                      "column": 9
                     }
                   ],
                   "value": [
                     {
                       "_type": "IntLiteral",
-                      "value": 0
+                      "value": 0,
+                      "line": 138,
+                      "column": 22
                     }
-                  ]
+                  ],
+                  "line": 138,
+                  "column": 9
                 },
                 {
                   "_type": "WhileStatement",
@@ -1909,13 +2826,19 @@
                     "_type": "ComparisonOperation",
                     "left": {
                       "_type": "VariableIdentifier",
-                      "name": "guess"
+                      "name": "guess",
+                      "line": 139,
+                      "column": 15
                     },
                     "op": "LESS_THAN",
                     "right": {
                       "_type": "IntLiteral",
-                      "value": 26
-                    }
+                      "value": 26,
+                      "line": 139,
+                      "column": 23
+                    },
+                    "line": 139,
+                    "column": 15
                   },
                   "body": {
                     "_type": "Block",
@@ -1927,16 +2850,25 @@
                             "_type": "DeclarationTarget",
                             "name": "allMatch",
                             "type": {
-                              "_type": "BoolType"
-                            }
+                              "_type": "BoolType",
+                              "line": 140,
+                              "column": 23
+                            },
+                            "global": false,
+                            "line": 140,
+                            "column": 13
                           }
                         ],
                         "value": [
                           {
                             "_type": "BoolLiteral",
-                            "value": true
+                            "value": true,
+                            "line": 140,
+                            "column": 30
                           }
-                        ]
+                        ],
+                        "line": 140,
+                        "column": 13
                       },
                       {
                         "_type": "Assignment",
@@ -1945,16 +2877,25 @@
                             "_type": "DeclarationTarget",
                             "name": "loop",
                             "type": {
-                              "_type": "IntType"
-                            }
+                              "_type": "IntType",
+                              "line": 142,
+                              "column": 19
+                            },
+                            "global": false,
+                            "line": 142,
+                            "column": 13
                           }
                         ],
                         "value": [
                           {
                             "_type": "IntLiteral",
-                            "value": 0
+                            "value": 0,
+                            "line": 142,
+                            "column": 25
                           }
-                        ]
+                        ],
+                        "line": 142,
+                        "column": 13
                       },
                       {
                         "_type": "WhileStatement",
@@ -1962,16 +2903,24 @@
                           "_type": "ComparisonOperation",
                           "left": {
                             "_type": "VariableIdentifier",
-                            "name": "loop"
+                            "name": "loop",
+                            "line": 143,
+                            "column": 19
                           },
                           "op": "LESS_THAN",
                           "right": {
                             "_type": "LengthExpression",
                             "array": {
                               "_type": "VariableIdentifier",
-                              "name": "loops"
-                            }
-                          }
+                              "name": "loops",
+                              "line": 143,
+                              "column": 33
+                            },
+                            "line": 143,
+                            "column": 26
+                          },
+                          "line": 143,
+                          "column": 19
                         },
                         "body": {
                           "_type": "Block",
@@ -1983,16 +2932,25 @@
                                   "_type": "DeclarationTarget",
                                   "name": "l",
                                   "type": {
-                                    "_type": "IntType"
-                                  }
+                                    "_type": "IntType",
+                                    "line": 144,
+                                    "column": 20
+                                  },
+                                  "global": false,
+                                  "line": 144,
+                                  "column": 17
                                 }
                               ],
                               "value": [
                                 {
                                   "_type": "VariableIdentifier",
-                                  "name": "guess"
+                                  "name": "guess",
+                                  "line": 144,
+                                  "column": 26
                                 }
-                              ]
+                              ],
+                              "line": 144,
+                              "column": 17
                             },
                             {
                               "_type": "Assignment",
@@ -2001,16 +2959,25 @@
                                   "_type": "DeclarationTarget",
                                   "name": "loopPos",
                                   "type": {
-                                    "_type": "IntType"
-                                  }
+                                    "_type": "IntType",
+                                    "line": 146,
+                                    "column": 26
+                                  },
+                                  "global": false,
+                                  "line": 146,
+                                  "column": 17
                                 }
                               ],
                               "value": [
                                 {
                                   "_type": "IntLiteral",
-                                  "value": 0
+                                  "value": 0,
+                                  "line": 146,
+                                  "column": 32
                                 }
-                              ]
+                              ],
+                              "line": 146,
+                              "column": 17
                             },
                             {
                               "_type": "WhileStatement",
@@ -2022,17 +2989,27 @@
                                     "_type": "ArrayAccess",
                                     "array": {
                                       "_type": "VariableIdentifier",
-                                      "name": "loops"
+                                      "name": "loops",
+                                      "line": 147,
+                                      "column": 24
                                     },
                                     "index": {
                                       "_type": "VariableIdentifier",
-                                      "name": "loop"
-                                    }
+                                      "name": "loop",
+                                      "line": 147,
+                                      "column": 30
+                                    },
+                                    "line": 147,
+                                    "column": 24
                                   },
                                   "index": {
                                     "_type": "VariableIdentifier",
-                                    "name": "loopPos"
-                                  }
+                                    "name": "loopPos",
+                                    "line": 147,
+                                    "column": 36
+                                  },
+                                  "line": 147,
+                                  "column": 24
                                 },
                                 "op": "NOT_EQUAL",
                                 "right": {
@@ -2040,9 +3017,15 @@
                                   "op": "MINUS",
                                   "operand": {
                                     "_type": "IntLiteral",
-                                    "value": 1
-                                  }
-                                }
+                                    "value": 1,
+                                    "line": 147,
+                                    "column": 49
+                                  },
+                                  "line": 147,
+                                  "column": 48
+                                },
+                                "line": 147,
+                                "column": 24
                               },
                               "body": {
                                 "_type": "Block",
@@ -2054,8 +3037,13 @@
                                         "_type": "DeclarationTarget",
                                         "name": "epos",
                                         "type": {
-                                          "_type": "IntType"
-                                        }
+                                          "_type": "IntType",
+                                          "line": 148,
+                                          "column": 27
+                                        },
+                                        "global": false,
+                                        "line": 148,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2063,7 +3051,9 @@
                                         "_type": "ArithmeticBinaryOperation",
                                         "left": {
                                           "_type": "VariableIdentifier",
-                                          "name": "pos"
+                                          "name": "pos",
+                                          "line": 148,
+                                          "column": 33
                                         },
                                         "op": "PLUS",
                                         "right": {
@@ -2072,27 +3062,43 @@
                                             "_type": "ArrayAccess",
                                             "array": {
                                               "_type": "VariableIdentifier",
-                                              "name": "loops"
+                                              "name": "loops",
+                                              "line": 148,
+                                              "column": 39
                                             },
                                             "index": {
                                               "_type": "VariableIdentifier",
-                                              "name": "loop"
-                                            }
+                                              "name": "loop",
+                                              "line": 148,
+                                              "column": 45
+                                            },
+                                            "line": 148,
+                                            "column": 39
                                           },
                                           "index": {
                                             "_type": "VariableIdentifier",
-                                            "name": "loopPos"
-                                          }
-                                        }
+                                            "name": "loopPos",
+                                            "line": 148,
+                                            "column": 51
+                                          },
+                                          "line": 148,
+                                          "column": 39
+                                        },
+                                        "line": 148,
+                                        "column": 33
                                       }
-                                    ]
+                                    ],
+                                    "line": 148,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "r1p"
+                                        "name": "r1p",
+                                        "line": 150,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2100,22 +3106,32 @@
                                         "_type": "ArithmeticBinaryOperation",
                                         "left": {
                                           "_type": "VariableIdentifier",
-                                          "name": "epos"
+                                          "name": "epos",
+                                          "line": 150,
+                                          "column": 27
                                         },
                                         "op": "MODULO",
                                         "right": {
                                           "_type": "IntLiteral",
-                                          "value": 26
-                                        }
+                                          "value": 26,
+                                          "line": 150,
+                                          "column": 34
+                                        },
+                                        "line": 150,
+                                        "column": 27
                                       }
-                                    ]
+                                    ],
+                                    "line": 150,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "r2p"
+                                        "name": "r2p",
+                                        "line": 151,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2125,28 +3141,42 @@
                                           "_type": "ArithmeticBinaryOperation",
                                           "left": {
                                             "_type": "VariableIdentifier",
-                                            "name": "epos"
+                                            "name": "epos",
+                                            "line": 151,
+                                            "column": 28
                                           },
                                           "op": "DIVIDE",
                                           "right": {
                                             "_type": "IntLiteral",
-                                            "value": 26
-                                          }
+                                            "value": 26,
+                                            "line": 151,
+                                            "column": 33
+                                          },
+                                          "line": 151,
+                                          "column": 28
                                         },
                                         "op": "MODULO",
                                         "right": {
                                           "_type": "IntLiteral",
-                                          "value": 26
-                                        }
+                                          "value": 26,
+                                          "line": 151,
+                                          "column": 37
+                                        },
+                                        "line": 151,
+                                        "column": 28
                                       }
-                                    ]
+                                    ],
+                                    "line": 151,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "r3p"
+                                        "name": "r3p",
+                                        "line": 152,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2156,36 +3186,54 @@
                                           "_type": "ArithmeticBinaryOperation",
                                           "left": {
                                             "_type": "VariableIdentifier",
-                                            "name": "epos"
+                                            "name": "epos",
+                                            "line": 152,
+                                            "column": 27
                                           },
                                           "op": "DIVIDE",
                                           "right": {
                                             "_type": "ArithmeticBinaryOperation",
                                             "left": {
                                               "_type": "IntLiteral",
-                                              "value": 26
+                                              "value": 26,
+                                              "line": 152,
+                                              "column": 33
                                             },
                                             "op": "TIMES",
                                             "right": {
                                               "_type": "IntLiteral",
-                                              "value": 26
-                                            }
-                                          }
+                                              "value": 26,
+                                              "line": 152,
+                                              "column": 36
+                                            },
+                                            "line": 152,
+                                            "column": 33
+                                          },
+                                          "line": 152,
+                                          "column": 27
                                         },
                                         "op": "MODULO",
                                         "right": {
                                           "_type": "IntLiteral",
-                                          "value": 26
-                                        }
+                                          "value": 26,
+                                          "line": 152,
+                                          "column": 40
+                                        },
+                                        "line": 152,
+                                        "column": 27
                                       }
-                                    ]
+                                    ],
+                                    "line": 152,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "l"
+                                        "name": "l",
+                                        "line": 153,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2195,30 +3243,44 @@
                                         "arguments": [
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r1f"
+                                            "name": "r1f",
+                                            "line": 153,
+                                            "column": 45
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r1b"
+                                            "name": "r1b",
+                                            "line": 153,
+                                            "column": 50
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r1p"
+                                            "name": "r1p",
+                                            "line": 153,
+                                            "column": 55
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "l"
+                                            "name": "l",
+                                            "line": 153,
+                                            "column": 60
                                           }
-                                        ]
+                                        ],
+                                        "line": 153,
+                                        "column": 25
                                       }
-                                    ]
+                                    ],
+                                    "line": 153,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "l"
+                                        "name": "l",
+                                        "line": 154,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2228,30 +3290,44 @@
                                         "arguments": [
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r2f"
+                                            "name": "r2f",
+                                            "line": 154,
+                                            "column": 45
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r2b"
+                                            "name": "r2b",
+                                            "line": 154,
+                                            "column": 50
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r2p"
+                                            "name": "r2p",
+                                            "line": 154,
+                                            "column": 55
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "l"
+                                            "name": "l",
+                                            "line": 154,
+                                            "column": 60
                                           }
-                                        ]
+                                        ],
+                                        "line": 154,
+                                        "column": 25
                                       }
-                                    ]
+                                    ],
+                                    "line": 154,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "l"
+                                        "name": "l",
+                                        "line": 155,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2261,30 +3337,44 @@
                                         "arguments": [
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r3f"
+                                            "name": "r3f",
+                                            "line": 155,
+                                            "column": 45
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r3b"
+                                            "name": "r3b",
+                                            "line": 155,
+                                            "column": 50
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r3p"
+                                            "name": "r3p",
+                                            "line": 155,
+                                            "column": 55
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "l"
+                                            "name": "l",
+                                            "line": 155,
+                                            "column": 60
                                           }
-                                        ]
+                                        ],
+                                        "line": 155,
+                                        "column": 25
                                       }
-                                    ]
+                                    ],
+                                    "line": 155,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "l"
+                                        "name": "l",
+                                        "line": 156,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2294,22 +3384,32 @@
                                         "arguments": [
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "mb"
+                                            "name": "mb",
+                                            "line": 156,
+                                            "column": 42
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "l"
+                                            "name": "l",
+                                            "line": 156,
+                                            "column": 46
                                           }
-                                        ]
+                                        ],
+                                        "line": 156,
+                                        "column": 25
                                       }
-                                    ]
+                                    ],
+                                    "line": 156,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "l"
+                                        "name": "l",
+                                        "line": 157,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2319,30 +3419,44 @@
                                         "arguments": [
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r3f"
+                                            "name": "r3f",
+                                            "line": 157,
+                                            "column": 42
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r3b"
+                                            "name": "r3b",
+                                            "line": 157,
+                                            "column": 47
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r3p"
+                                            "name": "r3p",
+                                            "line": 157,
+                                            "column": 52
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "l"
+                                            "name": "l",
+                                            "line": 157,
+                                            "column": 57
                                           }
-                                        ]
+                                        ],
+                                        "line": 157,
+                                        "column": 25
                                       }
-                                    ]
+                                    ],
+                                    "line": 157,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "l"
+                                        "name": "l",
+                                        "line": 158,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2352,30 +3466,44 @@
                                         "arguments": [
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r2f"
+                                            "name": "r2f",
+                                            "line": 158,
+                                            "column": 42
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r2b"
+                                            "name": "r2b",
+                                            "line": 158,
+                                            "column": 47
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r2p"
+                                            "name": "r2p",
+                                            "line": 158,
+                                            "column": 52
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "l"
+                                            "name": "l",
+                                            "line": 158,
+                                            "column": 57
                                           }
-                                        ]
+                                        ],
+                                        "line": 158,
+                                        "column": 25
                                       }
-                                    ]
+                                    ],
+                                    "line": 158,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "l"
+                                        "name": "l",
+                                        "line": 159,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2385,30 +3513,44 @@
                                         "arguments": [
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r1f"
+                                            "name": "r1f",
+                                            "line": 159,
+                                            "column": 42
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r1b"
+                                            "name": "r1b",
+                                            "line": 159,
+                                            "column": 47
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "r1p"
+                                            "name": "r1p",
+                                            "line": 159,
+                                            "column": 52
                                           },
                                           {
                                             "_type": "VariableIdentifier",
-                                            "name": "l"
+                                            "name": "l",
+                                            "line": 159,
+                                            "column": 57
                                           }
-                                        ]
+                                        ],
+                                        "line": 159,
+                                        "column": 25
                                       }
-                                    ]
+                                    ],
+                                    "line": 159,
+                                    "column": 21
                                   },
                                   {
                                     "_type": "Assignment",
                                     "targets": [
                                       {
                                         "_type": "IdentifierTarget",
-                                        "name": "loopPos"
+                                        "name": "loopPos",
+                                        "line": 160,
+                                        "column": 21
                                       }
                                     ],
                                     "value": [
@@ -2416,18 +3558,30 @@
                                         "_type": "ArithmeticBinaryOperation",
                                         "left": {
                                           "_type": "VariableIdentifier",
-                                          "name": "loopPos"
+                                          "name": "loopPos",
+                                          "line": 160,
+                                          "column": 31
                                         },
                                         "op": "PLUS",
                                         "right": {
                                           "_type": "IntLiteral",
-                                          "value": 1
-                                        }
+                                          "value": 1,
+                                          "line": 160,
+                                          "column": 41
+                                        },
+                                        "line": 160,
+                                        "column": 31
                                       }
-                                    ]
+                                    ],
+                                    "line": 160,
+                                    "column": 21
                                   }
-                                ]
-                              }
+                                ],
+                                "line": 147,
+                                "column": 52
+                              },
+                              "line": 147,
+                              "column": 24
                             },
                             {
                               "_type": "IfStatement",
@@ -2435,36 +3589,52 @@
                                 "_type": "ComparisonOperation",
                                 "left": {
                                   "_type": "VariableIdentifier",
-                                  "name": "l"
+                                  "name": "l",
+                                  "line": 163,
+                                  "column": 21
                                 },
                                 "op": "NOT_EQUAL",
                                 "right": {
                                   "_type": "VariableIdentifier",
-                                  "name": "guess"
-                                }
+                                  "name": "guess",
+                                  "line": 163,
+                                  "column": 26
+                                },
+                                "line": 163,
+                                "column": 21
                               },
                               "body": {
                                 "_type": "Assignment",
                                 "targets": [
                                   {
                                     "_type": "IdentifierTarget",
-                                    "name": "allMatch"
+                                    "name": "allMatch",
+                                    "line": 164,
+                                    "column": 21
                                   }
                                 ],
                                 "value": [
                                   {
                                     "_type": "BoolLiteral",
-                                    "value": false
+                                    "value": false,
+                                    "line": 164,
+                                    "column": 32
                                   }
-                                ]
-                              }
+                                ],
+                                "line": 164,
+                                "column": 21
+                              },
+                              "line": 163,
+                              "column": 21
                             },
                             {
                               "_type": "Assignment",
                               "targets": [
                                 {
                                   "_type": "IdentifierTarget",
-                                  "name": "loop"
+                                  "name": "loop",
+                                  "line": 166,
+                                  "column": 17
                                 }
                               ],
                               "value": [
@@ -2472,24 +3642,38 @@
                                   "_type": "ArithmeticBinaryOperation",
                                   "left": {
                                     "_type": "VariableIdentifier",
-                                    "name": "loop"
+                                    "name": "loop",
+                                    "line": 166,
+                                    "column": 24
                                   },
                                   "op": "PLUS",
                                   "right": {
                                     "_type": "IntLiteral",
-                                    "value": 1
-                                  }
+                                    "value": 1,
+                                    "line": 166,
+                                    "column": 31
+                                  },
+                                  "line": 166,
+                                  "column": 24
                                 }
-                              ]
+                              ],
+                              "line": 166,
+                              "column": 17
                             }
-                          ]
-                        }
+                          ],
+                          "line": 143,
+                          "column": 40
+                        },
+                        "line": 143,
+                        "column": 19
                       },
                       {
                         "_type": "IfStatement",
                         "condition": {
                           "_type": "VariableIdentifier",
-                          "name": "allMatch"
+                          "name": "allMatch",
+                          "line": 169,
+                          "column": 16
                         },
                         "body": {
                           "_type": "Block",
@@ -2503,16 +3687,27 @@
                                   "type": {
                                     "_type": "ArrayType",
                                     "baseType": {
-                                      "_type": "IntType"
+                                      "_type": "IntType",
+                                      "line": 170,
+                                      "column": 25
                                     },
                                     "size": {
                                       "_type": "IntLiteral",
-                                      "value": 3
-                                    }
-                                  }
+                                      "value": 3,
+                                      "line": 170,
+                                      "column": 29
+                                    },
+                                    "line": 170,
+                                    "column": 25
+                                  },
+                                  "global": false,
+                                  "line": 170,
+                                  "column": 17
                                 }
                               ],
-                              "initializer": null
+                              "initializer": null,
+                              "line": 170,
+                              "column": 17
                             },
                             {
                               "_type": "Assignment",
@@ -2521,12 +3716,18 @@
                                   "_type": "ArrayAccessTarget",
                                   "array": {
                                     "_type": "VariableIdentifier",
-                                    "name": "posStr"
+                                    "name": "posStr",
+                                    "line": 171,
+                                    "column": 17
                                   },
                                   "index": {
                                     "_type": "IntLiteral",
-                                    "value": 0
-                                  }
+                                    "value": 0,
+                                    "line": 171,
+                                    "column": 24
+                                  },
+                                  "line": 171,
+                                  "column": 17
                                 }
                               ],
                               "value": [
@@ -2536,21 +3737,33 @@
                                     "_type": "ArithmeticBinaryOperation",
                                     "left": {
                                       "_type": "VariableIdentifier",
-                                      "name": "pos"
+                                      "name": "pos",
+                                      "line": 171,
+                                      "column": 30
                                     },
                                     "op": "MODULO",
                                     "right": {
                                       "_type": "IntLiteral",
-                                      "value": 26
-                                    }
+                                      "value": 26,
+                                      "line": 171,
+                                      "column": 34
+                                    },
+                                    "line": 171,
+                                    "column": 30
                                   },
                                   "op": "PLUS",
                                   "right": {
                                     "_type": "CharLiteral",
-                                    "value": 65
-                                  }
+                                    "value": 65,
+                                    "line": 171,
+                                    "column": 38
+                                  },
+                                  "line": 171,
+                                  "column": 30
                                 }
-                              ]
+                              ],
+                              "line": 171,
+                              "column": 17
                             },
                             {
                               "_type": "Assignment",
@@ -2559,12 +3772,18 @@
                                   "_type": "ArrayAccessTarget",
                                   "array": {
                                     "_type": "VariableIdentifier",
-                                    "name": "posStr"
+                                    "name": "posStr",
+                                    "line": 172,
+                                    "column": 17
                                   },
                                   "index": {
                                     "_type": "IntLiteral",
-                                    "value": 1
-                                  }
+                                    "value": 1,
+                                    "line": 172,
+                                    "column": 24
+                                  },
+                                  "line": 172,
+                                  "column": 17
                                 }
                               ],
                               "value": [
@@ -2576,27 +3795,43 @@
                                       "_type": "ArithmeticBinaryOperation",
                                       "left": {
                                         "_type": "VariableIdentifier",
-                                        "name": "pos"
+                                        "name": "pos",
+                                        "line": 172,
+                                        "column": 31
                                       },
                                       "op": "DIVIDE",
                                       "right": {
                                         "_type": "IntLiteral",
-                                        "value": 26
-                                      }
+                                        "value": 26,
+                                        "line": 172,
+                                        "column": 35
+                                      },
+                                      "line": 172,
+                                      "column": 31
                                     },
                                     "op": "MODULO",
                                     "right": {
                                       "_type": "IntLiteral",
-                                      "value": 26
-                                    }
+                                      "value": 26,
+                                      "line": 172,
+                                      "column": 39
+                                    },
+                                    "line": 172,
+                                    "column": 31
                                   },
                                   "op": "PLUS",
                                   "right": {
                                     "_type": "CharLiteral",
-                                    "value": 65
-                                  }
+                                    "value": 65,
+                                    "line": 172,
+                                    "column": 43
+                                  },
+                                  "line": 172,
+                                  "column": 31
                                 }
-                              ]
+                              ],
+                              "line": 172,
+                              "column": 17
                             },
                             {
                               "_type": "Assignment",
@@ -2605,12 +3840,18 @@
                                   "_type": "ArrayAccessTarget",
                                   "array": {
                                     "_type": "VariableIdentifier",
-                                    "name": "posStr"
+                                    "name": "posStr",
+                                    "line": 173,
+                                    "column": 17
                                   },
                                   "index": {
                                     "_type": "IntLiteral",
-                                    "value": 2
-                                  }
+                                    "value": 2,
+                                    "line": 173,
+                                    "column": 24
+                                  },
+                                  "line": 173,
+                                  "column": 17
                                 }
                               ],
                               "value": [
@@ -2622,35 +3863,55 @@
                                       "_type": "ArithmeticBinaryOperation",
                                       "left": {
                                         "_type": "VariableIdentifier",
-                                        "name": "pos"
+                                        "name": "pos",
+                                        "line": 173,
+                                        "column": 31
                                       },
                                       "op": "DIVIDE",
                                       "right": {
                                         "_type": "ArithmeticBinaryOperation",
                                         "left": {
                                           "_type": "IntLiteral",
-                                          "value": 26
+                                          "value": 26,
+                                          "line": 173,
+                                          "column": 36
                                         },
                                         "op": "TIMES",
                                         "right": {
                                           "_type": "IntLiteral",
-                                          "value": 26
-                                        }
-                                      }
+                                          "value": 26,
+                                          "line": 173,
+                                          "column": 39
+                                        },
+                                        "line": 173,
+                                        "column": 36
+                                      },
+                                      "line": 173,
+                                      "column": 31
                                     },
                                     "op": "MODULO",
                                     "right": {
                                       "_type": "IntLiteral",
-                                      "value": 26
-                                    }
+                                      "value": 26,
+                                      "line": 173,
+                                      "column": 44
+                                    },
+                                    "line": 173,
+                                    "column": 31
                                   },
                                   "op": "PLUS",
                                   "right": {
                                     "_type": "CharLiteral",
-                                    "value": 65
-                                  }
+                                    "value": 65,
+                                    "line": 173,
+                                    "column": 48
+                                  },
+                                  "line": 173,
+                                  "column": 31
                                 }
-                              ]
+                              ],
+                              "line": 173,
+                              "column": 17
                             },
                             {
                               "_type": "ProcedureCall",
@@ -2658,9 +3919,13 @@
                               "arguments": [
                                 {
                                   "_type": "StringLiteral",
-                                  "value": "MATCH At rotor pos:"
+                                  "value": "MATCH At rotor pos:",
+                                  "line": 174,
+                                  "column": 24
                                 }
-                              ]
+                              ],
+                              "line": 174,
+                              "column": 17
                             },
                             {
                               "_type": "ProcedureCall",
@@ -2668,9 +3933,13 @@
                               "arguments": [
                                 {
                                   "_type": "VariableIdentifier",
-                                  "name": "posStr"
+                                  "name": "posStr",
+                                  "line": 175,
+                                  "column": 24
                                 }
-                              ]
+                              ],
+                              "line": 175,
+                              "column": 17
                             },
                             {
                               "_type": "ProcedureCall",
@@ -2678,9 +3947,13 @@
                               "arguments": [
                                 {
                                   "_type": "StringLiteral",
-                                  "value": " first comes in from:"
+                                  "value": " first comes in from:",
+                                  "line": 176,
+                                  "column": 24
                                 }
-                              ]
+                              ],
+                              "line": 176,
+                              "column": 17
                             },
                             {
                               "_type": "VariableDeclaration",
@@ -2691,16 +3964,27 @@
                                   "type": {
                                     "_type": "ArrayType",
                                     "baseType": {
-                                      "_type": "IntType"
+                                      "_type": "IntType",
+                                      "line": 177,
+                                      "column": 26
                                     },
                                     "size": {
                                       "_type": "IntLiteral",
-                                      "value": 1
-                                    }
-                                  }
+                                      "value": 1,
+                                      "line": 177,
+                                      "column": 30
+                                    },
+                                    "line": 177,
+                                    "column": 26
+                                  },
+                                  "global": false,
+                                  "line": 177,
+                                  "column": 17
                                 }
                               ],
-                              "initializer": null
+                              "initializer": null,
+                              "line": 177,
+                              "column": 17
                             },
                             {
                               "_type": "Assignment",
@@ -2709,12 +3993,18 @@
                                   "_type": "ArrayAccessTarget",
                                   "array": {
                                     "_type": "VariableIdentifier",
-                                    "name": "guessStr"
+                                    "name": "guessStr",
+                                    "line": 178,
+                                    "column": 17
                                   },
                                   "index": {
                                     "_type": "IntLiteral",
-                                    "value": 0
-                                  }
+                                    "value": 0,
+                                    "line": 178,
+                                    "column": 26
+                                  },
+                                  "line": 178,
+                                  "column": 17
                                 }
                               ],
                               "value": [
@@ -2722,15 +4012,23 @@
                                   "_type": "ArithmeticBinaryOperation",
                                   "left": {
                                     "_type": "VariableIdentifier",
-                                    "name": "guess"
+                                    "name": "guess",
+                                    "line": 178,
+                                    "column": 31
                                   },
                                   "op": "PLUS",
                                   "right": {
                                     "_type": "CharLiteral",
-                                    "value": 65
-                                  }
+                                    "value": 65,
+                                    "line": 178,
+                                    "column": 37
+                                  },
+                                  "line": 178,
+                                  "column": 31
                                 }
-                              ]
+                              ],
+                              "line": 178,
+                              "column": 17
                             },
                             {
                               "_type": "ProcedureCall",
@@ -2738,19 +4036,29 @@
                               "arguments": [
                                 {
                                   "_type": "VariableIdentifier",
-                                  "name": "guessStr"
+                                  "name": "guessStr",
+                                  "line": 179,
+                                  "column": 25
                                 }
-                              ]
+                              ],
+                              "line": 179,
+                              "column": 17
                             }
-                          ]
-                        }
+                          ],
+                          "line": 169,
+                          "column": 25
+                        },
+                        "line": 169,
+                        "column": 16
                       },
                       {
                         "_type": "Assignment",
                         "targets": [
                           {
                             "_type": "IdentifierTarget",
-                            "name": "guess"
+                            "name": "guess",
+                            "line": 182,
+                            "column": 13
                           }
                         ],
                         "value": [
@@ -2758,25 +4066,39 @@
                             "_type": "ArithmeticBinaryOperation",
                             "left": {
                               "_type": "VariableIdentifier",
-                              "name": "guess"
+                              "name": "guess",
+                              "line": 182,
+                              "column": 21
                             },
                             "op": "PLUS",
                             "right": {
                               "_type": "IntLiteral",
-                              "value": 1
-                            }
+                              "value": 1,
+                              "line": 182,
+                              "column": 29
+                            },
+                            "line": 182,
+                            "column": 21
                           }
-                        ]
+                        ],
+                        "line": 182,
+                        "column": 13
                       }
-                    ]
-                  }
+                    ],
+                    "line": 139,
+                    "column": 26
+                  },
+                  "line": 139,
+                  "column": 15
                 },
                 {
                   "_type": "Assignment",
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "pos"
+                      "name": "pos",
+                      "line": 185,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -2784,22 +4106,40 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "VariableIdentifier",
-                        "name": "pos"
+                        "name": "pos",
+                        "line": 185,
+                        "column": 15
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 1
-                      }
+                        "value": 1,
+                        "line": 185,
+                        "column": 21
+                      },
+                      "line": 185,
+                      "column": 15
                     }
-                  ]
+                  ],
+                  "line": 185,
+                  "column": 9
                 }
-              ]
-            }
+              ],
+              "line": 136,
+              "column": 28
+            },
+            "line": 136,
+            "column": 12
           }
-        ]
+        ],
+        "line": 121,
+        "column": 18
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 121,
+      "column": 1
     }
-  ]
+  ],
+  "line": 1,
+  "column": 5
 }

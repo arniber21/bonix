@@ -1,26 +1,24 @@
 package ag2583.sz684.clm357.amh445.bonix.lexer;
 
-import java_cup.runtime.Scanner;
-import java_cup.runtime.Symbol;
 import java.util.Iterator;
 import java.util.List;
+import java_cup.runtime.Scanner;
+import java_cup.runtime.Symbol;
 
 // Code in this file (excluding documentation) written by Gemini Pro.
 
 /**
- * Adapter that creates a CUP {@link Scanner} from a list of pre-existing CUP
- * {@link Symbol}s.
+ * Adapter that creates a CUP {@link Scanner} from a list of pre-existing CUP {@link Symbol}s.
  * <p>
- * Enables separation of the lexing phase from the parsing phase by storing
- * lexed tokens in a format a CUP parser can use later.
+ * Enables separation of the lexing phase from the parsing phase by storing lexed tokens in a format
+ * a CUP parser can use later.
  */
 public class BufferedScanner implements Scanner {
 
     private final Iterator<Symbol> iterator;
 
     /**
-     * Returns a new {@code BufferedScanner} that draws symbols from the
-     * provided list.
+     * Returns a new {@code BufferedScanner} that draws symbols from the provided list.
      *
      * @param tokens A list of {@link Symbol}s. Cannot be null.
      */
@@ -29,8 +27,7 @@ public class BufferedScanner implements Scanner {
     }
 
     /**
-     * @return The next {@link Symbol} in the list, or EOF (Symbol with ID 0) if
-     * the list is empty.
+     * @return The next {@link Symbol} in the list, or EOF (Symbol with ID 0) if the list is empty.
      */
     @Override
     public Symbol next_token() {

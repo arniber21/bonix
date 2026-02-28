@@ -1,0 +1,4 @@
+main(args:int[][]) {
+  while (1) {
+  }
+}

@@ -1,17 +1,21 @@
 {
   "_type": "Program",
   "useStatements": [],
-  "definitions": [
+  "defsAndDecls": [
     {
       "_type": "FunctionDefinition",
       "name": "foo",
       "parameters": [],
       "returnTypes": [
         {
-          "_type": "BoolType"
+          "_type": "BoolType",
+          "line": 1,
+          "column": 8
         },
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 1,
+          "column": 14
         }
       ],
       "body": {
@@ -24,8 +28,13 @@
                 "_type": "DeclarationTarget",
                 "name": "expr",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 2,
+                  "column": 11
+                },
+                "global": false,
+                "line": 2,
+                "column": 5
               }
             ],
             "value": [
@@ -33,7 +42,9 @@
                 "_type": "ArithmeticBinaryOperation",
                 "left": {
                   "_type": "IntLiteral",
-                  "value": 1
+                  "value": 1,
+                  "line": 2,
+                  "column": 17
                 },
                 "op": "MINUS",
                 "right": {
@@ -44,13 +55,19 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "IntLiteral",
-                        "value": 2
+                        "value": 2,
+                        "line": 2,
+                        "column": 21
                       },
                       "op": "TIMES",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 3
-                      }
+                        "value": 3,
+                        "line": 2,
+                        "column": 25
+                      },
+                      "line": 2,
+                      "column": 21
                     },
                     "op": "TIMES",
                     "right": {
@@ -58,18 +75,32 @@
                       "op": "MINUS",
                       "operand": {
                         "_type": "IntLiteral",
-                        "value": 4
-                      }
-                    }
+                        "value": 4,
+                        "line": 2,
+                        "column": 30
+                      },
+                      "line": 2,
+                      "column": 29
+                    },
+                    "line": 2,
+                    "column": 21
                   },
                   "op": "TIMES",
                   "right": {
                     "_type": "IntLiteral",
-                    "value": 5
-                  }
-                }
+                    "value": 5,
+                    "line": 3,
+                    "column": 5
+                  },
+                  "line": 2,
+                  "column": 21
+                },
+                "line": 2,
+                "column": 17
               }
-            ]
+            ],
+            "line": 2,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -78,8 +109,13 @@
                 "_type": "DeclarationTarget",
                 "name": "pred",
                 "type": {
-                  "_type": "BoolType"
-                }
+                  "_type": "BoolType",
+                  "line": 3,
+                  "column": 12
+                },
+                "global": false,
+                "line": 3,
+                "column": 6
               }
             ],
             "value": [
@@ -89,21 +125,33 @@
                   "_type": "BooleanBinaryOperation",
                   "left": {
                     "_type": "BoolLiteral",
-                    "value": true
+                    "value": true,
+                    "line": 3,
+                    "column": 19
                   },
                   "op": "AND",
                   "right": {
                     "_type": "BoolLiteral",
-                    "value": true
-                  }
+                    "value": true,
+                    "line": 3,
+                    "column": 26
+                  },
+                  "line": 3,
+                  "column": 19
                 },
                 "op": "OR",
                 "right": {
                   "_type": "BoolLiteral",
-                  "value": false
-                }
+                  "value": false,
+                  "line": 3,
+                  "column": 33
+                },
+                "line": 3,
+                "column": 19
               }
-            ]
+            ],
+            "line": 3,
+            "column": 6
           },
           {
             "_type": "IfElseStatement",
@@ -111,24 +159,34 @@
               "_type": "ComparisonOperation",
               "left": {
                 "_type": "VariableIdentifier",
-                "name": "expr"
+                "name": "expr",
+                "line": 4,
+                "column": 9
               },
               "op": "LESS_THAN_OR_EQUAL",
               "right": {
                 "_type": "IntLiteral",
-                "value": 47
-              }
+                "value": 47,
+                "line": 4,
+                "column": 17
+              },
+              "line": 4,
+              "column": 9
             },
             "ifBody": {
               "_type": "Block",
-              "statements": []
+              "statements": [],
+              "line": 4,
+              "column": 21
             },
             "elseBody": {
               "_type": "Assignment",
               "targets": [
                 {
                   "_type": "IdentifierTarget",
-                  "name": "pred"
+                  "name": "pred",
+                  "line": 5,
+                  "column": 10
                 }
               ],
               "value": [
@@ -137,17 +195,27 @@
                   "op": "NOT",
                   "operand": {
                     "_type": "VariableIdentifier",
-                    "name": "pred"
-                  }
+                    "name": "pred",
+                    "line": 5,
+                    "column": 18
+                  },
+                  "line": 5,
+                  "column": 18
                 }
-              ]
-            }
+              ],
+              "line": 5,
+              "column": 10
+            },
+            "line": 4,
+            "column": 9
           },
           {
             "_type": "IfStatement",
             "condition": {
               "_type": "VariableIdentifier",
-              "name": "pred"
+              "name": "pred",
+              "line": 6,
+              "column": 9
             },
             "body": {
               "_type": "Block",
@@ -157,35 +225,55 @@
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "expr"
+                      "name": "expr",
+                      "line": 6,
+                      "column": 17
                     }
                   ],
                   "value": [
                     {
                       "_type": "IntLiteral",
-                      "value": 59
+                      "value": 59,
+                      "line": 6,
+                      "column": 24
                     }
-                  ]
+                  ],
+                  "line": 6,
+                  "column": 17
                 }
-              ]
-            }
+              ],
+              "line": 6,
+              "column": 15
+            },
+            "line": 6,
+            "column": 9
           },
           {
             "_type": "ReturnStatement",
             "values": [
               {
                 "_type": "VariableIdentifier",
-                "name": "pred"
+                "name": "pred",
+                "line": 7,
+                "column": 12
               },
               {
                 "_type": "VariableIdentifier",
-                "name": "expr"
+                "name": "expr",
+                "line": 7,
+                "column": 18
               }
-            ]
+            ],
+            "line": 7,
+            "column": 5
           }
-        ]
+        ],
+        "line": 1,
+        "column": 18
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 1,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -199,23 +287,34 @@
             "_type": "Assignment",
             "targets": [
               {
-                "_type": "UnderscoreTarget"
+                "_type": "UnderscoreTarget",
+                "line": 10,
+                "column": 5
               },
               {
                 "_type": "DeclarationTarget",
                 "name": "i",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 10,
+                  "column": 11
+                },
+                "global": false,
+                "line": 10,
+                "column": 8
               }
             ],
             "value": [
               {
                 "_type": "FunctionCall",
                 "name": "foo",
-                "arguments": []
+                "arguments": [],
+                "line": 10,
+                "column": 17
               }
-            ]
+            ],
+            "line": 10,
+            "column": 5
           },
           {
             "_type": "VariableDeclaration",
@@ -228,18 +327,31 @@
                   "baseType": {
                     "_type": "ArrayType",
                     "baseType": {
-                      "_type": "IntType"
+                      "_type": "IntType",
+                      "line": 11,
+                      "column": 8
                     },
-                    "size": null
+                    "size": null,
+                    "line": 11,
+                    "column": 8
                   },
                   "size": {
                     "_type": "VariableIdentifier",
-                    "name": "i"
-                  }
-                }
+                    "name": "i",
+                    "line": 11,
+                    "column": 12
+                  },
+                  "line": 11,
+                  "column": 8
+                },
+                "global": false,
+                "line": 11,
+                "column": 5
               }
             ],
-            "initializer": null
+            "initializer": null,
+            "line": 11,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -248,12 +360,18 @@
                 "_type": "ArrayAccessTarget",
                 "array": {
                   "_type": "VariableIdentifier",
-                  "name": "b"
+                  "name": "b",
+                  "line": 12,
+                  "column": 5
                 },
                 "index": {
                   "_type": "IntLiteral",
-                  "value": 0
-                }
+                  "value": 0,
+                  "line": 12,
+                  "column": 7
+                },
+                "line": 12,
+                "column": 5
               }
             ],
             "value": [
@@ -262,19 +380,33 @@
                 "elements": [
                   {
                     "_type": "IntLiteral",
-                    "value": 1
+                    "value": 1,
+                    "line": 12,
+                    "column": 13
                   },
                   {
                     "_type": "IntLiteral",
-                    "value": 0
+                    "value": 0,
+                    "line": 12,
+                    "column": 16
                   }
-                ]
+                ],
+                "line": 12,
+                "column": 12
               }
-            ]
+            ],
+            "line": 12,
+            "column": 5
           }
-        ]
+        ],
+        "line": 9,
+        "column": 7
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 9,
+      "column": 1
     }
-  ]
+  ],
+  "line": 1,
+  "column": 1
 }

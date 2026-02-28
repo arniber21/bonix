@@ -3,10 +3,12 @@
   "useStatements": [
     {
       "_type": "UseStatement",
-      "moduleName": "io"
+      "moduleName": "io",
+      "line": 2,
+      "column": 5
     }
   ],
-  "definitions": [
+  "defsAndDecls": [
     {
       "_type": "FunctionDefinition",
       "name": "sumArray",
@@ -17,15 +19,23 @@
           "type": {
             "_type": "ArrayType",
             "baseType": {
-              "_type": "IntType"
+              "_type": "IntType",
+              "line": 4,
+              "column": 15
             },
-            "size": null
-          }
+            "size": null,
+            "line": 4,
+            "column": 15
+          },
+          "line": 4,
+          "column": 10
         }
       ],
       "returnTypes": [
         {
-          "_type": "IntType"
+          "_type": "IntType",
+          "line": 4,
+          "column": 23
         }
       ],
       "body": {
@@ -38,16 +48,25 @@
                 "_type": "DeclarationTarget",
                 "name": "sum",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 5,
+                  "column": 10
+                },
+                "global": false,
+                "line": 5,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 5,
+                "column": 16
               }
-            ]
+            ],
+            "line": 5,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -56,16 +75,25 @@
                 "_type": "DeclarationTarget",
                 "name": "i",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 6,
+                  "column": 8
+                },
+                "global": false,
+                "line": 6,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "IntLiteral",
-                "value": 0
+                "value": 0,
+                "line": 6,
+                "column": 14
               }
-            ]
+            ],
+            "line": 6,
+            "column": 5
           },
           {
             "_type": "WhileStatement",
@@ -73,16 +101,24 @@
               "_type": "ComparisonOperation",
               "left": {
                 "_type": "VariableIdentifier",
-                "name": "i"
+                "name": "i",
+                "line": 7,
+                "column": 12
               },
               "op": "LESS_THAN",
               "right": {
                 "_type": "LengthExpression",
                 "array": {
                   "_type": "VariableIdentifier",
-                  "name": "arr"
-                }
-              }
+                  "name": "arr",
+                  "line": 7,
+                  "column": 23
+                },
+                "line": 7,
+                "column": 16
+              },
+              "line": 7,
+              "column": 12
             },
             "body": {
               "_type": "Block",
@@ -92,7 +128,9 @@
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "sum"
+                      "name": "sum",
+                      "line": 8,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -100,29 +138,43 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "VariableIdentifier",
-                        "name": "sum"
+                        "name": "sum",
+                        "line": 8,
+                        "column": 15
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "ArrayAccess",
                         "array": {
                           "_type": "VariableIdentifier",
-                          "name": "arr"
+                          "name": "arr",
+                          "line": 8,
+                          "column": 21
                         },
                         "index": {
                           "_type": "VariableIdentifier",
-                          "name": "i"
-                        }
-                      }
+                          "name": "i",
+                          "line": 8,
+                          "column": 25
+                        },
+                        "line": 8,
+                        "column": 21
+                      },
+                      "line": 8,
+                      "column": 15
                     }
-                  ]
+                  ],
+                  "line": 8,
+                  "column": 9
                 },
                 {
                   "_type": "Assignment",
                   "targets": [
                     {
                       "_type": "IdentifierTarget",
-                      "name": "i"
+                      "name": "i",
+                      "line": 9,
+                      "column": 9
                     }
                   ],
                   "value": [
@@ -130,31 +182,51 @@
                       "_type": "ArithmeticBinaryOperation",
                       "left": {
                         "_type": "VariableIdentifier",
-                        "name": "i"
+                        "name": "i",
+                        "line": 9,
+                        "column": 13
                       },
                       "op": "PLUS",
                       "right": {
                         "_type": "IntLiteral",
-                        "value": 1
-                      }
+                        "value": 1,
+                        "line": 9,
+                        "column": 17
+                      },
+                      "line": 9,
+                      "column": 13
                     }
-                  ]
+                  ],
+                  "line": 9,
+                  "column": 9
                 }
-              ]
-            }
+              ],
+              "line": 7,
+              "column": 29
+            },
+            "line": 7,
+            "column": 12
           },
           {
             "_type": "ReturnStatement",
             "values": [
               {
                 "_type": "VariableIdentifier",
-                "name": "sum"
+                "name": "sum",
+                "line": 11,
+                "column": 12
               }
-            ]
+            ],
+            "line": 11,
+            "column": 5
           }
-        ]
+        ],
+        "line": 4,
+        "column": 27
       },
-      "isProcedure": false
+      "isProcedure": false,
+      "line": 4,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -168,12 +240,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 14,
+                "column": 12
               },
-              "size": null
+              "size": null,
+              "line": 14,
+              "column": 12
             },
-            "size": null
-          }
+            "size": null,
+            "line": 14,
+            "column": 12
+          },
+          "line": 14,
+          "column": 6
         }
       ],
       "returnTypes": [],
@@ -189,10 +269,17 @@
                 "type": {
                   "_type": "ArrayType",
                   "baseType": {
-                    "_type": "IntType"
+                    "_type": "IntType",
+                    "line": 15,
+                    "column": 14
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 15,
+                  "column": 14
+                },
+                "global": false,
+                "line": 15,
+                "column": 5
               }
             ],
             "value": [
@@ -201,27 +288,41 @@
                 "elements": [
                   {
                     "_type": "IntLiteral",
-                    "value": 1
+                    "value": 1,
+                    "line": 15,
+                    "column": 23
                   },
                   {
                     "_type": "IntLiteral",
-                    "value": 2
+                    "value": 2,
+                    "line": 15,
+                    "column": 26
                   },
                   {
                     "_type": "IntLiteral",
-                    "value": 3
+                    "value": 3,
+                    "line": 15,
+                    "column": 29
                   },
                   {
                     "_type": "IntLiteral",
-                    "value": 4
+                    "value": 4,
+                    "line": 15,
+                    "column": 32
                   },
                   {
                     "_type": "IntLiteral",
-                    "value": 5
+                    "value": 5,
+                    "line": 15,
+                    "column": 35
                   }
-                ]
+                ],
+                "line": 15,
+                "column": 22
               }
-            ]
+            ],
+            "line": 15,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -230,8 +331,13 @@
                 "_type": "DeclarationTarget",
                 "name": "total",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 16,
+                  "column": 12
+                },
+                "global": false,
+                "line": 16,
+                "column": 5
               }
             ],
             "value": [
@@ -241,11 +347,17 @@
                 "arguments": [
                   {
                     "_type": "VariableIdentifier",
-                    "name": "numbers"
+                    "name": "numbers",
+                    "line": 16,
+                    "column": 27
                   }
-                ]
+                ],
+                "line": 16,
+                "column": 18
               }
-            ]
+            ],
+            "line": 16,
+            "column": 5
           },
           {
             "_type": "ProcedureCall",
@@ -255,7 +367,9 @@
                 "_type": "ArithmeticBinaryOperation",
                 "left": {
                   "_type": "StringLiteral",
-                  "value": "Sum: "
+                  "value": "Sum: ",
+                  "line": 17,
+                  "column": 13
                 },
                 "op": "PLUS",
                 "right": {
@@ -264,16 +378,30 @@
                   "arguments": [
                     {
                       "_type": "VariableIdentifier",
-                      "name": "total"
+                      "name": "total",
+                      "line": 17,
+                      "column": 34
                     }
-                  ]
-                }
+                  ],
+                  "line": 17,
+                  "column": 23
+                },
+                "line": 17,
+                "column": 13
               }
-            ]
+            ],
+            "line": 17,
+            "column": 5
           }
-        ]
+        ],
+        "line": 14,
+        "column": 21
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 14,
+      "column": 1
     }
-  ]
+  ],
+  "line": 2,
+  "column": 5
 }

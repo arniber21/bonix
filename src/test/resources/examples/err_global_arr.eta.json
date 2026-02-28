@@ -1,0 +1,102 @@
+{
+  "_type": "Program",
+  "useStatements": [
+    {
+      "_type": "UseStatement",
+      "moduleName": "io",
+      "line": 2,
+      "column": 5
+    }
+  ],
+  "defsAndDecls": [
+    {
+      "_type": "Assignment",
+      "targets": [
+        {
+          "_type": "DeclarationTarget",
+          "name": "a",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType",
+              "line": 4,
+              "column": 3
+            },
+            "size": null,
+            "line": 4,
+            "column": 3
+          },
+          "global": true,
+          "line": 4,
+          "column": 1
+        }
+      ],
+      "value": [
+        {
+          "_type": "ArrayLiteral",
+          "elements": [],
+          "line": 4,
+          "column": 11
+        }
+      ],
+      "line": 4,
+      "column": 1
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType",
+                "line": 5,
+                "column": 12
+              },
+              "size": null,
+              "line": 5,
+              "column": 12
+            },
+            "size": null,
+            "line": 5,
+            "column": 12
+          },
+          "line": 5,
+          "column": 6
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "ProcedureCall",
+            "name": "println",
+            "arguments": [
+              {
+                "_type": "StringLiteral",
+                "value": "Hello, Bo Nix!",
+                "line": 6,
+                "column": 13
+              }
+            ],
+            "line": 6,
+            "column": 5
+          }
+        ],
+        "line": 5,
+        "column": 21
+      },
+      "isProcedure": true,
+      "line": 5,
+      "column": 1
+    }
+  ],
+  "line": 2,
+  "column": 5
+}

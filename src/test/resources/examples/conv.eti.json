@@ -1,0 +1,76 @@
+{
+  "_type": "Interface",
+  "methodSignatures": [
+    {
+      "_type": "MethodSignature",
+      "name": "parseInt",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "str",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType",
+              "line": 5,
+              "column": 15
+            },
+            "size": null,
+            "line": 5,
+            "column": 15
+          },
+          "line": 5,
+          "column": 10
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "IntType",
+          "line": 5,
+          "column": 23
+        },
+        {
+          "_type": "BoolType",
+          "line": 5,
+          "column": 28
+        }
+      ],
+      "line": 5,
+      "column": 1
+    },
+    {
+      "_type": "MethodSignature",
+      "name": "unparseInt",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "n",
+          "type": {
+            "_type": "IntType",
+            "line": 9,
+            "column": 15
+          },
+          "line": 9,
+          "column": 12
+        }
+      ],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "IntType",
+            "line": 9,
+            "column": 21
+          },
+          "size": null,
+          "line": 9,
+          "column": 21
+        }
+      ],
+      "line": 9,
+      "column": 1
+    }
+  ],
+  "line": 5,
+  "column": 1
+}

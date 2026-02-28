@@ -1,0 +1,107 @@
+{
+  "_type": "Interface",
+  "methodSignatures": [
+    {
+      "_type": "MethodSignature",
+      "name": "print",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "str",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType",
+              "line": 3,
+              "column": 12
+            },
+            "size": null,
+            "line": 3,
+            "column": 12
+          },
+          "line": 3,
+          "column": 7
+        }
+      ],
+      "returnTypes": [],
+      "line": 3,
+      "column": 1
+    },
+    {
+      "_type": "MethodSignature",
+      "name": "println",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "str",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "IntType",
+              "line": 4,
+              "column": 14
+            },
+            "size": null,
+            "line": 4,
+            "column": 14
+          },
+          "line": 4,
+          "column": 9
+        }
+      ],
+      "returnTypes": [],
+      "line": 4,
+      "column": 1
+    },
+    {
+      "_type": "MethodSignature",
+      "name": "readln",
+      "parameters": [],
+      "returnTypes": [
+        {
+          "_type": "ArrayType",
+          "baseType": {
+            "_type": "IntType",
+            "line": 5,
+            "column": 12
+          },
+          "size": null,
+          "line": 5,
+          "column": 12
+        }
+      ],
+      "line": 5,
+      "column": 1
+    },
+    {
+      "_type": "MethodSignature",
+      "name": "getchar",
+      "parameters": [],
+      "returnTypes": [
+        {
+          "_type": "IntType",
+          "line": 6,
+          "column": 13
+        }
+      ],
+      "line": 6,
+      "column": 1
+    },
+    {
+      "_type": "MethodSignature",
+      "name": "eof",
+      "parameters": [],
+      "returnTypes": [
+        {
+          "_type": "BoolType",
+          "line": 8,
+          "column": 9
+        }
+      ],
+      "line": 8,
+      "column": 1
+    }
+  ],
+  "line": 3,
+  "column": 1
+}

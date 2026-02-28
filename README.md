@@ -51,13 +51,13 @@ Ensure that you have Docker installed with the Docker Daemon running.
 
 To run the test harness from inside the Docker image, run from the **project root**:
 
-`./eth/eth -compilerpath . eth/tests/pa2/ethScript -v 9`
+`./eth/eth -compilerpath . eth/tests/pa3/ethScript -v 9`
 
 ## Design Documents
 
 - [PA1 Design Doc](docs/pa1.md)
-- [PA2 Design Doc](overview.md)
-- ~~[PA3 Design Doc](docs/dd3.md)~~
+- [PA2 Design Doc](docs/pa2.md)
+- [PA3 Design Doc](overview.md)
 - ~~[PA4 Design Doc](docs/dd4.md)~~
 - ~~[PA5 Design Doc](docs/dd5.md)~~
 - ~~[PA6 Design Doc](docs/dd6.md)~~

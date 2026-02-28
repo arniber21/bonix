@@ -1,0 +1,8 @@
+a:int = f()
+
+f():int {
+    return 1
+}
+
+main(args:int[][]) {
+}

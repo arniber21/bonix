@@ -81,7 +81,7 @@ public class LexingTests {
         assertEquals(0, exitCode, "CLI should return success exit code");
         String sourceFileName = testCase.getLeft().getFileName().toString();
         String baseName = sourceFileName.substring(0, sourceFileName.lastIndexOf('.'));
-        Path outputFile = tempDir.resolve(baseName + ".lexed");
+        Path outputFile = expectedDiagnosticPath(tempDir, testCase.getLeft(), baseName + ".lexed");
 
         // Verify output file was created
         assertTrue(Files.exists(outputFile));
@@ -115,5 +115,17 @@ public class LexingTests {
                         }
                     });
         }
+    }
+
+    private static Path expectedDiagnosticPath(Path diagnosticDir, Path sourcePath, String fileName) {
+        Path parent = sourcePath.getParent();
+        if (parent == null) {
+            return diagnosticDir.resolve(fileName);
+        }
+        if (parent.isAbsolute()) {
+            Path root = parent.getRoot();
+            parent = root == null ? parent : root.relativize(parent);
+        }
+        return diagnosticDir.resolve(parent).resolve(fileName);
     }
 }

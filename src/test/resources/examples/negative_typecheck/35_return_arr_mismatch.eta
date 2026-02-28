@@ -1,0 +1,7 @@
+f(b:int[][]): int[] {
+    return b
+}
+
+main(args:int[][]) {
+  a:int[] = f()
+}

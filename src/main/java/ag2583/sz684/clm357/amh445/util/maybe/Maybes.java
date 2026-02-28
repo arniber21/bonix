@@ -1,6 +1,11 @@
 package ag2583.sz684.clm357.amh445.util.maybe;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -32,6 +37,7 @@ public class Maybes {
     }
 
     public static final class None<T> implements Maybe<T> {
+
         private None() { // Use Maybe.none() instead
         }
 
@@ -175,6 +181,7 @@ public class Maybes {
     }
 
     public record Some<T>(T value) implements Maybe<T> {
+
         @Override
         public boolean isPresent() {
             return true;
@@ -235,7 +242,9 @@ public class Maybes {
                 boolean yielded = false;
 
                 public T next() {
-                    if (yielded) throw new NoSuchElementException();
+                    if (yielded) {
+                        throw new NoSuchElementException();
+                    }
                     yielded = true;
                     return value;
                 }
@@ -271,7 +280,9 @@ public class Maybes {
         @Override
         public boolean containsAll(Collection<?> c) {
             for (Object o : c) {
-                if (!contains(o)) return false;
+                if (!contains(o)) {
+                    return false;
+                }
             }
             return true;
         }

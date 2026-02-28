@@ -1,0 +1,10 @@
+pair(): int, int {
+  return 1, 2
+}
+
+main(args:int[][]) {
+  a:int = 0
+  b:int = 0
+  c:int = 0
+  a, b, c = pair()
+}

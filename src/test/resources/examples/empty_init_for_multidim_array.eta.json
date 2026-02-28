@@ -1,0 +1,497 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "defsAndDecls": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType",
+                "line": 1,
+                "column": 11
+              },
+              "size": null,
+              "line": 1,
+              "column": 11
+            },
+            "size": null,
+            "line": 1,
+            "column": 11
+          },
+          "line": 1,
+          "column": 6
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "a",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "ArrayType",
+                      "baseType": {
+                        "_type": "ArrayType",
+                        "baseType": {
+                          "_type": "ArrayType",
+                          "baseType": {
+                            "_type": "IntType",
+                            "line": 2,
+                            "column": 7
+                          },
+                          "size": null,
+                          "line": 2,
+                          "column": 7
+                        },
+                        "size": null,
+                        "line": 2,
+                        "column": 7
+                      },
+                      "size": null,
+                      "line": 2,
+                      "column": 7
+                    },
+                    "size": null,
+                    "line": 2,
+                    "column": 7
+                  },
+                  "size": null,
+                  "line": 2,
+                  "column": 7
+                },
+                "global": false,
+                "line": 2,
+                "column": 5
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArrayLiteral",
+                "elements": [],
+                "line": 2,
+                "column": 23
+              }
+            ],
+            "line": 2,
+            "column": 5
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "b",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "ArrayType",
+                      "baseType": {
+                        "_type": "ArrayType",
+                        "baseType": {
+                          "_type": "ArrayType",
+                          "baseType": {
+                            "_type": "IntType",
+                            "line": 3,
+                            "column": 7
+                          },
+                          "size": null,
+                          "line": 3,
+                          "column": 7
+                        },
+                        "size": null,
+                        "line": 3,
+                        "column": 7
+                      },
+                      "size": null,
+                      "line": 3,
+                      "column": 7
+                    },
+                    "size": null,
+                    "line": 3,
+                    "column": 7
+                  },
+                  "size": null,
+                  "line": 3,
+                  "column": 7
+                },
+                "global": false,
+                "line": 3,
+                "column": 5
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArrayLiteral",
+                "elements": [
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [],
+                    "line": 3,
+                    "column": 24
+                  },
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [],
+                    "line": 3,
+                    "column": 28
+                  }
+                ],
+                "line": 3,
+                "column": 23
+              }
+            ],
+            "line": 3,
+            "column": 5
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "c",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "IntType",
+                    "line": 4,
+                    "column": 7
+                  },
+                  "size": null,
+                  "line": 4,
+                  "column": 7
+                },
+                "global": false,
+                "line": 4,
+                "column": 5
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "ArrayLiteral",
+                  "elements": [],
+                  "line": 4,
+                  "column": 15
+                },
+                "op": "PLUS",
+                "right": {
+                  "_type": "ArrayLiteral",
+                  "elements": [
+                    {
+                      "_type": "IntLiteral",
+                      "value": 0,
+                      "line": 4,
+                      "column": 21
+                    },
+                    {
+                      "_type": "IntLiteral",
+                      "value": 1,
+                      "line": 4,
+                      "column": 24
+                    }
+                  ],
+                  "line": 4,
+                  "column": 20
+                },
+                "line": 4,
+                "column": 15
+              }
+            ],
+            "line": 4,
+            "column": 5
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "d",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType",
+                      "line": 5,
+                      "column": 7
+                    },
+                    "size": null,
+                    "line": 5,
+                    "column": 7
+                  },
+                  "size": null,
+                  "line": 5,
+                  "column": 7
+                },
+                "global": false,
+                "line": 5,
+                "column": 5
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "ArrayLiteral",
+                  "elements": [
+                    {
+                      "_type": "ArrayLiteral",
+                      "elements": [],
+                      "line": 5,
+                      "column": 18
+                    }
+                  ],
+                  "line": 5,
+                  "column": 17
+                },
+                "op": "PLUS",
+                "right": {
+                  "_type": "ArrayLiteral",
+                  "elements": [
+                    {
+                      "_type": "ArrayLiteral",
+                      "elements": [
+                        {
+                          "_type": "IntLiteral",
+                          "value": 0,
+                          "line": 5,
+                          "column": 26
+                        },
+                        {
+                          "_type": "IntLiteral",
+                          "value": 1,
+                          "line": 5,
+                          "column": 29
+                        }
+                      ],
+                      "line": 5,
+                      "column": 25
+                    },
+                    {
+                      "_type": "ArrayLiteral",
+                      "elements": [
+                        {
+                          "_type": "IntLiteral",
+                          "value": 0,
+                          "line": 5,
+                          "column": 34
+                        }
+                      ],
+                      "line": 5,
+                      "column": 33
+                    },
+                    {
+                      "_type": "ArrayLiteral",
+                      "elements": [
+                        {
+                          "_type": "IntLiteral",
+                          "value": 1,
+                          "line": 5,
+                          "column": 39
+                        }
+                      ],
+                      "line": 5,
+                      "column": 38
+                    },
+                    {
+                      "_type": "ArrayLiteral",
+                      "elements": [],
+                      "line": 5,
+                      "column": 43
+                    }
+                  ],
+                  "line": 5,
+                  "column": 24
+                },
+                "line": 5,
+                "column": 17
+              }
+            ],
+            "line": 5,
+            "column": 5
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "e",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "IntType",
+                      "line": 6,
+                      "column": 7
+                    },
+                    "size": null,
+                    "line": 6,
+                    "column": 7
+                  },
+                  "size": null,
+                  "line": 6,
+                  "column": 7
+                },
+                "global": false,
+                "line": 6,
+                "column": 5
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArrayLiteral",
+                "elements": [
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "_type": "IntLiteral",
+                        "value": 0,
+                        "line": 6,
+                        "column": 19
+                      }
+                    ],
+                    "line": 6,
+                    "column": 18
+                  },
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [],
+                    "line": 6,
+                    "column": 23
+                  },
+                  {
+                    "_type": "ArrayLiteral",
+                    "elements": [
+                      {
+                        "_type": "CharLiteral",
+                        "value": 51,
+                        "line": 6,
+                        "column": 28
+                      }
+                    ],
+                    "line": 6,
+                    "column": 27
+                  }
+                ],
+                "line": 6,
+                "column": 17
+              }
+            ],
+            "line": 6,
+            "column": 5
+          },
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "f",
+                "type": {
+                  "_type": "ArrayType",
+                  "baseType": {
+                    "_type": "ArrayType",
+                    "baseType": {
+                      "_type": "ArrayType",
+                      "baseType": {
+                        "_type": "ArrayType",
+                        "baseType": {
+                          "_type": "ArrayType",
+                          "baseType": {
+                            "_type": "IntType",
+                            "line": 7,
+                            "column": 7
+                          },
+                          "size": null,
+                          "line": 7,
+                          "column": 7
+                        },
+                        "size": null,
+                        "line": 7,
+                        "column": 7
+                      },
+                      "size": null,
+                      "line": 7,
+                      "column": 7
+                    },
+                    "size": null,
+                    "line": 7,
+                    "column": 7
+                  },
+                  "size": null,
+                  "line": 7,
+                  "column": 7
+                },
+                "global": false,
+                "line": 7,
+                "column": 5
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArithmeticBinaryOperation",
+                "left": {
+                  "_type": "ArrayLiteral",
+                  "elements": [],
+                  "line": 7,
+                  "column": 23
+                },
+                "op": "PLUS",
+                "right": {
+                  "_type": "ArrayLiteral",
+                  "elements": [
+                    {
+                      "_type": "ArrayLiteral",
+                      "elements": [],
+                      "line": 7,
+                      "column": 29
+                    },
+                    {
+                      "_type": "ArrayLiteral",
+                      "elements": [],
+                      "line": 7,
+                      "column": 33
+                    }
+                  ],
+                  "line": 7,
+                  "column": 28
+                },
+                "line": 7,
+                "column": 23
+              }
+            ],
+            "line": 7,
+            "column": 5
+          }
+        ],
+        "line": 1,
+        "column": 20
+      },
+      "isProcedure": true,
+      "line": 1,
+      "column": 1
+    }
+  ],
+  "line": 1,
+  "column": 1
+}

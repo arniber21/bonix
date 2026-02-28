@@ -1,0 +1,10 @@
+f(): int {
+    if (true) {
+        return "" }
+    else {
+        return 0 }
+}
+
+main(args:int[][]) {
+  a:int = f()
+}

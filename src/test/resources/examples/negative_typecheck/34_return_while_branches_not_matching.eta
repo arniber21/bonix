@@ -1,0 +1,10 @@
+f(): int {
+    while (false) {
+        return "" 
+    }
+    return 0
+}
+
+main(args:int[][]) {
+  a:int = f()
+}

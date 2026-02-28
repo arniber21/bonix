@@ -30,11 +30,12 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.ObjectStreamClass;
 import java.io.Serializable;
-import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Set;
 import java.util.TreeSet;
@@ -45,6 +46,7 @@ import java.util.TreeSet;
  * used.
  */
 public class SerialVersionUID implements Serializable {
+
     private static final long serialVersionUID = generate();
 
     public static long generate() {
@@ -62,7 +64,7 @@ public class SerialVersionUID implements Serializable {
             MessageDigest md = MessageDigest.getInstance("MD5");
 
             // Add class name to hash.
-            byte[] className = clazz.getName().getBytes("UTF-8");
+            byte[] className = clazz.getName().getBytes(StandardCharsets.UTF_8);
             md.update(className);
 
             // Add super class's UID to hash.
@@ -82,35 +84,39 @@ public class SerialVersionUID implements Serializable {
             boolean serializable = false;
             boolean externalizable = false;
             for (Class<?> iface : interfaces) {
-                if (!serializable && iface.equals(Serializable.class)) serializable = true;
-                if (!externalizable && iface.equals(Externalizable.class)) externalizable = true;
+                if (!serializable && iface.equals(Serializable.class)) {
+                    serializable = true;
+                }
+                if (!externalizable && iface.equals(Externalizable.class)) {
+                    externalizable = true;
+                }
             }
             md.update((byte) (serializable ? 1 : 0));
             md.update((byte) (externalizable ? 1 : 0));
 
             // Go through fields in alphabetical order.
             Set<Field> fields =
-                    new TreeSet<>(
-                            new Comparator<Field>() {
-                                @Override
-                                public int compare(Field f1, Field f2) {
-                                    return f1.getName().compareTo(f2.getName());
-                                }
-                            });
-            for (Field field : clazz.getDeclaredFields()) {
-                fields.add(field);
-            }
+                new TreeSet<>(
+                    new Comparator<Field>() {
+                        @Override
+                        public int compare(Field f1, Field f2) {
+                            return f1.getName().compareTo(f2.getName());
+                        }
+                    });
+            Collections.addAll(fields, clazz.getDeclaredFields());
             for (Field field : fields) {
                 int modifiers = field.getModifiers();
-                if (Modifier.isStatic(modifiers) || Modifier.isTransient(modifiers)) continue;
+                if (Modifier.isStatic(modifiers) || Modifier.isTransient(modifiers)) {
+                    continue;
+                }
 
                 // Add field name to hash.
-                md.update(field.getName().getBytes("UTF-8"));
+                md.update(field.getName().getBytes(StandardCharsets.UTF_8));
 
                 // Add field type (if primitive) to hash.
                 Class<?> fieldType = field.getClass();
                 if (fieldType.isPrimitive()) {
-                    md.update(fieldType.getName().getBytes("UTF-8"));
+                    md.update(fieldType.getName().getBytes(StandardCharsets.UTF_8));
                 }
             }
 
@@ -125,9 +131,9 @@ public class SerialVersionUID implements Serializable {
                     md.update(getBytes(ver));
                 } catch (NoSuchFieldException e) {
                     throw new Error(
-                            clazz
-                                    + " defines writeObject(ObjectOutputStream) "
-                                    + "but not writeObjectVersionUID");
+                        clazz
+                            + " defines writeObject(ObjectOutputStream) "
+                            + "but not writeObjectVersionUID");
                 } catch (IllegalAccessException e) {
                     throw new Error(e);
                 }
@@ -142,9 +148,9 @@ public class SerialVersionUID implements Serializable {
                     md.update(getBytes(ver));
                 } catch (NoSuchFieldException e) {
                     throw new Error(
-                            clazz
-                                    + " defines readObject(ObjectInputStream) "
-                                    + "but not readObjectVersionUID");
+                        clazz
+                            + " defines readObject(ObjectInputStream) "
+                            + "but not readObjectVersionUID");
                 } catch (IllegalAccessException e) {
                     throw new Error(e);
                 }
@@ -159,7 +165,7 @@ public class SerialVersionUID implements Serializable {
                     md.update(getBytes(ver));
                 } catch (NoSuchFieldException e) {
                     throw new Error(
-                            clazz + " defines writeReplace() " + "but not writeReplaceVersionUID");
+                        clazz + " defines writeReplace() " + "but not writeReplaceVersionUID");
                 } catch (IllegalAccessException e) {
                     throw new Error(e);
                 }
@@ -174,7 +180,7 @@ public class SerialVersionUID implements Serializable {
                     md.update(getBytes(ver));
                 } catch (NoSuchFieldException e) {
                     throw new Error(
-                            clazz + " defines readResolve() " + "but not readResolveVersionUID");
+                        clazz + " defines readResolve() " + "but not readResolveVersionUID");
                 } catch (IllegalAccessException e) {
                     throw new Error(e);
                 }
@@ -184,23 +190,24 @@ public class SerialVersionUID implements Serializable {
             byte[] md5 = md.digest();
             return longAt(md5, 0) ^ longAt(md5, 8);
         } catch (NoSuchAlgorithmException
-                | UnsupportedEncodingException
-                | SecurityException
-                | IllegalArgumentException e) {
+                 | SecurityException
+                 | IllegalArgumentException e) {
             throw new Error(e);
         }
     }
 
-    /** Returns the long that starts at the given position in the given byte array. */
+    /**
+     * Returns the long that starts at the given position in the given byte array.
+     */
     public static final long longAt(byte[] data, int pos) {
-        return (long) (data[pos + 0] & 0xff) << 56
-                | (long) (data[pos + 1] & 0xff) << 48
-                | (long) (data[pos + 2] & 0xff) << 40
-                | (long) (data[pos + 3] & 0xff) << 32
-                | (long) (data[pos + 4] & 0xff) << 24
-                | (long) (data[pos + 5] & 0xff) << 16
-                | (long) (data[pos + 6] & 0xff) << 8
-                | (long) (data[pos + 7] & 0xff) << 0;
+        return (long) (data[pos] & 0xff) << 56
+            | (long) (data[pos + 1] & 0xff) << 48
+            | (long) (data[pos + 2] & 0xff) << 40
+            | (long) (data[pos + 3] & 0xff) << 32
+            | (long) (data[pos + 4] & 0xff) << 24
+            | (long) (data[pos + 5] & 0xff) << 16
+            | (long) (data[pos + 6] & 0xff) << 8
+            | (long) (data[pos + 7] & 0xff) << 0;
     }
 
     public static final byte[] getBytes(long value) {

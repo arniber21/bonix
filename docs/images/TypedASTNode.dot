@@ -1,0 +1,175 @@
+digraph "TypedASTNode Hierarchy" {
+
+    // ── Layout: radial with TypedASTNode at center ─────
+    graph [size="16.66,16.66!", ratio=fill, dpi=300];
+    layout    = twopi;
+    root      = TypedASTNode;
+    fontname  = "JetBrains Mono";
+    fontsize  = 12;
+    ranksep   = 2.2;
+    overlap   = false;
+
+    // ── Default styles ──────────────────────────────────
+    node [fontname = "JetBrains Mono", fontsize = 8, shape = record,
+          margin = "0.06,0.03", style = filled];
+    edge [fontname = "JetBrains Mono", fontsize = 7,
+          dir = back, arrowtail = empty, color = "#9090B0"];
+
+    // ── Pastel palette ──────────────────────────────────
+    //   Interfaces  → #C5D0F0  (periwinkle)
+    //   Expr recs   → #F5D0E0  (pink)
+    //   Stmt recs   → #E0D0F5  (lavender)
+    //   Defn recs   → #E8D0F5  (orchid)
+    //   Target recs → #F5D0F0  (rose)
+    //   Other recs  → #D8D0F0  (lilac)
+
+    // ================================================================
+    //  ROOT (center of the diagram)
+    // ================================================================
+    TypedASTNode [fillcolor = "#C5D0F0", fontsize = 10,
+        label = "{ \<\<interface\>\>\nTypedASTNode |  }"];
+
+    // ================================================================
+    //  LEVEL-1 INTERFACES
+    // ================================================================
+    TypedExpression [fillcolor = "#C5D0F0",
+        label = "{ \<\<interface\>\>\nTypedExpression |  }"];
+    TypedStatement [fillcolor = "#C5D0F0",
+        label = "{ \<\<interface\>\>\nTypedStatement |  }"];
+    TypedDefinition [fillcolor = "#C5D0F0",
+        label = "{ \<\<interface\>\>\nTypedDefinition |  }"];
+    TypedAssignmentTarget [fillcolor = "#C5D0F0",
+        label = "{ \<\<interface\>\>\nTypedAssignmentTarget |  }"];
+
+    // ================================================================
+    //  EXPRESSION HIERARCHY
+    // ================================================================
+    TypedArithmeticBinaryOperation [fillcolor = "#F5D0E0",
+        label = "{ TypedArithmeticBinaryOperation | - left : TypedExpression\l- op : ArithmeticBinaryOperationType\l- right : TypedExpression\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedArithmeticUnaryOperation [fillcolor = "#F5D0E0",
+        label = "{ TypedArithmeticUnaryOperation | - operand : TypedExpression\l- op : ArithmeticUnaryOperationType\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedArrayAccess [fillcolor = "#F5D0E0",
+        label = "{ TypedArrayAccess | - array : TypedExpression\l- index : TypedExpression\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedArrayLiteral [fillcolor = "#F5D0E0",
+        label = "{ TypedArrayLiteral | - elements : List\<TypedExpression\>\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedBoolLiteral [fillcolor = "#F5D0E0",
+        label = "{ TypedBoolLiteral | - value : boolean\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedBooleanBinaryOperation [fillcolor = "#F5D0E0",
+        label = "{ TypedBooleanBinaryOperation | - left : TypedExpression\l- op : BooleanBinaryOperationType\l- right : TypedExpression\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedBooleanUnaryOperation [fillcolor = "#F5D0E0",
+        label = "{ TypedBooleanUnaryOperation | - op : BooleanUnaryOperationType\l- operand : TypedExpression\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedComparisonOperation [fillcolor = "#F5D0E0",
+        label = "{ TypedComparisonOperation | - left : TypedExpression\l- op : ComparisonOperationType\l- right : TypedExpression\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedFunctionCall [fillcolor = "#F5D0E0",
+        label = "{ TypedFunctionCall | - name : String\l- arguments : List\<TypedExpression\>\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedIntLiteral [fillcolor = "#F5D0E0",
+        label = "{ TypedIntLiteral | - value : long\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedLengthExpression [fillcolor = "#F5D0E0",
+        label = "{ TypedLengthExpression | - array : TypedExpression\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedCharLiteral [fillcolor = "#F5D0E0",
+        label = "{ TypedCharLiteral | - value : int\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedStringLiteral [fillcolor = "#F5D0E0",
+        label = "{ TypedStringLiteral | - value : String\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedVariableIdentifier [fillcolor = "#F5D0E0",
+        label = "{ TypedVariableIdentifier | - name : String\l- type : Type\l- line : int\l- column : int\l }"];
+
+    // ================================================================
+    //  STATEMENT HIERARCHY
+    // ================================================================
+    TypedAssignment [fillcolor = "#E0D0F5",
+        label = "{ TypedAssignment | - targets : List\<TypedAssignmentTarget\>\l- values : List\<TypedExpression\>\l- resultType : Type\l- line : int\l- column : int\l }"];
+    TypedBlock [fillcolor = "#E0D0F5",
+        label = "{ TypedBlock | - statements : List\<TypedStatement\>\l- resultType : Type\l- line : int\l- column : int\l }"];
+    TypedBreakStatement [fillcolor = "#E0D0F5",
+        label = "{ TypedBreakStatement | - resultType : Type\l- line : int\l- column : int\l }"];
+    TypedIfStatement [fillcolor = "#E0D0F5",
+        label = "{ TypedIfStatement | - condition : TypedExpression\l- body : TypedStatement\l- resultType : Type\l- line : int\l- column : int\l }"];
+    TypedIfElseStatement [fillcolor = "#E0D0F5",
+        label = "{ TypedIfElseStatement | - condition : TypedExpression\l- ifBody : TypedStatement\l- elseBody : TypedStatement\l- resultType : Type\l- line : int\l- column : int\l }"];
+    TypedWhileStatement [fillcolor = "#E0D0F5",
+        label = "{ TypedWhileStatement | - condition : TypedExpression\l- body : TypedStatement\l- resultType : Type\l- line : int\l- column : int\l }"];
+    TypedReturnStatement [fillcolor = "#E0D0F5",
+        label = "{ TypedReturnStatement | - values : List\<TypedExpression\>\l- resultType : Type\l- line : int\l- column : int\l }"];
+    TypedProcedureCall [fillcolor = "#E0D0F5",
+        label = "{ TypedProcedureCall | - name : String\l- arguments : List\<TypedExpression\>\l- resultType : Type\l- line : int\l- column : int\l }"];
+    TypedVariableDeclaration [fillcolor = "#E0D0F5",
+        label = "{ TypedVariableDeclaration | - declarators : List\<TypedVariableDeclarator\>\l- initializer : Maybe\<TypedExpression\>\l- resultType : Type\l- line : int\l- column : int\l }"];
+
+    // ================================================================
+    //  DEFINITION HIERARCHY
+    // ================================================================
+    TypedFunctionDefinition [fillcolor = "#E8D0F5",
+        label = "{ TypedFunctionDefinition | - name : String\l- parameters : List\<TypedParameter\>\l- returnTypes : List\<Type\>\l- body : TypedBlock\l- isProcedure : boolean\l- line : int\l- column : int\l }"];
+    TypedGlobalVariableDeclaration [fillcolor = "#E8D0F5",
+        label = "{ TypedGlobalVariableDeclaration | - name : String\l- type : Type\l- initializer : Maybe\<TypedExpression\>\l- line : int\l- column : int\l }"];
+
+    // ================================================================
+    //  ASSIGNMENT TARGET HIERARCHY
+    // ================================================================
+    TypedArrayAccessTarget [fillcolor = "#F5D0F0",
+        label = "{ TypedArrayAccessTarget | - array : TypedExpression\l- index : TypedExpression\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedDeclarationTarget [fillcolor = "#F5D0F0",
+        label = "{ TypedDeclarationTarget | - name : String\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedIdentifierTarget [fillcolor = "#F5D0F0",
+        label = "{ TypedIdentifierTarget | - name : String\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedUnderscoreTarget [fillcolor = "#F5D0F0",
+        label = "{ TypedUnderscoreTarget | - type : Type\l- line : int\l- column : int\l }"];
+
+    // ================================================================
+    //  STANDALONE TYPED AST NODES
+    // ================================================================
+    TypedProgram [fillcolor = "#D8D0F0",
+        label = "{ TypedProgram | - definitions : List\<TypedDefinition\>\l- line : int\l- column : int\l }"];
+    TypedParameter [fillcolor = "#D8D0F0",
+        label = "{ TypedParameter | - name : String\l- type : Type\l- line : int\l- column : int\l }"];
+    TypedVariableDeclarator [fillcolor = "#D8D0F0",
+        label = "{ TypedVariableDeclarator | - name : String\l- type : Type\l- line : int\l- column : int\l }"];
+
+    // ================================================================
+    //  EDGES — Ring 0→1: TypedASTNode → interfaces & standalone
+    // ================================================================
+    TypedASTNode -> TypedExpression       [style = solid];
+    TypedASTNode -> TypedStatement        [style = solid];
+    TypedASTNode -> TypedDefinition       [style = solid];
+    TypedASTNode -> TypedAssignmentTarget [style = solid];
+    TypedASTNode -> TypedProgram          [style = dashed];
+    TypedASTNode -> TypedParameter        [style = dashed];
+    TypedASTNode -> TypedVariableDeclarator [style = dashed];
+
+    // ── Ring 1→2: TypedExpression implementors ─────────
+    TypedExpression -> TypedArithmeticBinaryOperation [style = dashed];
+    TypedExpression -> TypedArithmeticUnaryOperation  [style = dashed];
+    TypedExpression -> TypedArrayAccess               [style = dashed];
+    TypedExpression -> TypedArrayLiteral              [style = dashed];
+    TypedExpression -> TypedBoolLiteral               [style = dashed];
+    TypedExpression -> TypedBooleanBinaryOperation    [style = dashed];
+    TypedExpression -> TypedBooleanUnaryOperation     [style = dashed];
+    TypedExpression -> TypedComparisonOperation       [style = dashed];
+    TypedExpression -> TypedFunctionCall              [style = dashed];
+    TypedExpression -> TypedIntLiteral                [style = dashed];
+    TypedExpression -> TypedLengthExpression          [style = dashed];
+    TypedExpression -> TypedCharLiteral               [style = dashed];
+    TypedExpression -> TypedStringLiteral             [style = dashed];
+    TypedExpression -> TypedVariableIdentifier        [style = dashed];
+
+    // ── Ring 1→2: TypedStatement implementors ──────────
+    TypedStatement -> TypedAssignment          [style = dashed];
+    TypedStatement -> TypedBlock               [style = dashed];
+    TypedStatement -> TypedBreakStatement      [style = dashed];
+    TypedStatement -> TypedIfStatement         [style = dashed];
+    TypedStatement -> TypedIfElseStatement     [style = dashed];
+    TypedStatement -> TypedWhileStatement      [style = dashed];
+    TypedStatement -> TypedReturnStatement     [style = dashed];
+    TypedStatement -> TypedProcedureCall       [style = dashed];
+    TypedStatement -> TypedVariableDeclaration [style = dashed];
+
+    // ── Ring 1→2: TypedDefinition implementors ─────────
+    TypedDefinition -> TypedFunctionDefinition        [style = dashed];
+    TypedDefinition -> TypedGlobalVariableDeclaration [style = dashed];
+
+    // ── Ring 1→2: TypedAssignmentTarget implementors ───
+    TypedAssignmentTarget -> TypedArrayAccessTarget [style = dashed];
+    TypedAssignmentTarget -> TypedDeclarationTarget [style = dashed];
+    TypedAssignmentTarget -> TypedIdentifierTarget  [style = dashed];
+    TypedAssignmentTarget -> TypedUnderscoreTarget  [style = dashed];
+}

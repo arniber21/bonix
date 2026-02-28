@@ -1,0 +1,8 @@
+a:int = 2
+b, c:int = 3, 4
+d:int, e:bool = 1, true
+i:int, j:bool;
+
+main(args:int[][]) {
+    f:int, g:bool, h:int;
+}

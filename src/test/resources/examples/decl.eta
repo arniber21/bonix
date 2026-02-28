@@ -1,0 +1,7 @@
+f():int[] {
+    return {}
+}
+
+main(args:int[][]) {
+    a:int, g:int[], h:bool = 1, f(), true
+}

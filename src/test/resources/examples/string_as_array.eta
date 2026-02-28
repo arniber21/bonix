@@ -1,0 +1,4 @@
+main(args: int[][]) {
+    a:int = "abcde"[0]
+    b:int[] = "wxy" + {'z' + 0}
+}

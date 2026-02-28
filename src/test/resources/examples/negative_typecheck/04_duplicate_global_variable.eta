@@ -1,0 +1,5 @@
+g:int = 1
+g:int = 2
+
+main(args:int[][]) {
+}

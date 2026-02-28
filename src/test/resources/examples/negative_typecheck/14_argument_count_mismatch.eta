@@ -1,0 +1,7 @@
+id(x:int): int {
+  return x
+}
+
+main(args:int[][]) {
+  y:int = id()
+}

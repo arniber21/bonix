@@ -1,0 +1,11 @@
+(
+()
+(
+(main ((args ([] ([] int)))) () (
+(= (a int) 'a')
+(= (b int) ([] "beetle" 0))
+(= (c ([] int)) "cixceven")
+)
+)
+)
+)

@@ -22,23 +22,24 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class ASTTest {
+
     private Path tempDir;
 
     /// Collects .eta and .eti sample programs, paired with their .ast golden
     /// files.
     static Stream<Pair<Path, Path>> samplePrograms() throws IOException {
         var maybeTests = Maybe.from(
-                new File(TestResources.EXAMPLES.path()).listFiles());
+            new File(TestResources.EXAMPLES.path()).listFiles());
         Stream.Builder<Pair<Path, Path>> builder = Stream.builder();
         if (maybeTests instanceof Maybes.Some(File[] tests)) {
             for (File test : tests) {
                 if (test.isFile()
-                        && (test.getName().endsWith(".eta") || test.getName()
-                        .endsWith(".eti"))) {
+                    && (test.getName().endsWith(".eta") || test.getName()
+                    .endsWith(".eti"))) {
                     String expected = test.getPath() + ".ast";
                     File expectedFile = new File(expected);
                     builder.add(
-                            Pair.create(test.toPath(), expectedFile.toPath()));
+                        Pair.create(test.toPath(), expectedFile.toPath()));
                 }
             }
         }
@@ -70,7 +71,7 @@ public class ASTTest {
         // Write .json sibling for interactive AST viewing
         if (result != null && result.value instanceof ASTNode astNode) {
             Path jsonPath = Path.of(
-                    testCase.getRight().toString().replace(".ast", ".json"));
+                testCase.getRight().toString().replace(".ast", ".json"));
             Files.writeString(jsonPath, astNode.toJson());
         }
     }
@@ -78,23 +79,24 @@ public class ASTTest {
     @ParameterizedTest
     @MethodSource("samplePrograms")
     public void testParserViaCli(Pair<Path, Path> testCase) throws IOException {
-        tempDir = Path.of(System.getProperty("java.io.tmpdir"), "bonix-test-" + System.currentTimeMillis());
+        tempDir = Path.of(System.getProperty("java.io.tmpdir"),
+            "bonix-test-" + System.currentTimeMillis());
         Files.createDirectories(tempDir);
 
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
 
         int exitCode = cmd.execute(
-                "--parse",
-                "-D", tempDir.toString(),
-                testCase.getLeft().toString()
+            "--parse",
+            "-D", tempDir.toString(),
+            testCase.getLeft().toString()
         );
 
         // Verify CLI succeeded
         assertEquals(0, exitCode, "CLI should return success exit code");
         String sourceFileName = testCase.getLeft().getFileName().toString();
         String baseName = sourceFileName.substring(0, sourceFileName.lastIndexOf('.'));
-        Path outputFile = tempDir.resolve(baseName + ".parsed");
+        Path outputFile = expectedDiagnosticPath(tempDir, testCase.getLeft(), baseName + ".parsed");
 
         // Verify output file was created
         assertTrue(Files.exists(outputFile), "Parse output file not created");
@@ -107,5 +109,17 @@ public class ASTTest {
         assertEquals(expected, actual);
     }
 
+    private static Path expectedDiagnosticPath(Path diagnosticDir, Path sourcePath,
+        String fileName) {
+        Path parent = sourcePath.getParent();
+        if (parent == null) {
+            return diagnosticDir.resolve(fileName);
+        }
+        if (parent.isAbsolute()) {
+            Path root = parent.getRoot();
+            parent = root == null ? parent : root.relativize(parent);
+        }
+        return diagnosticDir.resolve(parent).resolve(fileName);
+    }
 
 }

@@ -38,6 +38,7 @@ import java.io.IOException;
  * mode" layout.
  */
 public abstract class CodeWriter implements AutoCloseable {
+
     /**
      * Print the string {@code s} verbatim on the output stream.
      *
@@ -55,10 +56,14 @@ public abstract class CodeWriter implements AutoCloseable {
      */
     public abstract void write(String s, int length);
 
-    /** Start a new block with a relative indentation of {@code n} characters. */
+    /**
+     * Start a new block with a relative indentation of {@code n} characters.
+     */
     public abstract void begin(int n);
 
-    /** Terminate the most recent outstanding {@code begin}. */
+    /**
+     * Terminate the most recent outstanding {@code begin}.
+     */
     public abstract void end();
 
     /**
@@ -66,11 +71,11 @@ public abstract class CodeWriter implements AutoCloseable {
      * A level 0 break is always broken to form a newline. The code writer tries to avoid breaking
      * higher-level breaks, and the higher the level, the harder it tries.
      *
-     * @param n indentation relative to the current block if the newline is inserted. Requires: n >=
-     *     0
-     * @param level the level of the break. Requires: level >= 0
-     * @param alt if no newline is inserted, the string {@code alt} is output instead. Requires: alt
-     *     != null
+     * @param n      indentation relative to the current block if the newline is inserted. Requires:
+     *               n >= 0
+     * @param level  the level of the break. Requires: level >= 0
+     * @param alt    if no newline is inserted, the string {@code alt} is output instead. Requires:
+     *               alt != null
      * @param altlen the length of 'alt' in characters
      */
     public abstract void allowBreak(int n, int level, String alt, int altlen);
@@ -82,9 +87,9 @@ public abstract class CodeWriter implements AutoCloseable {
      * breaks act as if they were slightly lower level than other breaks of the same level
      * (including other unified breaks!).
      *
-     * @param n the relative indentation
-     * @param level the level of the break
-     * @param alt the alternative text
+     * @param n      the relative indentation
+     * @param level  the level of the break
+     * @param alt    the alternative text
      * @param altlen the length in characters that 'alt' will be treated as taking up.
      * @see polyglot.util.CodeWriter#allowBreak
      */
@@ -120,12 +125,16 @@ public abstract class CodeWriter implements AutoCloseable {
         newline(0, 1);
     }
 
-    /** Like newline(), but forces a newline with a specified indentation. */
+    /**
+     * Like newline(), but forces a newline with a specified indentation.
+     */
     public void newline(int n) {
         newline(n, 1);
     }
 
-    /** newline with a specified indentation and level. */
+    /**
+     * newline with a specified indentation and level.
+     */
     public abstract void newline(int n, int level);
 
     /**
@@ -134,7 +143,9 @@ public abstract class CodeWriter implements AutoCloseable {
      */
     public abstract boolean flush() throws IOException;
 
-    /** Flush all formatted text, reset formatter state, and close the underlying writer. */
+    /**
+     * Flush all formatted text, reset formatter state, and close the underlying writer.
+     */
     @Override
     public abstract void close() throws IOException;
 

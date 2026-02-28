@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,7 +63,7 @@ class CliOptionsTest {
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
 
-        int exitCode = cmd.execute(file1.toString(), file2.toString());
+        int exitCode = cmd.execute("--lex", file1.toString(), file2.toString());
 
         assertEquals(0, exitCode);
         assertEquals(2, options.getSourceFiles().size(),
@@ -77,7 +78,7 @@ class CliOptionsTest {
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
 
-        int exitCode = cmd.execute("-D", diagnosticDir.toString(),
+        int exitCode = cmd.execute("--lex", "-D", diagnosticDir.toString(),
                 sourceFile.toString());
 
         assertEquals(0, exitCode);
@@ -94,7 +95,7 @@ class CliOptionsTest {
             CliOptions options = new CliOptions();
             CommandLine cmd = new CommandLine(options);
 
-            int exitCode = cmd.execute("-O", String.valueOf(level),
+            int exitCode = cmd.execute("--lex", "-O", String.valueOf(level),
                     sourceFile.toString());
 
             assertEquals(0, exitCode);
@@ -123,7 +124,7 @@ class CliOptionsTest {
         CliOptions options = new CliOptions();
         CommandLine cmd = new CommandLine(options);
 
-        int exitCode = cmd.execute("-v", sourceFile.toString());
+        int exitCode = cmd.execute("--lex", "-v", sourceFile.toString());
 
         assertEquals(0, exitCode);
         assertTrue(options.isVerbose(), "Verbose flag should be set");
@@ -152,5 +153,18 @@ class CliOptionsTest {
         assertEquals(2, options.getOptimizationLevel(),
                 "Optimization should be 2");
         assertEquals(diagnosticDir, options.getDiagnosticDir());
+    }
+
+    @Test
+    void testNoFlagsStillRunsFrontendChecks(@TempDir Path tempDir) throws Exception {
+        Path badSource = tempDir.resolve("bad.eta");
+        Files.writeString(badSource, "x = ''\n");
+
+        CliOptions options = new CliOptions();
+        CommandLine cmd = new CommandLine(options);
+
+        int exitCode = cmd.execute(badSource.toString());
+
+        assertEquals(1, exitCode, "No-flag mode should fail on frontend errors");
     }
 }

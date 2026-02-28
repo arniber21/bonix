@@ -2,7 +2,6 @@ package ag2583.sz684.clm357.amh445.bonix.ast;
 
 import ag2583.sz684.clm357.amh445.util.edu.cornell.cs.cs4120.util.SExpPrinter;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
-
 import java.util.List;
 
 public sealed interface ASTNode {
@@ -75,25 +74,27 @@ public sealed interface ASTNode {
 
     static void printSExp(SExpPrinter p, ASTNode node) {
         switch (node) {
-            case Program(List<UseStatement> useStatements, List<Definition> definitions) -> {
+            case Program(
+                List<UseStatement> useStatements, List<ASTNode> statements, int line, int col
+            ) -> {
                 p.startList();
                 printList(p, useStatements);
-                printList(p, definitions);
+                printList(p, statements);
                 p.endList();
             }
-            case Interface(List<MethodSignature> signatures) -> {
+            case Interface(List<MethodSignature> signatures, int line, int col) -> {
                 p.startList();
                 printList(p, signatures);
                 p.endList();
             }
-            case UseStatement(String moduleName) -> {
+            case UseStatement(String moduleName, int line, int col) -> {
                 p.startList();
                 p.printAtom("use");
                 p.printAtom(moduleName);
                 p.endList();
             }
             case MethodSignature(
-                    String name, List<Parameter> parameters, List<Type> returnTypes
+                String name, List<Parameter> parameters, List<Type> returnTypes, int line, int col
             ) -> {
                 p.startList();
                 p.printAtom(name);
@@ -108,7 +109,7 @@ public sealed interface ASTNode {
             case BoolType _ -> {
                 p.printAtom("bool");
             }
-            case ArrayType(Type baseType, Maybe<Expression> size) -> {
+            case ArrayType(Type baseType, Maybe<Expression> size, int line, int col) -> {
                 p.startList();
                 p.printAtom("[]");
                 printSExp(p, baseType);
@@ -117,8 +118,8 @@ public sealed interface ASTNode {
             }
             // Definitions
             case FunctionDefinition(
-                    String name, List<Parameter> parameters, List<Type> returnTypes, Block body,
-                    boolean isProcedure
+                String name, List<Parameter> parameters, List<Type> returnTypes, Block body,
+                boolean isProcedure, int line, int col
             ) -> {
                 p.startList();
                 p.printAtom(name);
@@ -128,7 +129,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case GlobalVariableDeclaration(
-                    String name, Type type, Maybe<Expression> initializer
+                String name, Type type, Maybe<Expression> initializer, int line, int col
             ) -> {
                 p.startList();
                 p.printAtom(":global");
@@ -141,7 +142,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             // Statements
-            case Block(List<Statement> statements) -> {
+            case Block(List<Statement> statements, int line, int col) -> {
                 p.startList();
                 for (Statement statement : statements) {
                     printSExp(p, statement);
@@ -149,7 +150,8 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case VariableDeclaration(
-                    List<VariableDeclarator> declarators, Maybe<Expression> initializer
+                List<VariableDeclarator> declarators, Maybe<Expression> initializer, int line,
+                int col
             ) -> {
                 if (declarators.size() == 1 && initializer.isEmpty()) {
                     printSExp(p, declarators.getFirst());
@@ -162,7 +164,9 @@ public sealed interface ASTNode {
                     p.endList();
                 }
             }
-            case Assignment(List<AssignmentTarget> targets, List<Expression> value) -> {
+            case Assignment(
+                List<AssignmentTarget> targets, List<Expression> value, int line, int col
+            ) -> {
                 p.startList();
                 p.printAtom("=");
                 if (targets.size() == 1) {
@@ -179,14 +183,16 @@ public sealed interface ASTNode {
                 }
                 p.endList();
             }
-            case IfStatement(Expression condition, Statement body) -> {
+            case IfStatement(Expression condition, Statement body, int line, int col) -> {
                 p.startList();
                 p.printAtom("if");
                 printSExp(p, condition);
                 printSExp(p, body);
                 p.endList();
             }
-            case IfElseStatement(Expression condition, Statement ifBody, Statement elseBody) -> {
+            case IfElseStatement(
+                Expression condition, Statement ifBody, Statement elseBody, int line, int col
+            ) -> {
                 p.startList();
                 p.printAtom("if");
                 printSExp(p, condition);
@@ -194,14 +200,14 @@ public sealed interface ASTNode {
                 printSExp(p, elseBody);
                 p.endList();
             }
-            case WhileStatement(Expression condition, Statement body) -> {
+            case WhileStatement(Expression condition, Statement body, int line, int col) -> {
                 p.startList();
                 p.printAtom("while");
                 printSExp(p, condition);
                 printSExp(p, body);
                 p.endList();
             }
-            case ReturnStatement(List<Expression> values) -> {
+            case ReturnStatement(List<Expression> values, int line, int col) -> {
                 p.startList();
                 p.printAtom("return");
                 for (Expression e : values) {
@@ -214,7 +220,7 @@ public sealed interface ASTNode {
                 p.printAtom("break");
                 p.endList();
             }
-            case ProcedureCall(String name, List<Expression> arguments) -> {
+            case ProcedureCall(String name, List<Expression> arguments, int line, int col) -> {
                 p.startList();
                 p.printAtom(name);
                 for (Expression e : arguments) {
@@ -223,8 +229,8 @@ public sealed interface ASTNode {
                 p.endList();
             }
             // Assignment targets
-            case IdentifierTarget(String name) -> p.printAtom(name);
-            case ArrayAccessTarget(Expression array, Expression index) -> {
+            case IdentifierTarget(String name, int line, int col) -> p.printAtom(name);
+            case ArrayAccessTarget(Expression array, Expression index, int line, int col) -> {
                 p.startList();
                 p.printAtom("[]");
                 printSExp(p, array);
@@ -232,7 +238,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case UnderscoreTarget _ -> p.printAtom("_");
-            case DeclarationTarget(String name, Type type) -> {
+            case DeclarationTarget(String name, Type type, boolean _, int _, int _) -> {
                 p.startList();
                 p.printAtom(name);
                 printSExp(p, type);
@@ -240,13 +246,18 @@ public sealed interface ASTNode {
             }
 
             // Expressions
-            case IntLiteral(Long value) -> p.printAtom(String.valueOf(value));
-            case BoolLiteral(boolean value) -> p.printAtom(value ? "true" : "false");
-            case CharLiteral(int value) -> p.printAtom("'" + escapeString(String.valueOf((char) value)) + "'");
-            case StringLiteral(String value) -> p.printAtom("\"" + escapeString(value) + "\"");
-            case ArrayLiteral(List<Expression> elements) -> printList(p, elements);
+            case IntLiteral(Long value, int line, int col) -> p.printAtom(String.valueOf(value));
+            case BoolLiteral(boolean value, int line, int col) ->
+                p.printAtom(value ? "true" : "false");
+            case CharLiteral(int value, int line, int col) ->
+                p.printAtom("'" + escapeString(String.valueOf((char) value)) + "'");
+            case StringLiteral(String value, int line, int col) ->
+                p.printAtom("\"" + escapeString(value) + "\"");
+            case ArrayLiteral(List<Expression> elements, int line, int col) ->
+                printList(p, elements);
             case ArithmeticBinaryOperation(
-                    Expression left, ArithmeticBinaryOperationType op, Expression right
+                Expression left, ArithmeticBinaryOperationType op, Expression right, int line,
+                int col
             ) -> {
                 p.startList();
                 p.printAtom(arithmeticOpToString(op));
@@ -255,7 +266,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case BooleanBinaryOperation(
-                    Expression left, BooleanBinaryOperationType op, Expression right
+                Expression left, BooleanBinaryOperationType op, Expression right, int line, int col
             ) -> {
                 p.startList();
                 p.printAtom(booleanOpToString(op));
@@ -264,7 +275,7 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case ComparisonOperation(
-                    Expression left, ComparisonOperationType op, Expression right
+                Expression left, ComparisonOperationType op, Expression right, int line, int col
             ) -> {
                 p.startList();
                 p.printAtom(comparisonOpToString(op));
@@ -272,19 +283,23 @@ public sealed interface ASTNode {
                 printSExp(p, right);
                 p.endList();
             }
-            case ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand) -> {
+            case ArithmeticUnaryOperation(
+                ArithmeticUnaryOperationType op, Expression operand, int line, int col
+            ) -> {
                 p.startList();
                 p.printAtom(arithmeticUnaryOpToString(op));
                 printSExp(p, operand);
                 p.endList();
             }
-            case BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand) -> {
+            case BooleanUnaryOperation(
+                BooleanUnaryOperationType op, Expression operand, int line, int col
+            ) -> {
                 p.startList();
                 p.printAtom(booleanUnaryOpToString(op));
                 printSExp(p, operand);
                 p.endList();
             }
-            case FunctionCall(String name, List<Expression> arguments) -> {
+            case FunctionCall(String name, List<Expression> arguments, int line, int col) -> {
                 p.startList();
                 p.printAtom(name);
                 for (Expression e : arguments) {
@@ -292,14 +307,14 @@ public sealed interface ASTNode {
                 }
                 p.endList();
             }
-            case LengthExpression(Expression array) -> {
+            case LengthExpression(Expression array, int line, int col) -> {
                 p.startList();
                 p.printAtom("length");
                 printSExp(p, array);
                 p.endList();
             }
-            case VariableIdentifier(String name) -> p.printAtom(name);
-            case ArrayAccess(Expression array, Expression index) -> {
+            case VariableIdentifier(String name, int line, int col) -> p.printAtom(name);
+            case ArrayAccess(Expression array, Expression index, int line, int col) -> {
                 p.startList();
                 p.printAtom("[]");
                 printSExp(p, array);
@@ -307,13 +322,13 @@ public sealed interface ASTNode {
                 p.endList();
             }
             // Other
-            case Parameter(String name, Type type) -> {
+            case Parameter(String name, Type type, int line, int col) -> {
                 p.startList();
                 p.printAtom(name);
                 printSExp(p, type);
                 p.endList();
             }
-            case VariableDeclarator(String name, Type type) -> {
+            case VariableDeclarator(String name, Type type, boolean global, int line, int col) -> {
                 p.startList();
                 p.printAtom(name);
                 printSExp(p, type);
@@ -346,24 +361,28 @@ public sealed interface ASTNode {
         NOT
     }
 
+    int line();
+
+    int column();
+
     sealed interface Type extends ASTNode permits IntType, BoolType, ArrayType {
 
     }
 
     sealed interface Definition extends ASTNode permits FunctionDefinition,
-            GlobalVariableDeclaration {
+        GlobalVariableDeclaration {
 
     }
 
     sealed interface Statement extends ASTNode permits Block, VariableDeclaration, Assignment,
-            IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
-            ProcedureCall {
+        IfStatement, IfElseStatement, WhileStatement, ReturnStatement, BreakStatement,
+        ProcedureCall {
 
     }
 
     sealed interface AssignmentTarget extends ASTNode permits IdentifierTarget, ArrayAccessTarget,
-            UnderscoreTarget, DeclarationTarget {
-
+        UnderscoreTarget, DeclarationTarget {
+        String name();
     }
 
     sealed interface Expression extends ASTNode {
@@ -378,166 +397,322 @@ public sealed interface ASTNode {
 
     }
 
-    record Program(List<UseStatement> useStatements, List<Definition> definitions) implements
-            ASTNode {
+    record Program(List<UseStatement> useStatements, List<ASTNode> defsAndDecls, int line,
+                   int column) implements
+        ASTNode {
 
+        public Program(List<UseStatement> uses, List<ASTNode> defsAndDecls) {
+            this(uses, defsAndDecls, 0, 0);
+        }
     }
 
-    record Interface(List<MethodSignature> methodSignatures) implements ASTNode {
+    record Interface(List<MethodSignature> methodSignatures, int line, int column) implements
+        ASTNode {
 
+        public Interface(List<MethodSignature> methodSignatures) {
+            this(methodSignatures, 0, 0);
+        }
     }
 
-    record UseStatement(String moduleName) implements ASTNode {
+    record UseStatement(String moduleName, int line, int column) implements ASTNode {
 
+        public UseStatement(String moduleName) {
+            this(moduleName, 0, 0);
+        }
     }
 
     record MethodSignature(String name, List<Parameter> parameters,
-                           List<Type> returnTypes) implements ASTNode {
+                           List<Type> returnTypes, int line, int column) implements ASTNode {
 
+        public MethodSignature(String name, List<Parameter> parameters, List<Type> returnTypes) {
+            this(name, parameters, returnTypes, 0, 0);
+        }
     }
 
-    record IntType() implements Type {
+    record IntType(int line, int column) implements Type {
 
+        public IntType() {
+            this(0, 0);
+        }
     }
 
-    record BoolType() implements Type {
+    record BoolType(int line, int column) implements Type {
 
+        public BoolType() {
+            this(0, 0);
+        }
     }
 
-    record ArrayType(Type baseType, Maybe<Expression> size) implements Type {
+    record ArrayType(Type baseType, Maybe<Expression> size, int line, int column) implements Type {
 
+        public ArrayType(Type baseType, Maybe<Expression> size) {
+            this(baseType, size, 0, 0);
+        }
     }
 
     record FunctionDefinition(String name, List<Parameter> parameters, List<Type> returnTypes,
-                              Block body, boolean isProcedure) implements Definition {
+                              Block body, boolean isProcedure, int line, int column) implements
+        Definition {
 
+        public FunctionDefinition(String name, List<Parameter> parameters, List<Type> returnTypes,
+            Block body, boolean isProcedure) {
+            this(name, parameters, returnTypes, body, isProcedure, 0, 0);
+        }
     }
 
     record GlobalVariableDeclaration(String name, Type type,
-                                     Maybe<Expression> initializer) implements Definition {
+                                     Maybe<Expression> initializer, int line, int column) implements
+        Definition {
 
+        public GlobalVariableDeclaration(String name, Type type, Maybe<Expression> initializer) {
+            this(name, type, initializer, 0, 0);
+        }
     }
 
-    record Block(List<Statement> statements) implements Statement {
+    record Block(List<Statement> statements, int line, int column) implements Statement {
 
+        public Block(List<Statement> statements) {
+            this(statements, 0, 0);
+        }
     }
 
     record VariableDeclaration(List<VariableDeclarator> declarators,
-                               Maybe<Expression> initializer) implements Statement {
+                               Maybe<Expression> initializer, int line, int column) implements
+        Statement {
 
+        public VariableDeclaration(List<VariableDeclarator> declarators,
+            Maybe<Expression> initializer) {
+            this(declarators, initializer, 0, 0);
+        }
     }
 
-    record Assignment(List<AssignmentTarget> targets, List<Expression> value) implements Statement {
+    record Assignment(List<AssignmentTarget> targets, List<Expression> value, int line,
+                      int column) implements Statement {
 
+        public Assignment(List<AssignmentTarget> targets, List<Expression> value) {
+            this(targets, value, 0, 0);
+        }
     }
 
-    record IfStatement(Expression condition, Statement body) implements Statement {
+    record IfStatement(Expression condition, Statement body, int line, int column) implements
+        Statement {
 
+        public IfStatement(Expression condition, Statement body) {
+            this(condition, body, 0, 0);
+        }
     }
 
-    record IfElseStatement(Expression condition, Statement ifBody, Statement elseBody) implements
-            Statement {
+    record IfElseStatement(Expression condition, Statement ifBody, Statement elseBody, int line,
+                           int column) implements
+        Statement {
 
+        public IfElseStatement(Expression condition, Statement ifBody, Statement elseBody) {
+            this(condition, ifBody, elseBody, 0, 0);
+        }
     }
 
-    record WhileStatement(Expression condition, Statement body) implements Statement {
+    record WhileStatement(Expression condition, Statement body, int line, int column) implements
+        Statement {
 
+        public WhileStatement(Expression condition, Statement body) {
+            this(condition, body, 0, 0);
+        }
     }
 
-    record ReturnStatement(List<Expression> values) implements Statement {
+    record ReturnStatement(List<Expression> values, int line, int column) implements Statement {
 
+        public ReturnStatement(List<Expression> values) {
+            this(values, 0, 0);
+        }
     }
 
-    record BreakStatement() implements Statement {
+    record BreakStatement(int line, int column) implements Statement {
 
+        public BreakStatement() {
+            this(0, 0);
+        }
     }
 
-    record ProcedureCall(String name, List<Expression> arguments) implements Statement {
+    record ProcedureCall(String name, List<Expression> arguments, int line, int column) implements
+        Statement {
 
+        public ProcedureCall(String name, List<Expression> arguments) {
+            this(name, arguments, 0, 0);
+        }
     }
 
-    record IdentifierTarget(String name) implements AssignmentTarget {
+    record IdentifierTarget(String name, int line, int column) implements AssignmentTarget {
 
+        public IdentifierTarget(String name) {
+            this(name, 0, 0);
+        }
     }
 
-    record ArrayAccessTarget(Expression array, Expression index) implements AssignmentTarget {
+    record ArrayAccessTarget(Expression array, Expression index, int line, int column) implements
+        AssignmentTarget {
 
+        public ArrayAccessTarget(Expression array, Expression index) {
+            this(array, index, 0, 0);
+        }
+
+        public String name() {
+            return array.toString() + "[" +  index.toString() + "]";
+        }
     }
 
-    record UnderscoreTarget() implements AssignmentTarget {
+    record UnderscoreTarget(int line, int column) implements AssignmentTarget {
 
+        public UnderscoreTarget() {
+            this(0, 0);
+        }
+        public String name() {
+            return "_";
+        }
     }
 
-    record DeclarationTarget(String name, Type type) implements AssignmentTarget {
+    record DeclarationTarget(String name, Type type, boolean global, int line,
+                             int column) implements
+        AssignmentTarget {
 
+        public DeclarationTarget(String name, Type type, boolean global) {
+            this(name, type, global, 0, 0);
+        }
+
+        public DeclarationTarget(String name, Type type) {
+            this(name, type, false, 0, 0);
+        }
     }
 
-    record IntLiteral(Long value) implements ArithmeticExpression {
+    record IntLiteral(Long value, int line, int column) implements ArithmeticExpression {
 
+        public IntLiteral(Long value) {
+            this(value, 0, 0);
+        }
     }
 
-    record BoolLiteral(boolean value) implements BooleanExpression {
+    record BoolLiteral(boolean value, int line, int column) implements BooleanExpression {
 
+        public BoolLiteral(boolean value) {
+            this(value, 0, 0);
+        }
     }
 
-    record CharLiteral(int value) implements ArithmeticExpression {
+    record CharLiteral(int value, int line, int column) implements ArithmeticExpression {
 
+        public CharLiteral(int value) {
+            this(value, 0, 0);
+        }
     }
 
-    record StringLiteral(String value) implements ArithmeticExpression {
+    record StringLiteral(String value, int line, int column) implements ArithmeticExpression {
 
+        public StringLiteral(String value) {
+            this(value, 0, 0);
+        }
     }
 
-    record ArrayLiteral(List<Expression> elements) implements ArithmeticExpression {
+    record ArrayLiteral(List<Expression> elements, int line, int column) implements
+        ArithmeticExpression {
 
+        public ArrayLiteral(List<Expression> elements) {
+            this(elements, 0, 0);
+        }
     }
 
     record ArithmeticBinaryOperation(Expression left, ArithmeticBinaryOperationType op,
-                                     Expression right) implements ArithmeticExpression {
+                                     Expression right, int line, int column) implements
+        ArithmeticExpression {
 
+        public ArithmeticBinaryOperation(Expression left, ArithmeticBinaryOperationType op,
+            Expression right) {
+            this(left, op, right, 0, 0);
+        }
     }
 
     record BooleanBinaryOperation(Expression left, BooleanBinaryOperationType op,
-                                  Expression right) implements BooleanExpression {
+                                  Expression right, int line, int column) implements
+        BooleanExpression {
 
+        public BooleanBinaryOperation(Expression left, BooleanBinaryOperationType op,
+            Expression right) {
+            this(left, op, right, 0, 0);
+        }
     }
 
     record ComparisonOperation(Expression left, ComparisonOperationType op,
-                               Expression right) implements BooleanExpression {
+                               Expression right, int line, int column) implements
+        BooleanExpression {
 
+        public ComparisonOperation(Expression left, ComparisonOperationType op, Expression right) {
+            this(left, op, right, 0, 0);
+        }
     }
 
-    record ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand) implements
-            ArithmeticExpression {
+    record ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand, int line,
+                                    int column) implements
+        ArithmeticExpression {
 
+        public ArithmeticUnaryOperation(ArithmeticUnaryOperationType op, Expression operand) {
+            this(op, operand, 0, 0);
+        }
     }
 
-    record BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand) implements
-            BooleanExpression {
+    record BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand, int line,
+                                 int column) implements
+        BooleanExpression {
 
+        public BooleanUnaryOperation(BooleanUnaryOperationType op, Expression operand) {
+            this(op, operand, 0, 0);
+        }
     }
 
-    record FunctionCall(String name, List<Expression> arguments) implements Expression {
+    record FunctionCall(String name, List<Expression> arguments, int line, int column) implements
+        Expression {
 
+        public FunctionCall(String name, List<Expression> arguments) {
+            this(name, arguments, 0, 0);
+        }
     }
 
-    record LengthExpression(Expression array) implements ArithmeticExpression {
+    record LengthExpression(Expression array, int line, int column) implements
+        ArithmeticExpression {
 
+        public LengthExpression(Expression array) {
+            this(array, 0, 0);
+        }
     }
 
-    record VariableIdentifier(String name) implements Expression {
+    record VariableIdentifier(String name, int line, int column) implements Expression {
 
+        public VariableIdentifier(String name) {
+            this(name, 0, 0);
+        }
     }
 
-    record ArrayAccess(Expression array, Expression index) implements Expression {
+    record ArrayAccess(Expression array, Expression index, int line, int column) implements
+        Expression {
 
+        public ArrayAccess(Expression array, Expression index) {
+            this(array, index, 0, 0);
+        }
     }
 
-    record Parameter(String name, Type type) implements ASTNode {
+    record Parameter(String name, Type type, int line, int column) implements ASTNode {
 
+        public Parameter(String name, Type type) {
+            this(name, type, 0, 0);
+        }
     }
 
-    record VariableDeclarator(String name, Type type) implements ASTNode {
+    record VariableDeclarator(String name, Type type, boolean global, int line,
+                              int column) implements ASTNode {
 
+        public VariableDeclarator(String name, Type type, boolean global) {
+            this(name, type, global, 0, 0);
+        }
+
+        public VariableDeclarator(String name, Type type) {
+            this(name, type, false, 0, 0);
+        }
     }
 }

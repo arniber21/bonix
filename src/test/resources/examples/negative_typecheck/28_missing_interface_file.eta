@@ -1,0 +1,4 @@
+use not_a_real_library
+
+main(args:int[][]) {
+}

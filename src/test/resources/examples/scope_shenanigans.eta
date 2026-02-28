@@ -1,0 +1,11 @@
+f() {
+    x:int = 1
+}
+
+main(args: int[][]) {
+    while (false) {
+        x:int = 1
+    }
+    f()
+    x:int = 1
+}

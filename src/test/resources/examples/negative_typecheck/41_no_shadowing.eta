@@ -1,0 +1,6 @@
+main(args:int[][]) {
+    a:int = 3
+    if false {
+        a:int
+    }
+}

@@ -1,0 +1,241 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "defsAndDecls": [
+    {
+      "_type": "Assignment",
+      "targets": [
+        {
+          "_type": "DeclarationTarget",
+          "name": "a",
+          "type": {
+            "_type": "IntType",
+            "line": 1,
+            "column": 3
+          },
+          "global": true,
+          "line": 1,
+          "column": 1
+        }
+      ],
+      "value": [
+        {
+          "_type": "IntLiteral",
+          "value": 2,
+          "line": 1,
+          "column": 9
+        }
+      ],
+      "line": 1,
+      "column": 1
+    },
+    {
+      "_type": "Assignment",
+      "targets": [
+        {
+          "_type": "DeclarationTarget",
+          "name": "b",
+          "type": {
+            "_type": "IntType",
+            "line": 2,
+            "column": 6
+          },
+          "global": true,
+          "line": 2,
+          "column": 1
+        },
+        {
+          "_type": "DeclarationTarget",
+          "name": "c",
+          "type": {
+            "_type": "IntType",
+            "line": 2,
+            "column": 6
+          },
+          "global": true,
+          "line": 2,
+          "column": 4
+        }
+      ],
+      "value": [
+        {
+          "_type": "IntLiteral",
+          "value": 3,
+          "line": 2,
+          "column": 12
+        },
+        {
+          "_type": "IntLiteral",
+          "value": 4,
+          "line": 2,
+          "column": 15
+        }
+      ],
+      "line": 2,
+      "column": 1
+    },
+    {
+      "_type": "Assignment",
+      "targets": [
+        {
+          "_type": "DeclarationTarget",
+          "name": "d",
+          "type": {
+            "_type": "IntType",
+            "line": 3,
+            "column": 3
+          },
+          "global": true,
+          "line": 3,
+          "column": 1
+        },
+        {
+          "_type": "DeclarationTarget",
+          "name": "e",
+          "type": {
+            "_type": "BoolType",
+            "line": 3,
+            "column": 10
+          },
+          "global": true,
+          "line": 3,
+          "column": 8
+        }
+      ],
+      "value": [
+        {
+          "_type": "IntLiteral",
+          "value": 1,
+          "line": 3,
+          "column": 17
+        },
+        {
+          "_type": "BoolLiteral",
+          "value": true,
+          "line": 3,
+          "column": 20
+        }
+      ],
+      "line": 3,
+      "column": 1
+    },
+    {
+      "_type": "VariableDeclaration",
+      "declarators": [
+        {
+          "_type": "VariableDeclarator",
+          "name": "i",
+          "type": {
+            "_type": "IntType",
+            "line": 4,
+            "column": 3
+          },
+          "global": true,
+          "line": 4,
+          "column": 1
+        },
+        {
+          "_type": "VariableDeclarator",
+          "name": "j",
+          "type": {
+            "_type": "BoolType",
+            "line": 4,
+            "column": 10
+          },
+          "global": true,
+          "line": 4,
+          "column": 8
+        }
+      ],
+      "initializer": null,
+      "line": 4,
+      "column": 1
+    },
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType",
+                "line": 6,
+                "column": 11
+              },
+              "size": null,
+              "line": 6,
+              "column": 11
+            },
+            "size": null,
+            "line": 6,
+            "column": 11
+          },
+          "line": 6,
+          "column": 6
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "VariableDeclaration",
+            "declarators": [
+              {
+                "_type": "VariableDeclarator",
+                "name": "f",
+                "type": {
+                  "_type": "IntType",
+                  "line": 7,
+                  "column": 7
+                },
+                "global": false,
+                "line": 7,
+                "column": 5
+              },
+              {
+                "_type": "VariableDeclarator",
+                "name": "g",
+                "type": {
+                  "_type": "BoolType",
+                  "line": 7,
+                  "column": 14
+                },
+                "global": false,
+                "line": 7,
+                "column": 12
+              },
+              {
+                "_type": "VariableDeclarator",
+                "name": "h",
+                "type": {
+                  "_type": "IntType",
+                  "line": 7,
+                  "column": 22
+                },
+                "global": false,
+                "line": 7,
+                "column": 20
+              }
+            ],
+            "initializer": null,
+            "line": 7,
+            "column": 5
+          }
+        ],
+        "line": 6,
+        "column": 20
+      },
+      "isProcedure": true,
+      "line": 6,
+      "column": 1
+    }
+  ],
+  "line": 1,
+  "column": 1
+}

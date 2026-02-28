@@ -3,10 +3,12 @@
   "useStatements": [
     {
       "_type": "UseStatement",
-      "moduleName": "io"
+      "moduleName": "io",
+      "line": 1,
+      "column": 5
     }
   ],
-  "definitions": [
+  "defsAndDecls": [
     {
       "_type": "FunctionDefinition",
       "name": "main",
@@ -19,12 +21,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 3,
+                "column": 12
               },
-              "size": null
+              "size": null,
+              "line": 3,
+              "column": 12
             },
-            "size": null
-          }
+            "size": null,
+            "line": 3,
+            "column": 12
+          },
+          "line": 3,
+          "column": 6
         }
       ],
       "returnTypes": [],
@@ -37,13 +47,23 @@
             "arguments": [
               {
                 "_type": "StringLiteral",
-                "value": "Hello, Bo Nix!"
+                "value": "Hello, Bo Nix!",
+                "line": 4,
+                "column": 13
               }
-            ]
+            ],
+            "line": 4,
+            "column": 5
           }
-        ]
+        ],
+        "line": 3,
+        "column": 21
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 3,
+      "column": 1
     }
-  ]
+  ],
+  "line": 1,
+  "column": 5
 }

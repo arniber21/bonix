@@ -1,0 +1,44 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "defsAndDecls": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "foo",
+      "parameters": [],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "UnderscoreTarget",
+                "line": 1,
+                "column": 9
+              }
+            ],
+            "value": [
+              {
+                "_type": "IntLiteral",
+                "value": 2,
+                "line": 1,
+                "column": 13
+              }
+            ],
+            "line": 1,
+            "column": 9
+          }
+        ],
+        "line": 1,
+        "column": 7
+      },
+      "isProcedure": true,
+      "line": 1,
+      "column": 1
+    }
+  ],
+  "line": 1,
+  "column": 1
+}

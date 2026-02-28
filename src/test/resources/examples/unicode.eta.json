@@ -3,10 +3,12 @@
   "useStatements": [
     {
       "_type": "UseStatement",
-      "moduleName": "io"
+      "moduleName": "io",
+      "line": 2,
+      "column": 5
     }
   ],
-  "definitions": [
+  "defsAndDecls": [
     {
       "_type": "FunctionDefinition",
       "name": "main",
@@ -19,12 +21,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 4,
+                "column": 12
               },
-              "size": null
+              "size": null,
+              "line": 4,
+              "column": 12
             },
-            "size": null
-          }
+            "size": null,
+            "line": 4,
+            "column": 12
+          },
+          "line": 4,
+          "column": 6
         }
       ],
       "returnTypes": [],
@@ -40,18 +50,29 @@
                 "type": {
                   "_type": "ArrayType",
                   "baseType": {
-                    "_type": "IntType"
+                    "_type": "IntType",
+                    "line": 6,
+                    "column": 15
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 6,
+                  "column": 15
+                },
+                "global": false,
+                "line": 6,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "StringLiteral",
-                "value": "Hello, 世界! 👋"
+                "value": "Hello, 世界! 👋",
+                "line": 6,
+                "column": 23
               }
-            ]
+            ],
+            "line": 6,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -62,18 +83,29 @@
                 "type": {
                   "_type": "ArrayType",
                   "baseType": {
-                    "_type": "IntType"
+                    "_type": "IntType",
+                    "line": 7,
+                    "column": 12
                   },
-                  "size": null
-                }
+                  "size": null,
+                  "line": 7,
+                  "column": 12
+                },
+                "global": false,
+                "line": 7,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "StringLiteral",
-                "value": "🚀🚁🚂"
+                "value": "🚀🚁🚂",
+                "line": 7,
+                "column": 20
               }
-            ]
+            ],
+            "line": 7,
+            "column": 5
           },
           {
             "_type": "ProcedureCall",
@@ -81,9 +113,13 @@
             "arguments": [
               {
                 "_type": "VariableIdentifier",
-                "name": "greeting"
+                "name": "greeting",
+                "line": 9,
+                "column": 13
               }
-            ]
+            ],
+            "line": 9,
+            "column": 5
           },
           {
             "_type": "ProcedureCall",
@@ -91,13 +127,23 @@
             "arguments": [
               {
                 "_type": "VariableIdentifier",
-                "name": "emoji"
+                "name": "emoji",
+                "line": 10,
+                "column": 13
               }
-            ]
+            ],
+            "line": 10,
+            "column": 5
           }
-        ]
+        ],
+        "line": 4,
+        "column": 21
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 4,
+      "column": 1
     }
-  ]
+  ],
+  "line": 2,
+  "column": 5
 }

@@ -144,18 +144,27 @@ public class ParserFuzzTest {
         boolean shouldMutate = rng.nextBoolean();
 
         return switch (node) {
-            case Program(List<UseStatement> uses, List<Definition> defs) -> {
-                List<Definition> mutatedDefs = defs.stream()
-                    .map(d -> (Definition) mutateAST(d, rng, depth - 1)).toList();
+            case Program(
+                List<UseStatement> uses, List<ASTNode> defsAndDecls, int line, int column
+            ) -> {
+                List<ASTNode> mutatedDefs = defsAndDecls.stream()
+                    .map(n -> {
+                        if (n instanceof Definition d) {
+                            return mutateAST(d, rng, depth - 1);
+                        }
+                        return n;
+                    }).toList();
                 yield new Program(uses, mutatedDefs);
             }
-            case Interface(List<MethodSignature> sigs) -> {
+            case Interface(List<MethodSignature> sigs, int line, int column) -> {
                 List<MethodSignature> mutatedSigs = sigs.stream()
                     .map(s -> (MethodSignature) mutateAST(s, rng, depth - 1)).toList();
                 yield new Interface(mutatedSigs);
             }
             case UseStatement us -> us;
-            case MethodSignature(String name, List<Parameter> params, List<Type> rets) -> {
+            case MethodSignature(
+                String name, List<Parameter> params, List<Type> rets, int line, int column
+            ) -> {
                 if (shouldMutate) {
                     yield new MethodSignature(name + "_m", params, rets);
                 }
@@ -164,6 +173,7 @@ public class ParserFuzzTest {
             case FunctionDefinition(
                 String name, List<Parameter> params, List<Type> rets, Block body,
                 boolean isProcedure
+                , int line, int column
             ) -> {
                 Block mutatedBody = (Block) mutateAST(body, rng, depth - 1);
                 if (shouldMutate) {
@@ -172,11 +182,13 @@ public class ParserFuzzTest {
                 }
                 yield new FunctionDefinition(name, params, rets, mutatedBody, isProcedure);
             }
-            case GlobalVariableDeclaration(String name, Type type, var init) -> {
+            case GlobalVariableDeclaration(
+                String name, Type type, var init, int line, int column
+            ) -> {
                 Type mutatedType = (Type) mutateAST(type, rng, depth - 1);
                 yield new GlobalVariableDeclaration(name, mutatedType, init);
             }
-            case Block(List<Statement> stmts) -> {
+            case Block(List<Statement> stmts, int line, int column) -> {
                 List<Statement> mutatedStmts = new ArrayList<>(
                     stmts.stream().map(s -> (Statement) mutateAST(s, rng, depth - 1)).toList());
                 if (shouldMutate && mutatedStmts.size() >= 2) {
@@ -194,19 +206,23 @@ public class ParserFuzzTest {
                 }
                 yield new Block(List.copyOf(mutatedStmts));
             }
-            case VariableDeclaration(List<VariableDeclarator> decls, var init) -> {
+            case VariableDeclaration(
+                List<VariableDeclarator> decls, var init, int line, int column
+            ) -> {
                 List<VariableDeclarator> mutatedDecls = decls.stream()
                     .map(d -> (VariableDeclarator) mutateAST(d, rng, depth - 1)).toList();
                 yield new VariableDeclaration(mutatedDecls, init);
             }
-            case Assignment(List<AssignmentTarget> targets, List<Expression> vals) -> {
+            case Assignment(
+                List<AssignmentTarget> targets, List<Expression> vals, int line, int column
+            ) -> {
                 List<AssignmentTarget> mutatedTargets = targets.stream()
                     .map(t -> (AssignmentTarget) mutateAST(t, rng, depth - 1)).toList();
                 List<Expression> mutatedVals = vals.stream()
                     .map(v -> (Expression) mutateAST(v, rng, depth - 1)).toList();
                 yield new Assignment(mutatedTargets, mutatedVals);
             }
-            case IfStatement(Expression cond, Statement body) -> {
+            case IfStatement(Expression cond, Statement body, int line, int column) -> {
                 Expression mutatedCond = (Expression) mutateAST(cond, rng, depth - 1);
                 Statement mutatedBody = (Statement) mutateAST(body, rng, depth - 1);
                 if (shouldMutate) {
@@ -215,7 +231,9 @@ public class ParserFuzzTest {
                 }
                 yield new IfStatement(mutatedCond, mutatedBody);
             }
-            case IfElseStatement(Expression cond, Statement ifBody, Statement elseBody) -> {
+            case IfElseStatement(
+                Expression cond, Statement ifBody, Statement elseBody, int line, int column
+            ) -> {
                 Expression mutatedCond = (Expression) mutateAST(cond, rng, depth - 1);
                 Statement mutatedIf = (Statement) mutateAST(ifBody, rng, depth - 1);
                 Statement mutatedElse = (Statement) mutateAST(elseBody, rng, depth - 1);
@@ -225,12 +243,12 @@ public class ParserFuzzTest {
                 }
                 yield new IfElseStatement(mutatedCond, mutatedIf, mutatedElse);
             }
-            case WhileStatement(Expression cond, Statement body) -> {
+            case WhileStatement(Expression cond, Statement body, int line, int column) -> {
                 Expression mutatedCond = (Expression) mutateAST(cond, rng, depth - 1);
                 Statement mutatedBody = (Statement) mutateAST(body, rng, depth - 1);
                 yield new WhileStatement(mutatedCond, mutatedBody);
             }
-            case ReturnStatement(List<Expression> vals) -> {
+            case ReturnStatement(List<Expression> vals, int line, int column) -> {
                 List<Expression> mutatedVals = vals.stream()
                     .map(v -> (Expression) mutateAST(v, rng, depth - 1)).toList();
                 if (shouldMutate && !mutatedVals.isEmpty()) {
@@ -250,54 +268,55 @@ public class ParserFuzzTest {
                 yield new ReturnStatement(mutatedVals);
             }
             case BreakStatement bs -> bs;
-            case ProcedureCall(String name, List<Expression> args) -> {
+            case ProcedureCall(String name, List<Expression> args, int line, int column) -> {
                 List<Expression> mutatedArgs = args.stream()
                     .map(a -> (Expression) mutateAST(a, rng, depth - 1)).toList();
                 yield new ProcedureCall(name, mutatedArgs);
             }
-            case IdentifierTarget(String name) -> {
+            case IdentifierTarget(String name, int line1, int column1) -> {
                 if (shouldMutate) {
                     yield new IdentifierTarget(name + "_m");
                 }
                 yield node;
             }
-            case ArrayAccessTarget(Expression arr, Expression idx) -> {
+            case ArrayAccessTarget(Expression arr, Expression idx, int line, int column) -> {
                 Expression mutatedArr = (Expression) mutateAST(arr, rng, depth - 1);
                 Expression mutatedIdx = (Expression) mutateAST(idx, rng, depth - 1);
                 yield new ArrayAccessTarget(mutatedArr, mutatedIdx);
             }
             case UnderscoreTarget ut -> ut;
-            case DeclarationTarget(String name, Type type) -> {
+            case DeclarationTarget(String name, Type type, boolean _, int line, int column) -> {
                 Type mutatedType = (Type) mutateAST(type, rng, depth - 1);
                 yield new DeclarationTarget(name, mutatedType);
             }
-            case IntLiteral(Long val) -> {
+            case IntLiteral(Long val, int line, int column) -> {
                 if (shouldMutate) {
                     yield new IntLiteral(val + rng.nextInt(11) - 5);
                 }
                 yield node;
             }
-            case BoolLiteral(boolean val) -> {
+            case BoolLiteral(boolean val, int line, int column) -> {
                 if (shouldMutate) {
                     yield new BoolLiteral(!val);
                 }
                 yield node;
             }
             case CharLiteral cl -> cl;
-            case StringLiteral(String val) -> {
+            case StringLiteral(String val, int line, int column) -> {
                 if (shouldMutate) {
                     char c = (char) ('a' + rng.nextInt(26));
                     yield new StringLiteral(val + c);
                 }
                 yield node;
             }
-            case ArrayLiteral(List<Expression> elems) -> {
+            case ArrayLiteral(List<Expression> elems, int line, int column) -> {
                 List<Expression> mutatedElems = elems.stream()
                     .map(e -> (Expression) mutateAST(e, rng, depth - 1)).toList();
                 yield new ArrayLiteral(mutatedElems);
             }
             case ArithmeticBinaryOperation(
                 Expression left, ArithmeticBinaryOperationType op, Expression right
+                , int line, int column
             ) -> {
                 Expression ml = (Expression) mutateAST(left, rng, depth - 1);
                 Expression mr = (Expression) mutateAST(right, rng, depth - 1);
@@ -320,6 +339,7 @@ public class ParserFuzzTest {
             }
             case BooleanBinaryOperation(
                 Expression left, BooleanBinaryOperationType op, Expression right
+                , int line, int column
             ) -> {
                 Expression ml = (Expression) mutateAST(left, rng, depth - 1);
                 Expression mr = (Expression) mutateAST(right, rng, depth - 1);
@@ -334,6 +354,7 @@ public class ParserFuzzTest {
             }
             case ComparisonOperation(
                 Expression left, ComparisonOperationType op, Expression right
+                , int line, int column
             ) -> {
                 Expression ml = (Expression) mutateAST(left, rng, depth - 1);
                 Expression mr = (Expression) mutateAST(right, rng, depth - 1);
@@ -353,6 +374,7 @@ public class ParserFuzzTest {
             }
             case ArithmeticUnaryOperation(
                 ArithmeticUnaryOperationType op, Expression operand
+                , int line, int column
             ) -> {
                 Expression mo = (Expression) mutateAST(operand, rng, depth - 1);
                 if (shouldMutate) {
@@ -363,6 +385,7 @@ public class ParserFuzzTest {
             }
             case BooleanUnaryOperation(
                 BooleanUnaryOperationType op, Expression operand
+                , int line, int column
             ) -> {
                 Expression mo = (Expression) mutateAST(operand, rng, depth - 1);
                 if (shouldMutate) {
@@ -371,31 +394,31 @@ public class ParserFuzzTest {
                 }
                 yield new BooleanUnaryOperation(op, mo);
             }
-            case FunctionCall(String name, List<Expression> args) -> {
+            case FunctionCall(String name, List<Expression> args, int line1, int column1) -> {
                 List<Expression> mutatedArgs = args.stream()
                     .map(a -> (Expression) mutateAST(a, rng, depth - 1)).toList();
                 yield new FunctionCall(name, mutatedArgs);
             }
-            case LengthExpression(Expression arr) -> {
+            case LengthExpression(Expression arr, int line, int column) -> {
                 Expression mutatedArr = (Expression) mutateAST(arr, rng, depth - 1);
                 yield new LengthExpression(mutatedArr);
             }
-            case VariableIdentifier(String name) -> {
+            case VariableIdentifier(String name, int line1, int column1) -> {
                 if (shouldMutate) {
                     yield new VariableIdentifier(name + "_m");
                 }
                 yield node;
             }
-            case ArrayAccess(Expression arr, Expression idx) -> {
+            case ArrayAccess(Expression arr, Expression idx, int line, int column) -> {
                 Expression mutatedArr = (Expression) mutateAST(arr, rng, depth - 1);
                 Expression mutatedIdx = (Expression) mutateAST(idx, rng, depth - 1);
                 yield new ArrayAccess(mutatedArr, mutatedIdx);
             }
-            case Parameter(String name, Type type) -> {
+            case Parameter(String name, Type type, int line, int column) -> {
                 Type mutatedType = (Type) mutateAST(type, rng, depth - 1);
                 yield new Parameter(name, mutatedType);
             }
-            case VariableDeclarator(String name, Type type) -> {
+            case VariableDeclarator(String name, Type type, boolean _, int line, int column) -> {
                 Type mutatedType = (Type) mutateAST(type, rng, depth - 1);
                 yield new VariableDeclarator(name, mutatedType);
             }
@@ -411,7 +434,7 @@ public class ParserFuzzTest {
                 }
                 yield node;
             }
-            case ArrayType(Type base, var size) -> {
+            case ArrayType(Type base, var size, int line, int column) -> {
                 Type mutatedBase = (Type) mutateAST(base, rng, depth - 1);
                 if (shouldMutate) {
                     int op = rng.nextInt(2);
@@ -466,20 +489,22 @@ public class ParserFuzzTest {
 
     private void checkInvariants(ASTNode node) {
         switch (node) {
-            case Program(List<UseStatement> uses, List<Definition> defs) -> {
+            case Program(List<UseStatement> uses, List<ASTNode> defs, int line, int column) -> {
                 assertNotNull(uses, "Program.useStatements must not be null");
                 assertNotNull(defs, "Program.definitions must not be null");
                 uses.forEach(this::checkInvariants);
                 defs.forEach(this::checkInvariants);
             }
-            case Interface(List<MethodSignature> sigs) -> {
+            case Interface(List<MethodSignature> sigs, int line1, int column1) -> {
                 assertNotNull(sigs, "Interface.methodSignatures must not be null");
                 sigs.forEach(this::checkInvariants);
             }
-            case UseStatement(String name) -> {
+            case UseStatement(String name, int line, int column) -> {
                 assertNotNull(name, "UseStatement.moduleName must not be null");
             }
-            case MethodSignature(String name, List<Parameter> params, List<Type> rets) -> {
+            case MethodSignature(
+                String name, List<Parameter> params, List<Type> rets, int line, int column
+            ) -> {
                 assertNotNull(name, "MethodSignature.name must not be null");
                 assertNotNull(params, "MethodSignature.parameters must not be null");
                 assertNotNull(rets, "MethodSignature.returnTypes must not be null");
@@ -489,6 +514,7 @@ public class ParserFuzzTest {
             case FunctionDefinition(
                 String name, List<Parameter> params, List<Type> rets, Block body,
                 boolean _isProcedure
+                , int line, int column
             ) -> {
                 assertNotNull(name, "FunctionDefinition.name must not be null");
                 assertNotNull(params, "FunctionDefinition.parameters must not be null");
@@ -498,36 +524,44 @@ public class ParserFuzzTest {
                 rets.forEach(this::checkInvariants);
                 checkInvariants(body);
             }
-            case GlobalVariableDeclaration(String name, Type type, var init) -> {
+            case GlobalVariableDeclaration(
+                String name, Type type, var init, int line, int column
+            ) -> {
                 assertNotNull(name, "GlobalVariableDeclaration.name must not be null");
                 assertNotNull(type, "GlobalVariableDeclaration.type must not be null");
                 assertNotNull(init, "GlobalVariableDeclaration.initializer must not be null");
                 checkInvariants(type);
                 init.thenDo(this::checkInvariants);
             }
-            case Block(List<Statement> stmts) -> {
+            case Block(List<Statement> stmts, int line, int column) -> {
                 assertNotNull(stmts, "Block.statements must not be null");
                 stmts.forEach(this::checkInvariants);
             }
-            case VariableDeclaration(List<VariableDeclarator> decls, var init) -> {
+            case VariableDeclaration(
+                List<VariableDeclarator> decls, var init, int line1, int column1
+            ) -> {
                 assertNotNull(decls, "VariableDeclaration.declarators must not be null");
                 assertNotNull(init, "VariableDeclaration.initializer must not be null");
                 decls.forEach(this::checkInvariants);
                 init.thenDo(this::checkInvariants);
             }
-            case Assignment(List<AssignmentTarget> targets, List<Expression> vals) -> {
+            case Assignment(
+                List<AssignmentTarget> targets, List<Expression> vals, int line, int column
+            ) -> {
                 assertNotNull(targets, "Assignment.targets must not be null");
                 assertNotNull(vals, "Assignment.value must not be null");
                 targets.forEach(this::checkInvariants);
                 vals.forEach(this::checkInvariants);
             }
-            case IfStatement(Expression cond, Statement body) -> {
+            case IfStatement(Expression cond, Statement body, int line, int column) -> {
                 assertNotNull(cond, "IfStatement.condition must not be null");
                 assertNotNull(body, "IfStatement.body must not be null");
                 checkInvariants(cond);
                 checkInvariants(body);
             }
-            case IfElseStatement(Expression cond, Statement ifBody, Statement elseBody) -> {
+            case IfElseStatement(
+                Expression cond, Statement ifBody, Statement elseBody, int line, int column
+            ) -> {
                 assertNotNull(cond, "IfElseStatement.condition must not be null");
                 assertNotNull(ifBody, "IfElseStatement.ifBody must not be null");
                 assertNotNull(elseBody, "IfElseStatement.elseBody must not be null");
@@ -535,112 +569,116 @@ public class ParserFuzzTest {
                 checkInvariants(ifBody);
                 checkInvariants(elseBody);
             }
-            case WhileStatement(Expression cond, Statement body) -> {
+            case WhileStatement(Expression cond, Statement body, int line, int column) -> {
                 assertNotNull(cond, "WhileStatement.condition must not be null");
                 assertNotNull(body, "WhileStatement.body must not be null");
                 checkInvariants(cond);
                 checkInvariants(body);
             }
-            case ReturnStatement(List<Expression> vals) -> {
+            case ReturnStatement(List<Expression> vals, int line, int column) -> {
                 assertNotNull(vals, "ReturnStatement.values must not be null");
                 vals.forEach(this::checkInvariants);
             }
-            case BreakStatement() -> {
+            case BreakStatement(int line2, int column2) -> {
             }
-            case ProcedureCall(String name, List<Expression> args) -> {
+            case ProcedureCall(String name, List<Expression> args, int line, int column) -> {
                 assertNotNull(name, "ProcedureCall.name must not be null");
                 assertNotNull(args, "ProcedureCall.arguments must not be null");
                 args.forEach(this::checkInvariants);
             }
-            case IdentifierTarget(String name) -> {
+            case IdentifierTarget(String name, int line, int column) -> {
                 assertNotNull(name, "IdentifierTarget.name must not be null");
             }
-            case ArrayAccessTarget(Expression arr, Expression idx) -> {
+            case ArrayAccessTarget(Expression arr, Expression idx, int line, int column) -> {
                 assertNotNull(arr, "ArrayAccessTarget.array must not be null");
                 assertNotNull(idx, "ArrayAccessTarget.index must not be null");
                 checkInvariants(arr);
                 checkInvariants(idx);
             }
-            case UnderscoreTarget() -> {
+            case UnderscoreTarget(int line, int column) -> {
             }
-            case DeclarationTarget(String name, Type type) -> {
+            case DeclarationTarget(String name, Type type, boolean _, int line, int column) -> {
                 assertNotNull(name, "DeclarationTarget.name must not be null");
                 assertNotNull(type, "DeclarationTarget.type must not be null");
                 checkInvariants(type);
             }
-            case IntLiteral(Long val) -> {
+            case IntLiteral(Long val, int line, int column) -> {
                 assertNotNull(val, "IntLiteral.value must not be null");
             }
             case BoolLiteral _b -> {
             }
             case CharLiteral _c -> {
             }
-            case StringLiteral(String val) -> {
+            case StringLiteral(String val, int line, int column) -> {
                 assertNotNull(val, "StringLiteral.value must not be null");
             }
-            case ArrayLiteral(List<Expression> elems) -> {
+            case ArrayLiteral(List<Expression> elems, int line, int column) -> {
                 assertNotNull(elems, "ArrayLiteral.elements must not be null");
                 elems.forEach(this::checkInvariants);
             }
-            case ArithmeticBinaryOperation(Expression l, var _op, Expression r) -> {
+            case ArithmeticBinaryOperation(
+                Expression l, var _op, Expression r, int line1, int column1
+            ) -> {
                 assertNotNull(l, "ArithmeticBinaryOperation.left must not be null");
                 assertNotNull(r, "ArithmeticBinaryOperation.right must not be null");
                 checkInvariants(l);
                 checkInvariants(r);
             }
-            case BooleanBinaryOperation(Expression l, var _op, Expression r) -> {
+            case BooleanBinaryOperation(
+                Expression l, var _op, Expression r, int line, int column
+            ) -> {
                 assertNotNull(l, "BooleanBinaryOperation.left must not be null");
                 assertNotNull(r, "BooleanBinaryOperation.right must not be null");
                 checkInvariants(l);
                 checkInvariants(r);
             }
-            case ComparisonOperation(Expression l, var _, Expression r) -> {
+            case ComparisonOperation(Expression l, var _, Expression r, int line, int column) -> {
                 assertNotNull(l, "ComparisonOperation.left must not be null");
                 assertNotNull(r, "ComparisonOperation.right must not be null");
                 checkInvariants(l);
                 checkInvariants(r);
             }
-            case ArithmeticUnaryOperation(var _, Expression operand) -> {
+            case ArithmeticUnaryOperation(var _, Expression operand, int line, int column) -> {
                 assertNotNull(operand, "ArithmeticUnaryOperation.operand must not be null");
                 checkInvariants(operand);
             }
-            case BooleanUnaryOperation(var _, Expression operand) -> {
+            case BooleanUnaryOperation(var _, Expression operand, int line, int column) -> {
                 assertNotNull(operand, "BooleanUnaryOperation.operand must not be null");
                 checkInvariants(operand);
             }
-            case FunctionCall(String name, List<Expression> args) -> {
+            case FunctionCall(String name, List<Expression> args, int line, int column) -> {
                 assertNotNull(name, "FunctionCall.name must not be null");
                 assertNotNull(args, "FunctionCall.arguments must not be null");
                 args.forEach(this::checkInvariants);
             }
-            case LengthExpression(Expression arr) -> {
+            case LengthExpression(Expression arr, int line2, int column2) -> {
                 assertNotNull(arr, "LengthExpression.array must not be null");
                 checkInvariants(arr);
             }
-            case VariableIdentifier(String name) -> {
+            case VariableIdentifier(String name, int line1, int column1) -> {
                 assertNotNull(name, "VariableIdentifier.name must not be null");
             }
-            case ArrayAccess(Expression arr, Expression idx) -> {
+            case ArrayAccess(Expression arr, Expression idx, int line, int column) -> {
                 assertNotNull(arr, "ArrayAccess.array must not be null");
                 assertNotNull(idx, "ArrayAccess.index must not be null");
                 checkInvariants(arr);
                 checkInvariants(idx);
             }
-            case Parameter(String name, Type type) -> {
+            case Parameter(String name, Type type, int line, int column) -> {
                 assertNotNull(name, "Parameter.name must not be null");
                 assertNotNull(type, "Parameter.type must not be null");
                 checkInvariants(type);
             }
-            case VariableDeclarator(String name, Type type) -> {
+            case VariableDeclarator(String name, Type type, boolean _, int line, int column) -> {
                 assertNotNull(name, "VariableDeclarator.name must not be null");
                 assertNotNull(type, "VariableDeclarator.type must not be null");
                 checkInvariants(type);
             }
-            case IntType() -> {
+            case IntType(int line, int column) -> {
             }
-            case BoolType() -> {
+            case BoolType(int line, int column) -> {
             }
-            case ArrayType(Type base, var size) -> {
+            case ArrayType(Type base, var size, int line, int column) -> {
                 assertNotNull(base, "ArrayType.baseType must not be null");
                 assertNotNull(size, "ArrayType.size must not be null");
                 checkInvariants(base);

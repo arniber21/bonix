@@ -26,8 +26,13 @@
 
 package ag2583.sz684.clm357.amh445.util.polyglot.util;
 
-/** A two-element tuple. */
+import java.util.Objects;
+
+/**
+ * A two-element tuple.
+ */
 public class Pair<T, U> {
+
     protected T part1;
     protected U part2;
 
@@ -51,10 +56,9 @@ public class Pair<T, U> {
 
     @Override
     public boolean equals(Object o) {
-        if (o instanceof Pair) {
-            Pair<?, ?> p = (Pair<?, ?>) o;
-            return (part1 == null ? p.part1 == null : part1.equals(p.part1))
-                    && (part2 == null ? p.part2 == null : part2.equals(p.part2));
+        if (o instanceof Pair<?, ?> p) {
+            return (Objects.equals(part1, p.part1))
+                && (Objects.equals(part2, p.part2));
         }
         return false;
     }
@@ -62,6 +66,6 @@ public class Pair<T, U> {
     @Override
     public int hashCode() {
         return (part1 != null ? part1.hashCode() : 0)
-                ^ (part2 != null ? part2.hashCode() + 23457 : 31);
+            ^ (part2 != null ? part2.hashCode() + 23457 : 31);
     }
 }

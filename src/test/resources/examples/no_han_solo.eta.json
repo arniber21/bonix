@@ -3,10 +3,12 @@
   "useStatements": [
     {
       "_type": "UseStatement",
-      "moduleName": "io"
+      "moduleName": "io",
+      "line": 1,
+      "column": 5
     }
   ],
-  "definitions": [
+  "defsAndDecls": [
     {
       "_type": "FunctionDefinition",
       "name": "main",
@@ -19,12 +21,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 2,
+                "column": 12
               },
-              "size": null
+              "size": null,
+              "line": 2,
+              "column": 12
             },
-            "size": null
-          }
+            "size": null,
+            "line": 2,
+            "column": 12
+          },
+          "line": 2,
+          "column": 6
         }
       ],
       "returnTypes": [],
@@ -37,9 +47,13 @@
             "arguments": [
               {
                 "_type": "StringLiteral",
-                "value": "Hello, World!\n"
+                "value": "Hello, World!\n",
+                "line": 3,
+                "column": 11
               }
-            ]
+            ],
+            "line": 3,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -48,8 +62,13 @@
                 "_type": "DeclarationTarget",
                 "name": "c3po",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 4,
+                  "column": 11
+                },
+                "global": false,
+                "line": 4,
+                "column": 5
               }
             ],
             "value": [
@@ -57,15 +76,23 @@
                 "_type": "ArithmeticBinaryOperation",
                 "left": {
                   "_type": "CharLiteral",
-                  "value": 120
+                  "value": 120,
+                  "line": 4,
+                  "column": 17
                 },
                 "op": "PLUS",
                 "right": {
                   "_type": "IntLiteral",
-                  "value": 47
-                }
+                  "value": 47,
+                  "line": 4,
+                  "column": 23
+                },
+                "line": 4,
+                "column": 17
               }
-            ]
+            ],
+            "line": 4,
+            "column": 5
           },
           {
             "_type": "Assignment",
@@ -74,20 +101,35 @@
                 "_type": "DeclarationTarget",
                 "name": "r2d2",
                 "type": {
-                  "_type": "IntType"
-                }
+                  "_type": "IntType",
+                  "line": 5,
+                  "column": 11
+                },
+                "global": false,
+                "line": 5,
+                "column": 5
               }
             ],
             "value": [
               {
                 "_type": "VariableIdentifier",
-                "name": "c3po"
+                "name": "c3po",
+                "line": 5,
+                "column": 17
               }
-            ]
+            ],
+            "line": 5,
+            "column": 5
           }
-        ]
+        ],
+        "line": 2,
+        "column": 21
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 2,
+      "column": 1
     }
-  ]
+  ],
+  "line": 1,
+  "column": 5
 }

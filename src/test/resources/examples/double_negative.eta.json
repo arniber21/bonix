@@ -1,0 +1,87 @@
+{
+  "_type": "Program",
+  "useStatements": [],
+  "defsAndDecls": [
+    {
+      "_type": "FunctionDefinition",
+      "name": "main",
+      "parameters": [
+        {
+          "_type": "Parameter",
+          "name": "args",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType",
+                "line": 1,
+                "column": 11
+              },
+              "size": null,
+              "line": 1,
+              "column": 11
+            },
+            "size": null,
+            "line": 1,
+            "column": 11
+          },
+          "line": 1,
+          "column": 6
+        }
+      ],
+      "returnTypes": [],
+      "body": {
+        "_type": "Block",
+        "statements": [
+          {
+            "_type": "Assignment",
+            "targets": [
+              {
+                "_type": "DeclarationTarget",
+                "name": "i",
+                "type": {
+                  "_type": "IntType",
+                  "line": 2,
+                  "column": 7
+                },
+                "global": false,
+                "line": 2,
+                "column": 5
+              }
+            ],
+            "value": [
+              {
+                "_type": "ArithmeticUnaryOperation",
+                "op": "MINUS",
+                "operand": {
+                  "_type": "ArithmeticUnaryOperation",
+                  "op": "MINUS",
+                  "operand": {
+                    "_type": "IntLiteral",
+                    "value": 2,
+                    "line": 2,
+                    "column": 15
+                  },
+                  "line": 2,
+                  "column": 14
+                },
+                "line": 2,
+                "column": 13
+              }
+            ],
+            "line": 2,
+            "column": 5
+          }
+        ],
+        "line": 1,
+        "column": 20
+      },
+      "isProcedure": true,
+      "line": 1,
+      "column": 1
+    }
+  ],
+  "line": 1,
+  "column": 1
+}

@@ -3,25 +3,43 @@
   "useStatements": [
     {
       "_type": "UseStatement",
-      "moduleName": "io"
+      "moduleName": "io",
+      "line": 2,
+      "column": 5
     }
   ],
-  "definitions": [
+  "defsAndDecls": [
     {
-      "_type": "GlobalVariableDeclaration",
-      "name": "a",
-      "type": {
-        "_type": "ArrayType",
-        "baseType": {
-          "_type": "ArrayType",
-          "baseType": {
-            "_type": "IntType"
+      "_type": "VariableDeclaration",
+      "declarators": [
+        {
+          "_type": "VariableDeclarator",
+          "name": "a",
+          "type": {
+            "_type": "ArrayType",
+            "baseType": {
+              "_type": "ArrayType",
+              "baseType": {
+                "_type": "IntType",
+                "line": 4,
+                "column": 3
+              },
+              "size": null,
+              "line": 4,
+              "column": 3
+            },
+            "size": null,
+            "line": 4,
+            "column": 3
           },
-          "size": null
-        },
-        "size": null
-      },
-      "initializer": null
+          "global": true,
+          "line": 4,
+          "column": 1
+        }
+      ],
+      "initializer": null,
+      "line": 4,
+      "column": 1
     },
     {
       "_type": "FunctionDefinition",
@@ -35,12 +53,20 @@
             "baseType": {
               "_type": "ArrayType",
               "baseType": {
-                "_type": "IntType"
+                "_type": "IntType",
+                "line": 5,
+                "column": 12
               },
-              "size": null
+              "size": null,
+              "line": 5,
+              "column": 12
             },
-            "size": null
-          }
+            "size": null,
+            "line": 5,
+            "column": 12
+          },
+          "line": 5,
+          "column": 6
         }
       ],
       "returnTypes": [],
@@ -53,13 +79,23 @@
             "arguments": [
               {
                 "_type": "StringLiteral",
-                "value": "Hello, Bo Nix!"
+                "value": "Hello, Bo Nix!",
+                "line": 6,
+                "column": 13
               }
-            ]
+            ],
+            "line": 6,
+            "column": 5
           }
-        ]
+        ],
+        "line": 5,
+        "column": 21
       },
-      "isProcedure": true
+      "isProcedure": true,
+      "line": 5,
+      "column": 1
     }
-  ]
+  ],
+  "line": 2,
+  "column": 5
 }
