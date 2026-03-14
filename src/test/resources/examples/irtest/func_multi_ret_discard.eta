@@ -1,0 +1,11 @@
+use io
+use conv
+
+pair(): int, int {
+    return 3, 7
+}
+
+main(args: int[][]) {
+    a: int, _ = pair()
+    println(unparseInt(a))
+}

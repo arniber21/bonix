@@ -1,0 +1,23 @@
+use io
+use conv
+
+isPrime(n: int): bool {
+    if (n < 2) { return false }
+    i: int = 2
+    while (i * i <= n) {
+        if (n % i == 0) { return false }
+        i = i + 1
+    }
+    return true
+}
+
+printBool(b: bool) {
+    if (b) { println("true") }
+    else { println("false") }
+}
+
+main(args: int[][]) {
+    printBool(isPrime(7))
+    printBool(isPrime(10))
+    printBool(isPrime(13))
+}

@@ -1,0 +1,15 @@
+use io
+use conv
+
+counter: int = 0
+
+inc() {
+    counter = counter + 1
+}
+
+main(args: int[][]) {
+    inc()
+    println(unparseInt(counter))
+    inc()
+    println(unparseInt(counter))
+}

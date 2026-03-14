@@ -1,0 +1,14 @@
+use io
+use conv
+
+main(args: int[][]) {
+    found: bool = false
+    i: int = 0
+    while (!found) {
+        if (i == 5) {
+            found = true
+        }
+        i = i + 1
+    }
+    println("done")
+}

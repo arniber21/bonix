@@ -1,0 +1,11 @@
+use io
+use second
+use conv
+
+x:int = 3
+
+main(args:int[][]) {
+    x = x + 1
+    y:int = f()
+    print("From a: " + unparseInt(x))
+}

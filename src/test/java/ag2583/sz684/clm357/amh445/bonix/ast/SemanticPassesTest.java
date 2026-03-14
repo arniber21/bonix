@@ -73,7 +73,7 @@ class SemanticPassesTest {
             var body = block(
                 ret(intLit(1)),
                 new TypedProcedureCall("unreachable", List.of(), Type.UNIT));
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements()).hasSize(1);
             assertThat(resultBody.statements().getFirst()).isInstanceOf(TypedReturnStatement.class);
@@ -86,7 +86,7 @@ class SemanticPassesTest {
             var body = block(
                 new TypedBreakStatement(Type.VOID),
                 proc("unreachable"));
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements()).hasSize(1);
             assertThat(resultBody.statements().getFirst()).isInstanceOf(TypedBreakStatement.class);
@@ -96,7 +96,7 @@ class SemanticPassesTest {
         void preservesReachableStatements() {
             // { x = 1; y = 2; return 3; } → unchanged
             var body = block(proc("a"), proc("b"), ret(intLit(3)));
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements()).hasSize(3);
         }
@@ -105,7 +105,7 @@ class SemanticPassesTest {
         void removesMultipleUnreachableStatements() {
             // { return 1; a(); b(); c(); } → { return 1; }
             var body = block(ret(intLit(1)), proc("a"), proc("b"), proc("c"));
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements()).hasSize(1);
         }
@@ -115,7 +115,7 @@ class SemanticPassesTest {
             // { { return 1; a(); }; b(); } → { { return 1; } }
             var inner = block(ret(intLit(1)), proc("a"));
             var outer = new TypedBlock(List.of(inner, proc("b")), Type.VOID);
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(outer));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(outer));
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements()).hasSize(1);
             TypedBlock innerResult = (TypedBlock) resultBody.statements().getFirst();
@@ -125,7 +125,7 @@ class SemanticPassesTest {
         @Test
         void emptyBlockUnchanged() {
             var body = block();
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements()).isEmpty();
         }
@@ -136,7 +136,7 @@ class SemanticPassesTest {
             var ifBody = block(ret(intLit(1)), proc("a"));
             var ifStmt = new TypedIfStatement(boolVarRef("x"), ifBody, Type.UNIT);
             var body = block(ifStmt);
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             TypedIfStatement resultIf = (TypedIfStatement) resultBody.statements().getFirst();
             TypedBlock resultIfBody = (TypedBlock) resultIf.body();
@@ -148,7 +148,7 @@ class SemanticPassesTest {
             var whileBody = block(ret(intLit(1)), proc("a"));
             var whileStmt = new TypedWhileStatement(boolVarRef("x"), whileBody, Type.UNIT);
             var body = block(whileStmt);
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             TypedWhileStatement resultWhile =
                 (TypedWhileStatement) resultBody.statements().getFirst();
@@ -166,7 +166,7 @@ class SemanticPassesTest {
                 block(ret(intLit(2))),
                 Type.VOID);
             var body = new TypedBlock(List.of(ifElse, proc("a")), Type.VOID);
-            TypedProgram result = TypedASTNode.eliminateUnreachableCode(wrapInProgram(body));
+            TypedProgram result = TypedASTOptimizer.eliminateUnreachableCode(wrapInProgram(body));
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements()).hasSize(1);
             assertThat(resultBody.statements().getFirst()).isInstanceOf(TypedIfElseStatement.class);
@@ -182,7 +182,7 @@ class SemanticPassesTest {
             var body = block(proc("a"));
             var ifStmt = new TypedIfStatement(boolLit(true), body, Type.UNIT);
             var prog = wrapInProgram(block(ifStmt));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             TypedStatement inner = resultBody.statements().getFirst();
             assertThat(inner).isInstanceOf(TypedBlock.class);
@@ -196,7 +196,7 @@ class SemanticPassesTest {
             var body = block(proc("a"));
             var ifStmt = new TypedIfStatement(boolLit(false), body, Type.UNIT);
             var prog = wrapInProgram(block(ifStmt));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             TypedStatement inner = resultBody.statements().getFirst();
             assertThat(inner).isInstanceOf(TypedBlock.class);
@@ -209,7 +209,7 @@ class SemanticPassesTest {
             var ifElse = new TypedIfElseStatement(
                 boolLit(true), block(proc("a")), block(proc("b")), Type.UNIT);
             var prog = wrapInProgram(block(ifElse));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             TypedStatement inner = resultBody.statements().getFirst();
             assertThat(inner).isInstanceOf(TypedBlock.class);
@@ -225,7 +225,7 @@ class SemanticPassesTest {
             var ifElse = new TypedIfElseStatement(
                 boolLit(false), block(proc("a")), block(proc("b")), Type.UNIT);
             var prog = wrapInProgram(block(ifElse));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             TypedStatement inner = resultBody.statements().getFirst();
             assertThat(inner).isInstanceOf(TypedBlock.class);
@@ -240,7 +240,7 @@ class SemanticPassesTest {
             // while (false) { a(); } → {}
             var whileStmt = new TypedWhileStatement(boolLit(false), block(proc("a")), Type.UNIT);
             var prog = wrapInProgram(block(whileStmt));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             TypedStatement inner = resultBody.statements().getFirst();
             assertThat(inner).isInstanceOf(TypedBlock.class);
@@ -252,7 +252,7 @@ class SemanticPassesTest {
             // while (true) { a(); } → while (true) { a(); }  (infinite loop is valid)
             var whileStmt = new TypedWhileStatement(boolLit(true), block(proc("a")), Type.UNIT);
             var prog = wrapInProgram(block(whileStmt));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements().getFirst()).isInstanceOf(TypedWhileStatement.class);
         }
@@ -262,7 +262,7 @@ class SemanticPassesTest {
             // if (x) { a(); } → if (x) { a(); }
             var ifStmt = new TypedIfStatement(boolVarRef("x"), block(proc("a")), Type.UNIT);
             var prog = wrapInProgram(block(ifStmt));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             assertThat(resultBody.statements().getFirst()).isInstanceOf(TypedIfStatement.class);
         }
@@ -274,7 +274,7 @@ class SemanticPassesTest {
             var inner = block(ifStmt);
             var outer = block(inner);
             var prog = wrapInProgram(outer);
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             TypedBlock innerResult = (TypedBlock) resultBody.statements().getFirst();
             assertThat(innerResult.statements().getFirst()).isInstanceOf(TypedBlock.class);
@@ -289,7 +289,7 @@ class SemanticPassesTest {
                 block(ret(intLit(2))),
                 Type.VOID);
             var prog = wrapInProgram(block(ifElse));
-            TypedProgram result = TypedASTNode.simplifyControlFlow(prog);
+            TypedProgram result = TypedASTOptimizer.simplifyControlFlow(prog);
             TypedBlock resultBody = getBody(result);
             TypedStatement inner = resultBody.statements().getFirst();
             assertThat(inner).isInstanceOf(TypedBlock.class);
@@ -318,7 +318,7 @@ class SemanticPassesTest {
             var body = new TypedBlock(List.of(ifElse, proc("a")), Type.VOID);
             var prog = wrapInProgram(body);
 
-            TypedProgram program = TypedASTNode.runAllOptimizationPasses(prog);
+            TypedProgram program = TypedASTOptimizer.runAllOptimizationPasses(prog);
             TypedBlock resultBody = getBody(program);
             assertThat(resultBody.statements()).hasSize(1);
             TypedBlock innerBlock = (TypedBlock) resultBody.statements().getFirst();

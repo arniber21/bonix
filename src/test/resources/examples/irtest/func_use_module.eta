@@ -1,0 +1,7 @@
+use pow
+use io
+use conv
+
+main(args: int[][]) {
+    println(unparseInt(pow(2, 7)))
+}

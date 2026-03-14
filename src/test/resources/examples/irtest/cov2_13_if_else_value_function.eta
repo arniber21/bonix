@@ -1,0 +1,15 @@
+use io
+use conv
+
+choose(b: bool): int {
+    if (b) {
+        return 11
+    } else {
+        return 22
+    }
+}
+
+main(args: int[][]) {
+    println(unparseInt(choose(true)))
+    println(unparseInt(choose(false)))
+}

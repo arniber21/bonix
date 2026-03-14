@@ -1,0 +1,11 @@
+use io
+use conv
+
+triple(): int, int, int {
+    return 1, 2, 3
+}
+
+main(args: int[][]) {
+    _, mid: int, _ = triple()
+    println(unparseInt(mid))
+}

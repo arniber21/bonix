@@ -1,0 +1,10 @@
+use io
+use conv
+
+square(x: int): int {
+    return x * x
+}
+
+main(args: int[][]) {
+    println(unparseInt(square(square(2) + 1)))
+}

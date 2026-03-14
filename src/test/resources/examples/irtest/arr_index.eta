@@ -1,0 +1,9 @@
+use io
+use conv
+
+main(args: int[][]) {
+    a: int[] = {10, 20, 30, 40, 50}
+    println(unparseInt(a[0]))
+    println(unparseInt(a[2]))
+    println(unparseInt(a[4]))
+}

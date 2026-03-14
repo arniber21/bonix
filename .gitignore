@@ -7,6 +7,9 @@ lib/
 .kotlin
 .claude
 .idea
+.gradle-home
+
+htmlReport
 
 # test results
 eth/tests/**/*.results

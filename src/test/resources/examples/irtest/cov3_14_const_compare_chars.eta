@@ -1,0 +1,11 @@
+use io
+use conv
+
+main(args: int[][]) {
+    r: bool = 'd' > 'a'
+    if (r) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+}

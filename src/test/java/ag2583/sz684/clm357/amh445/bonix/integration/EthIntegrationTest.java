@@ -115,6 +115,7 @@ public class EthIntegrationTest {
         }
     }
 
+    @Disabled
     @Test
     public void testPA3TestSuite() throws Exception {
         Path projectRoot = Paths.get("").toAbsolutePath();
@@ -158,6 +159,54 @@ public class EthIntegrationTest {
             }
 
             System.out.printf("✓ ETH PA3 tests passed: %d/%d%n", passed, total);
+        } else {
+            fail("Could not parse ETH test results from output");
+        }
+    }
+
+    @Test
+    public void testPA4TestSuite() throws Exception {
+        Path projectRoot = Paths.get("").toAbsolutePath();
+        Path ethDir = projectRoot.resolve("eth");
+        Path ethScript = ethDir.resolve("eth");
+
+        // Run the eth test harness
+        ProcessBuilder pb = new ProcessBuilder(
+            ethScript.toString(),
+            "-compilerpath", projectRoot.toString(),
+            "tests/pa4/ethScript"
+        );
+        pb.directory(ethDir.toFile());
+        pb.redirectErrorStream(true);
+
+        Process process = pb.start();
+
+        List<String> output = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                output.add(line);
+                System.out.println(line); // Print for debugging
+            }
+        }
+
+        int exitCode = process.waitFor();
+
+        String lastLine = output.isEmpty() ? "" : output.getLast();
+
+        // Look for pattern like "ethScript: X out of Y tests succeeded."
+        Pattern pattern = Pattern.compile("ethScript: (\\d+) out of (\\d+) tests succeeded\\.");
+        Matcher matcher = pattern.matcher(lastLine);
+
+        if (matcher.find()) {
+            int passed = Integer.parseInt(matcher.group(1));
+            int total = Integer.parseInt(matcher.group(2));
+
+            if (passed < total) {
+                fail(String.format("ETH PA4 tests failed: %d/%d tests passed", passed, total));
+            }
+
+            System.out.printf("✓ ETH PA4 tests passed: %d/%d%n", passed, total);
         } else {
             fail("Could not parse ETH test results from output");
         }

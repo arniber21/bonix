@@ -1,0 +1,15 @@
+use io
+use conv
+
+main(args: int[][]) {
+    a: int = 0
+    b: int = 1
+    i: int = 0
+    while (i < 10) {
+        println(unparseInt(a))
+        c: int = a + b
+        a = b
+        b = c
+        i = i + 1
+    }
+}

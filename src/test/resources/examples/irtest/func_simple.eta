@@ -1,0 +1,10 @@
+use io
+use conv
+
+answer(): int {
+    return 42
+}
+
+main(args: int[][]) {
+    println(unparseInt(answer()))
+}

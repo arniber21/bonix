@@ -1,0 +1,15 @@
+use io
+use conv
+
+// Good for n > 0, p >= 0
+pow(n:int, p:int): int {
+    if (p == 0) {
+        return 1
+    }
+    
+    if (p == 1) {
+        return n
+    }
+    
+    return pow(n, p / 2) * pow(n, p - p / 2)
+}

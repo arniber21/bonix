@@ -1,0 +1,15 @@
+use io
+use conv
+
+main(args: int[][]) {
+    if (3 <= 5) {
+        println("true")
+    } else {
+        println("false")
+    }
+    if (5 <= 5) {
+        println("true")
+    } else {
+        println("false")
+    }
+}

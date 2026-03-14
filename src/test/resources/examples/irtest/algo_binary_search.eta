@@ -1,0 +1,25 @@
+use io
+use conv
+
+bsearch(a: int[], target: int): int {
+    lo: int = 0
+    hi: int = length(a) - 1
+    while (lo <= hi) {
+        mid: int = (lo + hi) / 2
+        if (a[mid] == target) {
+            return mid
+        } else {
+            if (a[mid] < target) {
+                lo = mid + 1
+            } else {
+                hi = mid - 1
+            }
+        }
+    }
+    return -1
+}
+
+main(args: int[][]) {
+    a: int[] = {10, 20, 30, 40, 50, 60, 70}
+    println(unparseInt(bsearch(a, 40)))
+}

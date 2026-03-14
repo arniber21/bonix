@@ -1,0 +1,15 @@
+use io
+use conv
+
+minmax(a: int, b: int): int, int {
+    if (a < b) {
+        return a, b
+    }
+    return b, a
+}
+
+main(args: int[][]) {
+    lo: int, hi: int = minmax(7, 3)
+    println(unparseInt(lo))
+    println(unparseInt(hi))
+}

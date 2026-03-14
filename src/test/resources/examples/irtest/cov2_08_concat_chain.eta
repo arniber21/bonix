@@ -1,0 +1,14 @@
+use io
+use conv
+
+main(args: int[][]) {
+    x: int[] = {1}
+    y: int[] = {2}
+    z: int[] = {3, 4}
+    out: int[] = x + y + z
+    println(unparseInt(length(out)))
+    println(unparseInt(out[0]))
+    println(unparseInt(out[1]))
+    println(unparseInt(out[2]))
+    println(unparseInt(out[3]))
+}

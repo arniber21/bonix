@@ -1,0 +1,3 @@
+main(args: int[][]) {
+    a: int = 3 / 0
+}

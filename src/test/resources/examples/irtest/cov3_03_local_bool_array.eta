@@ -1,0 +1,12 @@
+use io
+use conv
+
+main(args: int[][]) {
+    a: bool[] = {false, true}
+    println(unparseInt(length(a)))
+    if (a[1]) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+}

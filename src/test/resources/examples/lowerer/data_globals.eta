@@ -1,0 +1,18 @@
+h : int
+g : int = 3;
+
+f ():int[] {
+    return {}
+}
+
+main (a : int[][]) {
+    h = 1;
+    g = 5;
+    i:int[] = {};
+    j:int[][] = {};
+    k:int[] = {1, 2, 3,}
+    l:int[][] = {i, k}
+    m:int[][] = {f()};
+    n:int[] = f();
+    o:int[][] = {{}, {1}}
+}

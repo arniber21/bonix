@@ -146,8 +146,10 @@ nonterminal Assignment globalMultiAssign;
 
 // Types
 nonterminal Type type;
+nonterminal Type unsized_type;
 nonterminal Type base_type;
 nonterminal List<Maybe<Expression>> type_suffixes;
+nonterminal List<Maybe<Expression>> unsized_type_suffixes;
 nonterminal List<Maybe<Expression>> sized_suffixes;
 nonterminal List<Maybe<Expression>> unsized_suffixes;
 nonterminal List<Type> return_types;
@@ -402,12 +404,12 @@ return_types_opt ::=
     ;
 
 return_types ::=
-    type:t {:
+    unsized_type:t {:
         List<Type> list = new ArrayList<>();
         list.add(t);
         RESULT = list;
     :}
-    | return_types:list COMMA type:t {:
+    | return_types:list COMMA unsized_type:t {:
         list.add(t);
         RESULT = list;
     :}
@@ -432,7 +434,7 @@ param_list ::=
     ;
 
 param ::=
-    IDENTIFIER:name COLON type:t
+    IDENTIFIER:name COLON unsized_type:t
     {: RESULT = new Parameter(name.name(), t, name.line(), name.column()); :}
     ;
 
@@ -446,7 +448,23 @@ type ::=
        }
     :}
     ;
-    
+
+unsized_type ::=
+    base_type:t unsized_type_suffixes:s
+        {: RESULT = t;
+           for (int k = s.size() - 1; k >= 0; k--) {
+               RESULT = new ArrayType(RESULT, s.get(k), t.line(), t.column());
+           }
+        :}
+    ;
+
+unsized_type_suffixes ::=
+    unsized_suffixes:u
+    {: RESULT = u; :}
+    |
+    {: RESULT = new ArrayList<>(); :}
+    ;
+
 type_suffixes ::=
     sized_suffixes:s unsized_suffixes:u
     {: s.addAll(u); RESULT = s; :}

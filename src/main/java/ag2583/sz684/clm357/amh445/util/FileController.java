@@ -12,6 +12,9 @@ public interface FileController {
     /// Resolve `<moduleName>.eti` against configured interface search roots.
     Maybe<Path> resolveInterfaceFile(String moduleName);
 
+    /// Resolve `<moduleName>.eta` source file against configured source/lib roots.
+    Maybe<Path> resolveSourceModuleFile(String moduleName);
+
     /// Build diagnostic output path for `{sourceBaseName}.{fileExtension}` and ensure parent dirs.
     Path createOutputPath(Path relativeSourcePath, String fileExtension);
 

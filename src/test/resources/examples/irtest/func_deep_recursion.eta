@@ -1,0 +1,13 @@
+use io
+use conv
+
+fib(n: int): int {
+    if (n <= 1) {
+        return n
+    }
+    return fib(n - 1) + fib(n - 2)
+}
+
+main(args: int[][]) {
+    println(unparseInt(fib(15)))
+}

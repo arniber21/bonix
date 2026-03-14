@@ -1,0 +1,10 @@
+use io
+use conv
+
+main(args: int[][]) {
+    row0: int[] = {1, 2}
+    row1: int[] = {3, 4}
+    row2: int[] = {5, 6}
+    a: int[][] = {row0, row1, row2}
+    println(unparseInt(a[2][0]))
+}

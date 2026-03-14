@@ -1,0 +1,10 @@
+use io
+use conv
+
+g: int[]
+
+main(args: int[][]) {
+    g = {10, 20, 30}
+    println(unparseInt(length(g)))
+    println(unparseInt(g[1]))
+}

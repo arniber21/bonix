@@ -1,0 +1,15 @@
+use io
+use conv
+
+makeArr(): int[] {
+    return {1, 2, 3}
+}
+
+main(args: int[][]) {
+    a: int[] = makeArr()
+    i: int = 0
+    while (i < length(a)) {
+        println(unparseInt(a[i]))
+        i = i + 1
+    }
+}

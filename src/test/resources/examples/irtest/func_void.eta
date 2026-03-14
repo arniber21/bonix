@@ -1,0 +1,10 @@
+use io
+use conv
+
+greet() {
+    println("hello")
+}
+
+main(args: int[][]) {
+    greet()
+}

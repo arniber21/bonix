@@ -1,0 +1,14 @@
+use io
+use conv
+
+id(a: int[]): int[] {
+    return a
+}
+
+main(args: int[][]) {
+    x: int[] = {7, 8, 9}
+    y: int[] = id(x)
+    println(unparseInt(length(y)))
+    println(unparseInt(y[0]))
+    println(unparseInt(y[2]))
+}

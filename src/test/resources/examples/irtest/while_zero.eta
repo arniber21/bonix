@@ -1,0 +1,8 @@
+use io
+use conv
+
+main(args: int[][]) {
+    while (false) {
+        println("never")
+    }
+}

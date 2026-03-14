@@ -1,0 +1,16 @@
+use io
+use conv
+
+zero(): int {
+    return 0
+}
+
+main(args: int[][]) {
+    a: int = zero()
+    r: bool = (a < 1) & true
+    if (r) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+}

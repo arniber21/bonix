@@ -1,0 +1,22 @@
+use io
+use conv
+
+flag: bool = true
+
+toggle() {
+    flag = !flag
+}
+
+main(args: int[][]) {
+    if (flag) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+    toggle()
+    if (flag) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+}

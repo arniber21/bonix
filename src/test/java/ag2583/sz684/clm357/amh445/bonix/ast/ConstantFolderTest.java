@@ -7,6 +7,7 @@ import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ArithmeticUnaryOperationType
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.BooleanBinaryOperationType;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.BooleanUnaryOperationType;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ComparisonOperationType;
+import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.Program;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedArithmeticBinaryOperation;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedArithmeticUnaryOperation;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedArrayLiteral;
@@ -22,6 +23,7 @@ import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedFunctionCall;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIdentifierTarget;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIfStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIntLiteral;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProgram;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedReturnStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedLengthExpression;
@@ -48,8 +50,8 @@ class ConstantFolderTest {
         return new TypedCharLiteral(v, Type.IntegerType);
     }
 
-    static TypedStringLiteral strLit(String v) {
-        return new TypedStringLiteral(v, Type.StringType);
+    static TypedStringLiteral strLit(String v, TypedProgram p) {
+        return new TypedStringLiteral(v, Type.StringType, 0, 0, p);
     }
 
     static TypedVariableIdentifier varRef(String name) {
@@ -60,6 +62,10 @@ class ConstantFolderTest {
         return new TypedVariableIdentifier(name, Type.BooleanType);
     }
 
+    static TypedProgram program() {
+        return new TypedProgram(List.of());
+    }
+
     @Nested
     class ArithmeticFolding {
 
@@ -67,35 +73,35 @@ class ConstantFolderTest {
         void foldAddition() {
             var expr = new TypedArithmeticBinaryOperation(intLit(3),
                 ArithmeticBinaryOperationType.PLUS, intLit(4), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(7));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(7));
         }
 
         @Test
         void foldSubtraction() {
             var expr = new TypedArithmeticBinaryOperation(intLit(10),
                 ArithmeticBinaryOperationType.MINUS, intLit(3), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(7));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(7));
         }
 
         @Test
         void foldMultiplication() {
             var expr = new TypedArithmeticBinaryOperation(intLit(3),
                 ArithmeticBinaryOperationType.TIMES, intLit(4), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(12));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(12));
         }
 
         @Test
         void foldDivision() {
             var expr = new TypedArithmeticBinaryOperation(intLit(10),
                 ArithmeticBinaryOperationType.DIVIDE, intLit(3), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(3));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(3));
         }
 
         @Test
         void foldModulo() {
             var expr = new TypedArithmeticBinaryOperation(intLit(10),
                 ArithmeticBinaryOperationType.MODULO, intLit(3), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(1));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(1));
         }
 
         @Test
@@ -103,7 +109,7 @@ class ConstantFolderTest {
             var expr = new TypedArithmeticBinaryOperation(intLit(Long.MAX_VALUE),
                 ArithmeticBinaryOperationType.HIGH_MULT, intLit(2), Type.IntegerType);
             long expected = Math.multiplyHigh(Long.MAX_VALUE, 2);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(expected));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(expected));
         }
 
         @Test
@@ -113,7 +119,7 @@ class ConstantFolderTest {
                 ArithmeticBinaryOperationType.PLUS, intLit(4), Type.IntegerType);
             var expr = new TypedArithmeticBinaryOperation(inner,
                 ArithmeticBinaryOperationType.TIMES, intLit(2), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(14));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(14));
         }
 
         @Test
@@ -121,7 +127,7 @@ class ConstantFolderTest {
             // 'a' + 1 = 98
             var expr = new TypedArithmeticBinaryOperation(charLit('a'),
                 ArithmeticBinaryOperationType.PLUS, intLit(1), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(98));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(98));
         }
     }
 
@@ -133,7 +139,7 @@ class ConstantFolderTest {
         void divisionByZeroNotFolded() {
             var expr = new TypedArithmeticBinaryOperation(intLit(10),
                 ArithmeticBinaryOperationType.DIVIDE, intLit(0), Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedArithmeticBinaryOperation.class);
         }
 
@@ -141,7 +147,7 @@ class ConstantFolderTest {
         void moduloByZeroNotFolded() {
             var expr = new TypedArithmeticBinaryOperation(intLit(10),
                 ArithmeticBinaryOperationType.MODULO, intLit(0), Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedArithmeticBinaryOperation.class);
         }
     }
@@ -154,21 +160,21 @@ class ConstantFolderTest {
         void foldAnd() {
             var expr = new TypedBooleanBinaryOperation(boolLit(true),
                 BooleanBinaryOperationType.AND, boolLit(false), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(false));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(false));
         }
 
         @Test
         void foldOr() {
             var expr = new TypedBooleanBinaryOperation(boolLit(false),
                 BooleanBinaryOperationType.OR, boolLit(true), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(true));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(true));
         }
 
         @Test
         void foldNot() {
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT, boolLit(true),
                 Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(false));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(false));
         }
 
         @Test
@@ -178,7 +184,7 @@ class ConstantFolderTest {
                 BooleanBinaryOperationType.AND, boolLit(false), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT, inner,
                 Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(true));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(true));
         }
     }
 
@@ -190,35 +196,35 @@ class ConstantFolderTest {
         void foldLessThan() {
             var expr = new TypedComparisonOperation(intLit(3), ComparisonOperationType.LESS_THAN,
                 intLit(4), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(true));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(true));
         }
 
         @Test
         void foldEqualInt() {
             var expr = new TypedComparisonOperation(intLit(5), ComparisonOperationType.EQUAL,
                 intLit(5), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(true));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(true));
         }
 
         @Test
         void foldEqualBool() {
             var expr = new TypedComparisonOperation(boolLit(true), ComparisonOperationType.EQUAL,
                 boolLit(false), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(false));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(false));
         }
 
         @Test
         void foldNotEqualBool() {
             var expr = new TypedComparisonOperation(boolLit(true),
                 ComparisonOperationType.NOT_EQUAL, boolLit(false), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(true));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(true));
         }
 
         @Test
         void foldGreaterThan() {
             var expr = new TypedComparisonOperation(intLit(10),
                 ComparisonOperationType.GREATER_THAN, intLit(5), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(true));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(true));
         }
     }
 
@@ -227,14 +233,14 @@ class ConstantFolderTest {
 
         @Test
         void variableRefNotFolded() {
-            TypedExpression result = TypedASTNode.foldExpression(varRef("x"));
+            TypedExpression result = TypedASTOptimizer.foldExpression(varRef("x"), program());
             assertThat(result).isEqualTo(varRef("x"));
         }
 
         @Test
         void functionCallNotFolded() {
             var expr = new TypedFunctionCall("f", List.of(intLit(1)), Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedFunctionCall.class);
         }
 
@@ -243,7 +249,7 @@ class ConstantFolderTest {
             // x + 3 stays as-is
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.PLUS, intLit(3), Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedArithmeticBinaryOperation.class);
         }
 
@@ -254,7 +260,7 @@ class ConstantFolderTest {
                 ArithmeticBinaryOperationType.PLUS, intLit(4), Type.IntegerType);
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.PLUS, inner, Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedArithmeticBinaryOperation.class);
             var binOp = (TypedArithmeticBinaryOperation) result;
             assertThat(binOp.right()).isEqualTo(intLit(7));
@@ -269,7 +275,7 @@ class ConstantFolderTest {
             var stmt = new TypedReturnStatement(List.of(
                 new TypedArithmeticBinaryOperation(intLit(3), ArithmeticBinaryOperationType.PLUS,
                     intLit(4), Type.IntegerType)), Type.VOID);
-            TypedStatement result = TypedASTNode.foldStatement(stmt);
+            TypedStatement result = TypedASTOptimizer.foldStatement(stmt, program());
             assertThat(result).isInstanceOf(TypedReturnStatement.class);
             var ret = (TypedReturnStatement) result;
             assertThat(ret.values().getFirst()).isEqualTo(intLit(7));
@@ -280,7 +286,7 @@ class ConstantFolderTest {
             var stmt = new TypedIfStatement(
                 new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT, boolLit(false),
                     Type.BooleanType), new TypedBlock(List.of(), Type.UNIT), Type.UNIT);
-            TypedStatement result = TypedASTNode.foldStatement(stmt);
+            TypedStatement result = TypedASTOptimizer.foldStatement(stmt, program());
             assertThat(result).isInstanceOf(TypedIfStatement.class);
             var ifStmt = (TypedIfStatement) result;
             assertThat(ifStmt.condition()).isEqualTo(boolLit(true));
@@ -292,7 +298,7 @@ class ConstantFolderTest {
                 new TypedBooleanBinaryOperation(boolLit(true), BooleanBinaryOperationType.AND,
                     boolLit(true), Type.BooleanType), new TypedBlock(List.of(), Type.UNIT),
                 Type.UNIT);
-            TypedStatement result = TypedASTNode.foldStatement(stmt);
+            TypedStatement result = TypedASTOptimizer.foldStatement(stmt, program());
             assertThat(result).isInstanceOf(TypedWhileStatement.class);
             var whileStmt = (TypedWhileStatement) result;
             assertThat(whileStmt.condition()).isEqualTo(boolLit(true));
@@ -304,7 +310,7 @@ class ConstantFolderTest {
                 List.of(new TypedIdentifierTarget("x", Type.IntegerType)), List.of(
                 new TypedArithmeticBinaryOperation(intLit(5), ArithmeticBinaryOperationType.TIMES,
                     intLit(3), Type.IntegerType)), Type.UNIT);
-            TypedStatement result = TypedASTNode.foldStatement(stmt);
+            TypedStatement result = TypedASTOptimizer.foldStatement(stmt, program());
             assertThat(result).isInstanceOf(TypedAssignment.class);
             var assign = (TypedAssignment) result;
             assertThat(assign.values().getFirst()).isEqualTo(intLit(15));
@@ -316,29 +322,29 @@ class ConstantFolderTest {
 
         @Test
         void literalsAreConstant() {
-            assertThat(TypedASTNode.isConstant(intLit(42))).isTrue();
-            assertThat(TypedASTNode.isConstant(boolLit(true))).isTrue();
-            assertThat(TypedASTNode.isConstant(charLit('a'))).isTrue();
-            assertThat(TypedASTNode.isConstant(strLit("hello"))).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(intLit(42))).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(boolLit(true))).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(charLit('a'))).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(strLit("hello", program()))).isTrue();
         }
 
         @Test
         void variablesAreNotConstant() {
-            assertThat(TypedASTNode.isConstant(varRef("x"))).isFalse();
+            assertThat(TypedASTOptimizer.isConstant(varRef("x"))).isFalse();
         }
 
         @Test
         void opsOfConstantsAreConstant() {
             var expr = new TypedArithmeticBinaryOperation(intLit(3),
                 ArithmeticBinaryOperationType.PLUS, intLit(4), Type.IntegerType);
-            assertThat(TypedASTNode.isConstant(expr)).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(expr)).isTrue();
         }
 
         @Test
         void opsWithVariablesAreNotConstant() {
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.PLUS, intLit(4), Type.IntegerType);
-            assertThat(TypedASTNode.isConstant(expr)).isFalse();
+            assertThat(TypedASTOptimizer.isConstant(expr)).isFalse();
         }
 
         @Test
@@ -347,41 +353,41 @@ class ConstantFolderTest {
                 BooleanBinaryOperationType.AND, boolLit(false), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT, inner,
                 Type.BooleanType);
-            assertThat(TypedASTNode.isConstant(expr)).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(expr)).isTrue();
         }
 
         @Test
         void functionCallIsNotConstant() {
             var expr = new TypedFunctionCall("f", List.of(), Type.IntegerType);
-            assertThat(TypedASTNode.isConstant(expr)).isFalse();
+            assertThat(TypedASTOptimizer.isConstant(expr)).isFalse();
         }
 
         @Test
         void arrayLiteralOfConstantsIsConstant() {
             var expr = new TypedArrayLiteral(List.of(intLit(1), intLit(2), intLit(3)),
-                new Type.ArrayType(Type.IntegerType));
-            assertThat(TypedASTNode.isConstant(expr)).isTrue();
+                new Type.ArrayType(Type.IntegerType), 0, 0, program());
+            assertThat(TypedASTOptimizer.isConstant(expr)).isTrue();
         }
 
         @Test
         void arrayLiteralWithVariableIsNotConstant() {
             var expr = new TypedArrayLiteral(List.of(intLit(1), varRef("x")),
-                new Type.ArrayType(Type.IntegerType));
-            assertThat(TypedASTNode.isConstant(expr)).isFalse();
+                new Type.ArrayType(Type.IntegerType), 0, 0, program());
+            assertThat(TypedASTOptimizer.isConstant(expr)).isFalse();
         }
 
         @Test
         void unaryMinusOfConstantIsConstant() {
             var expr = new TypedArithmeticUnaryOperation(ArithmeticUnaryOperationType.MINUS,
                 intLit(5), Type.IntegerType);
-            assertThat(TypedASTNode.isConstant(expr)).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(expr)).isTrue();
         }
 
         @Test
         void comparisonOfConstantsIsConstant() {
             var expr = new TypedComparisonOperation(intLit(3), ComparisonOperationType.LESS_THAN,
                 intLit(4), Type.BooleanType);
-            assertThat(TypedASTNode.isConstant(expr)).isTrue();
+            assertThat(TypedASTOptimizer.isConstant(expr)).isTrue();
         }
     }
 
@@ -392,49 +398,49 @@ class ConstantFolderTest {
         void xPlusZero() {
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.PLUS, intLit(0), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(varRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(varRef("x"));
         }
 
         @Test
         void zeroPlusX() {
             var expr = new TypedArithmeticBinaryOperation(intLit(0),
                 ArithmeticBinaryOperationType.PLUS, varRef("x"), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(varRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(varRef("x"));
         }
 
         @Test
         void xMinusZero() {
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.MINUS, intLit(0), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(varRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(varRef("x"));
         }
 
         @Test
         void xTimesOne() {
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.TIMES, intLit(1), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(varRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(varRef("x"));
         }
 
         @Test
         void oneTimesX() {
             var expr = new TypedArithmeticBinaryOperation(intLit(1),
                 ArithmeticBinaryOperationType.TIMES, varRef("x"), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(varRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(varRef("x"));
         }
 
         @Test
         void xTimesZeroPure() {
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.TIMES, intLit(0), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(0));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(0));
         }
 
         @Test
         void zeroTimesXPure() {
             var expr = new TypedArithmeticBinaryOperation(intLit(0),
                 ArithmeticBinaryOperationType.TIMES, varRef("x"), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(intLit(0));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(intLit(0));
         }
 
         @Test
@@ -443,7 +449,7 @@ class ConstantFolderTest {
             var call = new TypedFunctionCall("f", List.of(), Type.IntegerType);
             var expr = new TypedArithmeticBinaryOperation(call,
                 ArithmeticBinaryOperationType.TIMES, intLit(0), Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedArithmeticBinaryOperation.class);
         }
 
@@ -451,7 +457,7 @@ class ConstantFolderTest {
         void xDivideOne() {
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.DIVIDE, intLit(1), Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(varRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(varRef("x"));
         }
 
         @Test
@@ -459,7 +465,7 @@ class ConstantFolderTest {
             // x * 2 → x + x (x86: add is faster than imul)
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.TIMES, intLit(2), Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedArithmeticBinaryOperation.class);
             var binOp = (TypedArithmeticBinaryOperation) result;
             assertThat(binOp.op()).isEqualTo(ArithmeticBinaryOperationType.PLUS);
@@ -471,7 +477,7 @@ class ConstantFolderTest {
         void twoTimesX_strengthReduction() {
             var expr = new TypedArithmeticBinaryOperation(intLit(2),
                 ArithmeticBinaryOperationType.TIMES, varRef("x"), Type.IntegerType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedArithmeticBinaryOperation.class);
             var binOp = (TypedArithmeticBinaryOperation) result;
             assertThat(binOp.op()).isEqualTo(ArithmeticBinaryOperationType.PLUS);
@@ -486,7 +492,7 @@ class ConstantFolderTest {
                 varRef("x"), Type.IntegerType);
             var expr = new TypedArithmeticUnaryOperation(ArithmeticUnaryOperationType.MINUS,
                 inner, Type.IntegerType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(varRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(varRef("x"));
         }
     }
 
@@ -498,7 +504,7 @@ class ConstantFolderTest {
             // false & x → false (short-circuit: x never evaluated)
             var expr = new TypedBooleanBinaryOperation(boolLit(false),
                 BooleanBinaryOperationType.AND, boolVarRef("x"), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(false));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(false));
         }
 
         @Test
@@ -506,7 +512,7 @@ class ConstantFolderTest {
             // true & x → x
             var expr = new TypedBooleanBinaryOperation(boolLit(true),
                 BooleanBinaryOperationType.AND, boolVarRef("x"), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolVarRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolVarRef("x"));
         }
 
         @Test
@@ -514,7 +520,7 @@ class ConstantFolderTest {
             // true | x → true (short-circuit: x never evaluated)
             var expr = new TypedBooleanBinaryOperation(boolLit(true),
                 BooleanBinaryOperationType.OR, boolVarRef("x"), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolLit(true));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolLit(true));
         }
 
         @Test
@@ -522,7 +528,7 @@ class ConstantFolderTest {
             // false | x → x
             var expr = new TypedBooleanBinaryOperation(boolLit(false),
                 BooleanBinaryOperationType.OR, boolVarRef("x"), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolVarRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolVarRef("x"));
         }
 
         @Test
@@ -530,7 +536,7 @@ class ConstantFolderTest {
             // x & true → x (when x is side-effect-free)
             var expr = new TypedBooleanBinaryOperation(boolVarRef("x"),
                 BooleanBinaryOperationType.AND, boolLit(true), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolVarRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolVarRef("x"));
         }
 
         @Test
@@ -538,7 +544,7 @@ class ConstantFolderTest {
             // x | false → x (when x is side-effect-free)
             var expr = new TypedBooleanBinaryOperation(boolVarRef("x"),
                 BooleanBinaryOperationType.OR, boolLit(false), Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolVarRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolVarRef("x"));
         }
 
         @Test
@@ -548,7 +554,7 @@ class ConstantFolderTest {
                 boolVarRef("x"), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT,
                 inner, Type.BooleanType);
-            assertThat(TypedASTNode.foldExpression(expr)).isEqualTo(boolVarRef("x"));
+            assertThat(TypedASTOptimizer.foldExpression(expr, program())).isEqualTo(boolVarRef("x"));
         }
 
         @Test
@@ -558,7 +564,7 @@ class ConstantFolderTest {
                 ComparisonOperationType.LESS_THAN, varRef("b"), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT,
                 cmp, Type.BooleanType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedComparisonOperation.class);
             var resultCmp = (TypedComparisonOperation) result;
             assertThat(resultCmp.op()).isEqualTo(ComparisonOperationType.GREATER_THAN_OR_EQUAL);
@@ -571,7 +577,7 @@ class ConstantFolderTest {
                 ComparisonOperationType.EQUAL, varRef("b"), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT,
                 cmp, Type.BooleanType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedComparisonOperation.class);
             var resultCmp = (TypedComparisonOperation) result;
             assertThat(resultCmp.op()).isEqualTo(ComparisonOperationType.NOT_EQUAL);
@@ -584,7 +590,7 @@ class ConstantFolderTest {
                 ComparisonOperationType.GREATER_THAN_OR_EQUAL, varRef("b"), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT,
                 cmp, Type.BooleanType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedComparisonOperation.class);
             var resultCmp = (TypedComparisonOperation) result;
             assertThat(resultCmp.op()).isEqualTo(ComparisonOperationType.LESS_THAN);
@@ -597,7 +603,7 @@ class ConstantFolderTest {
                 ComparisonOperationType.NOT_EQUAL, varRef("b"), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT,
                 cmp, Type.BooleanType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedComparisonOperation.class);
             var resultCmp = (TypedComparisonOperation) result;
             assertThat(resultCmp.op()).isEqualTo(ComparisonOperationType.EQUAL);
@@ -610,7 +616,7 @@ class ConstantFolderTest {
                 ComparisonOperationType.LESS_THAN_OR_EQUAL, varRef("b"), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT,
                 cmp, Type.BooleanType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedComparisonOperation.class);
             var resultCmp = (TypedComparisonOperation) result;
             assertThat(resultCmp.op()).isEqualTo(ComparisonOperationType.GREATER_THAN);
@@ -623,10 +629,153 @@ class ConstantFolderTest {
                 ComparisonOperationType.GREATER_THAN, varRef("b"), Type.BooleanType);
             var expr = new TypedBooleanUnaryOperation(BooleanUnaryOperationType.NOT,
                 cmp, Type.BooleanType);
-            TypedExpression result = TypedASTNode.foldExpression(expr);
+            TypedExpression result = TypedASTOptimizer.foldExpression(expr, program());
             assertThat(result).isInstanceOf(TypedComparisonOperation.class);
             var resultCmp = (TypedComparisonOperation) result;
             assertThat(resultCmp.op()).isEqualTo(ComparisonOperationType.LESS_THAN_OR_EQUAL);
+        }
+    }
+
+    @Nested
+    class IsLiteralValueTests {
+
+        @Test
+        void intLiteralIsLiteralValue() {
+            assertThat(TypedASTOptimizer.isLiteralValue(intLit(42))).isTrue();
+        }
+
+        @Test
+        void boolLiteralIsLiteralValue() {
+            assertThat(TypedASTOptimizer.isLiteralValue(boolLit(true))).isTrue();
+        }
+
+        @Test
+        void charLiteralIsLiteralValue() {
+            assertThat(TypedASTOptimizer.isLiteralValue(charLit('z'))).isTrue();
+        }
+
+        @Test
+        void stringLiteralIsLiteralValue() {
+            assertThat(TypedASTOptimizer.isLiteralValue(strLit("hello", program()))).isTrue();
+        }
+
+        @Test
+        void arrayOfIntLiteralsIsStaticData() {
+            var arr = new TypedArrayLiteral(List.of(intLit(1), intLit(2), intLit(3)),
+                new Type.ArrayType(Type.IntegerType), 0, 0, program());
+            assertThat(TypedASTOptimizer.isStaticData(arr)).isTrue();
+        }
+
+        @Test
+        void arrayOfBoolLiteralsIsStaticData() {
+            var arr = new TypedArrayLiteral(List.of(boolLit(true), boolLit(false)),
+                new Type.ArrayType(Type.BooleanType), 0, 0, program());
+            assertThat(TypedASTOptimizer.isStaticData(arr)).isTrue();
+        }
+
+        @Test
+        void arrayOfCharLiteralsIsStaticData() {
+            var arr = new TypedArrayLiteral(List.of(charLit('a'), charLit('b')),
+                new Type.ArrayType(Type.IntegerType), 0, 0, program());
+            assertThat(TypedASTOptimizer.isStaticData(arr)).isTrue();
+        }
+
+        @Test
+        void arrayOfStringLiteralsIsNotStaticData() {
+            var p = program();
+            var arr = new TypedArrayLiteral(List.of(strLit("x", p), strLit("y", p)),
+                new Type.ArrayType(Type.StringType), 0, 0, p);
+            assertThat(TypedASTOptimizer.isStaticData(arr)).isFalse();
+        }
+
+        @Test
+        void nestedArrayLiteralIsNotStaticData() {
+            var inner = new TypedArrayLiteral(List.of(intLit(1), intLit(2)),
+                new Type.ArrayType(Type.IntegerType), 0, 0, program());
+            var outer = new TypedArrayLiteral(List.of(inner),
+                new Type.ArrayType(new Type.ArrayType(Type.IntegerType)), 0, 0, program());
+            assertThat(TypedASTOptimizer.isStaticData(outer)).isFalse();
+        }
+
+        @Test
+        void functionCallIsNotLiteralValue() {
+            var call = new TypedFunctionCall("f", List.of(), Type.IntegerType);
+            assertThat(TypedASTOptimizer.isLiteralValue(call)).isFalse();
+        }
+
+        @Test
+        void variableIsNotLiteralValue() {
+            assertThat(TypedASTOptimizer.isLiteralValue(varRef("x"))).isFalse();
+        }
+
+        @Test
+        void arithmeticOpIsNotLiteralValue() {
+            var expr = new TypedArithmeticBinaryOperation(intLit(1),
+                ArithmeticBinaryOperationType.PLUS, intLit(2), Type.IntegerType);
+            assertThat(TypedASTOptimizer.isLiteralValue(expr)).isFalse();
+        }
+    }
+
+    @Nested
+    class ArrayLiteralLiteralsRegistrationTests {
+
+        @Test
+        void intArrayAddedToLiterals() {
+            var p = program();
+            var arr = new TypedArrayLiteral(List.of(intLit(1), intLit(2)),
+                new Type.ArrayType(Type.IntegerType), 0, 0, p);
+            assertThat(p.literals().containsId(arr.id())).isTrue();
+        }
+
+        @Test
+        void boolArrayAddedToLiterals() {
+            var p = program();
+            var arr = new TypedArrayLiteral(List.of(boolLit(true), boolLit(false)),
+                new Type.ArrayType(Type.BooleanType), 0, 0, p);
+            assertThat(p.literals().containsId(arr.id())).isTrue();
+        }
+
+        @Test
+        void charArrayAddedToLiterals() {
+            var p = program();
+            var arr = new TypedArrayLiteral(List.of(charLit('a'), charLit('b')),
+                new Type.ArrayType(Type.IntegerType), 0, 0, p);
+            assertThat(p.literals().containsId(arr.id())).isTrue();
+        }
+
+        @Test
+        void stringArrayNotAddedToLiterals() {
+            var p = program();
+            var arr = new TypedArrayLiteral(List.of(strLit("hi", p), strLit("world", p)),
+                new Type.ArrayType(Type.StringType), 0, 0, p);
+            assertThat(p.literals().containsId(arr.id())).isFalse();
+        }
+
+        @Test
+        void nestedLiteralArrayNotAddedToLiterals() {
+            var p = program();
+            var inner = new TypedArrayLiteral(List.of(intLit(1), intLit(2)),
+                new Type.ArrayType(Type.IntegerType), 0, 0, p);
+            var outer = new TypedArrayLiteral(List.of(inner),
+                new Type.ArrayType(new Type.ArrayType(Type.IntegerType)), 0, 0, p);
+            assertThat(p.literals().containsId(outer.id())).isFalse();
+        }
+
+        @Test
+        void arrayWithFunctionCallNotAddedToLiterals() {
+            var p = program();
+            var call = new TypedFunctionCall("f", List.of(), Type.IntegerType);
+            var arr = new TypedArrayLiteral(List.of(intLit(1), call),
+                new Type.ArrayType(Type.IntegerType), 0, 0, p);
+            assertThat(p.literals().containsId(arr.id())).isFalse();
+        }
+
+        @Test
+        void arrayWithVariableNotAddedToLiterals() {
+            var p = program();
+            var arr = new TypedArrayLiteral(List.of(intLit(1), varRef("x")),
+                new Type.ArrayType(Type.IntegerType), 0, 0, p);
+            assertThat(p.literals().containsId(arr.id())).isFalse();
         }
     }
 
@@ -635,28 +784,28 @@ class ConstantFolderTest {
 
         @Test
         void literalsArePure() {
-            assertThat(TypedASTNode.isSideEffectFree(intLit(42))).isTrue();
-            assertThat(TypedASTNode.isSideEffectFree(boolLit(true))).isTrue();
-            assertThat(TypedASTNode.isSideEffectFree(charLit('a'))).isTrue();
-            assertThat(TypedASTNode.isSideEffectFree(strLit("hi"))).isTrue();
+            assertThat(TypedASTOptimizer.isSideEffectFree(intLit(42))).isTrue();
+            assertThat(TypedASTOptimizer.isSideEffectFree(boolLit(true))).isTrue();
+            assertThat(TypedASTOptimizer.isSideEffectFree(charLit('a'))).isTrue();
+            assertThat(TypedASTOptimizer.isSideEffectFree(strLit("hi", program()))).isTrue();
         }
 
         @Test
         void variablesArePure() {
-            assertThat(TypedASTNode.isSideEffectFree(varRef("x"))).isTrue();
+            assertThat(TypedASTOptimizer.isSideEffectFree(varRef("x"))).isTrue();
         }
 
         @Test
         void functionCallsAreNotPure() {
             var expr = new TypedFunctionCall("f", List.of(), Type.IntegerType);
-            assertThat(TypedASTNode.isSideEffectFree(expr)).isFalse();
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isFalse();
         }
 
         @Test
         void arithmeticOfPureIsPure() {
             var expr = new TypedArithmeticBinaryOperation(varRef("x"),
                 ArithmeticBinaryOperationType.PLUS, intLit(1), Type.IntegerType);
-            assertThat(TypedASTNode.isSideEffectFree(expr)).isTrue();
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isTrue();
         }
 
         @Test
@@ -664,14 +813,91 @@ class ConstantFolderTest {
             var call = new TypedFunctionCall("f", List.of(), Type.IntegerType);
             var expr = new TypedArithmeticBinaryOperation(call,
                 ArithmeticBinaryOperationType.PLUS, intLit(1), Type.IntegerType);
-            assertThat(TypedASTNode.isSideEffectFree(expr)).isFalse();
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isFalse();
         }
 
         @Test
         void lengthOfPureIsPure() {
             var expr = new TypedLengthExpression(varRef("arr"),
                 Type.IntegerType);
-            assertThat(TypedASTNode.isSideEffectFree(expr)).isTrue();
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isTrue();
+        }
+
+        @Test
+        void booleanBinaryPureIsPure() {
+            var expr = new TypedBooleanBinaryOperation(
+                boolVarRef("a"), BooleanBinaryOperationType.AND, boolVarRef("b"), Type.BooleanType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isTrue();
+        }
+
+        @Test
+        void booleanBinaryWithCallIsNotPure() {
+            var call = new TypedFunctionCall("f", List.of(), Type.BooleanType);
+            var expr = new TypedBooleanBinaryOperation(
+                call, BooleanBinaryOperationType.OR, boolLit(false), Type.BooleanType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isFalse();
+        }
+
+        @Test
+        void comparisonPureIsPure() {
+            var expr = new TypedComparisonOperation(
+                varRef("x"), ComparisonOperationType.LESS_THAN, intLit(10), Type.BooleanType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isTrue();
+        }
+
+        @Test
+        void comparisonWithCallIsNotPure() {
+            var call = new TypedFunctionCall("f", List.of(), Type.IntegerType);
+            var expr = new TypedComparisonOperation(
+                call, ComparisonOperationType.EQUAL, intLit(0), Type.BooleanType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isFalse();
+        }
+
+        @Test
+        void arithmeticUnaryPureIsPure() {
+            var expr = new TypedArithmeticUnaryOperation(
+                ArithmeticUnaryOperationType.MINUS, varRef("x"), Type.IntegerType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isTrue();
+        }
+
+        @Test
+        void arithmeticUnaryWithCallIsNotPure() {
+            var call = new TypedFunctionCall("f", List.of(), Type.IntegerType);
+            var expr = new TypedArithmeticUnaryOperation(
+                ArithmeticUnaryOperationType.MINUS, call, Type.IntegerType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isFalse();
+        }
+
+        @Test
+        void booleanUnaryPureIsPure() {
+            var expr = new TypedBooleanUnaryOperation(
+                BooleanUnaryOperationType.NOT, boolVarRef("x"), Type.BooleanType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isTrue();
+        }
+
+        @Test
+        void booleanUnaryWithCallIsNotPure() {
+            var call = new TypedFunctionCall("f", List.of(), Type.BooleanType);
+            var expr = new TypedBooleanUnaryOperation(
+                BooleanUnaryOperationType.NOT, call, Type.BooleanType);
+            assertThat(TypedASTOptimizer.isSideEffectFree(expr)).isFalse();
+        }
+
+        @Test
+        void arrayLiteralAllPureIsPure() {
+            var p = program();
+            var arr = new TypedArrayLiteral(List.of(intLit(1), charLit('a'), strLit("x", p)),
+                new Type.ArrayType(Type.IntegerType), 0, 0, p);
+            assertThat(TypedASTOptimizer.isSideEffectFree(arr)).isTrue();
+        }
+
+        @Test
+        void arrayLiteralWithCallIsNotPure() {
+            var p = program();
+            var arr = new TypedArrayLiteral(
+                List.of(intLit(1), new TypedFunctionCall("f", List.of(), Type.IntegerType)),
+                new Type.ArrayType(Type.IntegerType), 0, 0, p);
+            assertThat(TypedASTOptimizer.isSideEffectFree(arr)).isFalse();
         }
     }
 }

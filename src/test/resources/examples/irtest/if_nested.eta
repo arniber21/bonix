@@ -1,0 +1,15 @@
+use io
+use conv
+
+main(args: int[][]) {
+    x: int = 5
+    if (x < 3) {
+        println("low")
+    } else {
+        if (x < 8) {
+            println("middle")
+        } else {
+            println("high")
+        }
+    }
+}

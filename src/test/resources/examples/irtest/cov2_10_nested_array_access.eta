@@ -1,0 +1,11 @@
+use io
+use conv
+
+main(args: int[][]) {
+    r1: int[] = {1, 2}
+    r2: int[] = {3, 4}
+    m: int[][] = {r1, r2}
+    println(unparseInt(m[1][0]))
+    println(unparseInt(length(m)))
+    println(unparseInt(length(m[0])))
+}

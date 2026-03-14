@@ -1,0 +1,11 @@
+use io
+use conv
+
+main(args: int[][]) {
+    a: int = 1
+    b: int = 2
+    c: int = 3
+    println(unparseInt(a))
+    println(unparseInt(b))
+    println(unparseInt(c))
+}

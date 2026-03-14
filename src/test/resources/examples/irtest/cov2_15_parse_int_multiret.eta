@@ -1,0 +1,11 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int, ok: bool = parseInt("123")
+    if (ok) {
+        println(unparseInt(n))
+    } else {
+        println(unparseInt(0))
+    }
+}

@@ -1,0 +1,10 @@
+use io
+use conv
+
+main(args: int[][]) {
+    if (false | true) {
+        println("true")
+    } else {
+        println("false")
+    }
+}

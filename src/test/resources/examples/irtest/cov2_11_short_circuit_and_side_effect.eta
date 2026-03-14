@@ -1,0 +1,19 @@
+use io
+use conv
+
+side: int = 0
+
+setSide(): bool {
+    side = 1
+    return true
+}
+
+main(args: int[][]) {
+    ok: bool = false & setSide()
+    if (ok) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+    println(unparseInt(side))
+}

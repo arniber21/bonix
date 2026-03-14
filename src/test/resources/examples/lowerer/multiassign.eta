@@ -1,0 +1,14 @@
+f() : int, bool {
+    return 1, g(1)
+}
+
+g(i:int) : bool {
+    if i == 1 {
+        return true
+    }
+    return false
+}
+
+main(args:int[][]) {
+    a:int, b:bool = f()
+}

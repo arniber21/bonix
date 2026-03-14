@@ -2,6 +2,7 @@ package ag2583.sz684.clm357.amh445.bonix.types;
 
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.*;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProgram;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.SemanticException;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,10 +17,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class TypeCheckerTest {
 
     private TypeChecker tc;
+    private TypedProgram tp;
 
     @BeforeEach
     void setUp() {
         tc = new TypeChecker();
+        tp = new TypedProgram(List.of());
     }
 
     static FunctionDefinition fn(String name, List<Parameter> params,
@@ -51,33 +54,33 @@ class TypeCheckerTest {
 
         @Test
         void intLiteralHasIntType() throws SemanticException {
-            assertThat(tc.checkExpr(new IntLiteral(42L)).type())
+            assertThat(tc.checkExpr(new IntLiteral(42L), tp).type())
                     .isEqualTo(Type.IntegerType);
         }
 
         @Test
         void charLiteralHasIntType() throws SemanticException {
-            assertThat(tc.checkExpr(new CharLiteral('a')).type())
+            assertThat(tc.checkExpr(new CharLiteral('a'), tp).type())
                     .isEqualTo(Type.IntegerType);
         }
 
         @Test
         void boolLiteralHasBoolType() throws SemanticException {
-            assertThat(tc.checkExpr(new BoolLiteral(true)).type())
+            assertThat(tc.checkExpr(new BoolLiteral(true), tp).type())
                     .isEqualTo(Type.BooleanType);
-            assertThat(tc.checkExpr(new BoolLiteral(false)).type())
+            assertThat(tc.checkExpr(new BoolLiteral(false), tp).type())
                     .isEqualTo(Type.BooleanType);
         }
 
         @Test
         void stringLiteralHasIntArrayType() throws SemanticException {
-            assertThat(tc.checkExpr(new StringLiteral("hello")).type())
+            assertThat(tc.checkExpr(new StringLiteral("hello"), tp).type())
                     .isEqualTo(Type.StringType);
         }
 
         @Test
         void unboundVariableThrows() {
-            assertThatThrownBy(() -> tc.checkExpr(new VariableIdentifier("x")))
+            assertThatThrownBy(() -> tc.checkExpr(new VariableIdentifier("x"), tp))
                     .isInstanceOf(SemanticException.class)
                     .hasMessageContaining("Undeclared");
         }
@@ -88,7 +91,7 @@ class TypeCheckerTest {
                     new IntLiteral(3L),
                     ArithmeticBinaryOperationType.PLUS,
                     new IntLiteral(4L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.IntegerType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.IntegerType);
         }
 
         @Test
@@ -97,7 +100,7 @@ class TypeCheckerTest {
                     new IntLiteral(3L),
                     ArithmeticBinaryOperationType.TIMES,
                     new IntLiteral(4L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.IntegerType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.IntegerType);
         }
 
         @Test
@@ -106,7 +109,7 @@ class TypeCheckerTest {
                     new IntLiteral(3L),
                     ArithmeticBinaryOperationType.PLUS,
                     new BoolLiteral(true));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -116,7 +119,7 @@ class TypeCheckerTest {
                     new BoolLiteral(true),
                     ArithmeticBinaryOperationType.PLUS,
                     new BoolLiteral(false));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -126,7 +129,7 @@ class TypeCheckerTest {
                     new IntLiteral(3L),
                     ComparisonOperationType.LESS_THAN,
                     new IntLiteral(4L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
 
         @Test
@@ -135,7 +138,7 @@ class TypeCheckerTest {
                     new BoolLiteral(true),
                     ComparisonOperationType.LESS_THAN,
                     new BoolLiteral(false));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -145,7 +148,7 @@ class TypeCheckerTest {
                     new IntLiteral(3L),
                     ComparisonOperationType.EQUAL,
                     new IntLiteral(3L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
 
         @Test
@@ -154,7 +157,7 @@ class TypeCheckerTest {
                     new BoolLiteral(true),
                     ComparisonOperationType.EQUAL,
                     new BoolLiteral(false));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
 
         @Test
@@ -163,7 +166,7 @@ class TypeCheckerTest {
                     new IntLiteral(3L),
                     ComparisonOperationType.EQUAL,
                     new BoolLiteral(true));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -173,7 +176,7 @@ class TypeCheckerTest {
                     new IntLiteral(1L),
                     ComparisonOperationType.NOT_EQUAL,
                     new IntLiteral(2L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
 
         @Test
@@ -182,7 +185,7 @@ class TypeCheckerTest {
                     new BoolLiteral(true),
                     BooleanBinaryOperationType.AND,
                     new BoolLiteral(false));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
 
         @Test
@@ -191,7 +194,7 @@ class TypeCheckerTest {
                     new BoolLiteral(true),
                     BooleanBinaryOperationType.OR,
                     new BoolLiteral(false));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
 
         @Test
@@ -200,7 +203,7 @@ class TypeCheckerTest {
                     new IntLiteral(3L),
                     BooleanBinaryOperationType.AND,
                     new IntLiteral(4L));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -209,7 +212,7 @@ class TypeCheckerTest {
             Expression expr = new ArithmeticUnaryOperation(
                     ArithmeticUnaryOperationType.MINUS,
                     new IntLiteral(5L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.IntegerType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.IntegerType);
         }
 
         @Test
@@ -217,7 +220,7 @@ class TypeCheckerTest {
             Expression expr = new ArithmeticUnaryOperation(
                     ArithmeticUnaryOperationType.MINUS,
                     new BoolLiteral(true));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -226,7 +229,7 @@ class TypeCheckerTest {
             Expression expr = new BooleanUnaryOperation(
                     BooleanUnaryOperationType.NOT,
                     new BoolLiteral(true));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
 
         @Test
@@ -234,7 +237,7 @@ class TypeCheckerTest {
             Expression expr = new BooleanUnaryOperation(
                     BooleanUnaryOperationType.NOT,
                     new IntLiteral(5L));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -242,7 +245,7 @@ class TypeCheckerTest {
         void arrayLiteralAllInt() throws SemanticException {
             Expression expr = new ArrayLiteral(
                     List.of(new IntLiteral(1L), new IntLiteral(2L), new IntLiteral(3L)));
-            assertThat(tc.checkExpr(expr).type())
+            assertThat(tc.checkExpr(expr, tp).type())
                     .isEqualTo(new Type.ArrayType(Type.IntegerType));
         }
 
@@ -250,7 +253,7 @@ class TypeCheckerTest {
         void arrayLiteralAllBool() throws SemanticException {
             Expression expr = new ArrayLiteral(
                     List.of(new BoolLiteral(true), new BoolLiteral(false)));
-            assertThat(tc.checkExpr(expr).type())
+            assertThat(tc.checkExpr(expr, tp).type())
                     .isEqualTo(new Type.ArrayType(Type.BooleanType));
         }
 
@@ -258,27 +261,27 @@ class TypeCheckerTest {
         void arrayLiteralMixedTypesThrows() {
             Expression expr = new ArrayLiteral(
                     List.of(new BoolLiteral(true), new IntLiteral(1L)));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
         @Test
         void arrayLiteralEmpty() throws SemanticException {
             Expression expr = new ArrayLiteral(List.of());
-            assertThat(tc.checkExpr(expr).type()).isInstanceOf(Type.ArrayType.class);
+            assertThat(tc.checkExpr(expr, tp).type()).isInstanceOf(Type.ArrayType.class);
         }
 
         @Test
         void lengthOfArrayReturnsInt() throws SemanticException {
             Expression expr = new LengthExpression(
                     new ArrayLiteral(List.of(new IntLiteral(1L), new IntLiteral(2L))));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.IntegerType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.IntegerType);
         }
 
         @Test
         void lengthOfNonArrayThrows() {
             Expression expr = new LengthExpression(new IntLiteral(5L));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -287,7 +290,7 @@ class TypeCheckerTest {
             Expression expr = new ArrayAccess(
                     new ArrayLiteral(List.of(new IntLiteral(1L), new IntLiteral(2L))),
                     new IntLiteral(0L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.IntegerType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.IntegerType);
         }
 
         @Test
@@ -295,7 +298,7 @@ class TypeCheckerTest {
             Expression expr = new ArrayAccess(
                     new IntLiteral(5L),
                     new IntLiteral(0L));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -304,7 +307,7 @@ class TypeCheckerTest {
             Expression expr = new ArrayAccess(
                     new ArrayLiteral(List.of(new IntLiteral(1L))),
                     new BoolLiteral(true));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -314,7 +317,7 @@ class TypeCheckerTest {
                     new ArrayLiteral(List.of(new IntLiteral(1L))),
                     ArithmeticBinaryOperationType.PLUS,
                     new ArrayLiteral(List.of(new IntLiteral(2L))));
-            assertThat(tc.checkExpr(expr).type())
+            assertThat(tc.checkExpr(expr, tp).type())
                     .isEqualTo(new Type.ArrayType(Type.IntegerType));
         }
 
@@ -324,7 +327,7 @@ class TypeCheckerTest {
                     new ArrayLiteral(List.of(new IntLiteral(1L))),
                     ArithmeticBinaryOperationType.PLUS,
                     new ArrayLiteral(List.of(new BoolLiteral(true))));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -334,7 +337,7 @@ class TypeCheckerTest {
                     new ArrayLiteral(List.of(new IntLiteral(1L))),
                     ArithmeticBinaryOperationType.PLUS,
                     new IntLiteral(5L));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -345,7 +348,7 @@ class TypeCheckerTest {
                     List.of(INT),
                     block(new ReturnStatement(List.of(new IntLiteral(0L))))));
             Expression expr = new FunctionCall("f", List.of(new IntLiteral(42L)));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.IntegerType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.IntegerType);
         }
 
         @Test
@@ -355,7 +358,7 @@ class TypeCheckerTest {
                     List.of(INT),
                     block(new ReturnStatement(List.of(new IntLiteral(0L))))));
             Expression expr = new FunctionCall("f", List.of(new BoolLiteral(true)));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -367,7 +370,7 @@ class TypeCheckerTest {
                     block(new ReturnStatement(List.of(new IntLiteral(0L))))));
             Expression expr = new FunctionCall("f",
                     List.of(new IntLiteral(1L), new IntLiteral(2L)));
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -376,7 +379,7 @@ class TypeCheckerTest {
             tc.collectTopLevel(proc("p", List.of(),
                     block(new ReturnStatement(List.of()))));
             Expression expr = new FunctionCall("p", List.of());
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class)
                     .hasMessageContaining("exactly one value");
         }
@@ -384,7 +387,7 @@ class TypeCheckerTest {
         @Test
         void undeclaredFunctionThrows() {
             Expression expr = new FunctionCall("unknown", List.of());
-            assertThatThrownBy(() -> tc.checkExpr(expr))
+            assertThatThrownBy(() -> tc.checkExpr(expr, tp))
                     .isInstanceOf(SemanticException.class)
                     .hasMessageContaining("Undeclared");
         }
@@ -395,7 +398,7 @@ class TypeCheckerTest {
                     new StringLiteral("hello"),
                     ArithmeticBinaryOperationType.PLUS,
                     new StringLiteral("world"));
-            assertThat(tc.checkExpr(expr).type())
+            assertThat(tc.checkExpr(expr, tp).type())
                     .isEqualTo(Type.StringType);
         }
 
@@ -407,7 +410,7 @@ class TypeCheckerTest {
                             new ArrayLiteral(List.of(new IntLiteral(3L), new IntLiteral(4L))))),
                     new IntLiteral(0L));
             Expression expr = new ArrayAccess(inner, new IntLiteral(1L));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.IntegerType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.IntegerType);
         }
 
         @Test
@@ -416,7 +419,7 @@ class TypeCheckerTest {
                     new ArrayLiteral(List.of(new IntLiteral(1L))),
                     ComparisonOperationType.EQUAL,
                     new ArrayLiteral(List.of(new IntLiteral(2L))));
-            assertThat(tc.checkExpr(expr).type()).isEqualTo(Type.BooleanType);
+            assertThat(tc.checkExpr(expr, tp).type()).isEqualTo(Type.BooleanType);
         }
     }
 
@@ -426,7 +429,7 @@ class TypeCheckerTest {
 
         @Test
         void emptyBlockIsUnit() throws SemanticException {
-            assertThat(tc.checkStmt(block()).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(block(), tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -442,7 +445,7 @@ class TypeCheckerTest {
             Statement stmt = new IfStatement(
                     new BoolLiteral(true),
                     block());
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -450,7 +453,7 @@ class TypeCheckerTest {
             Statement stmt = new IfStatement(
                     new IntLiteral(1L),
                     block());
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -472,7 +475,7 @@ class TypeCheckerTest {
                     new BoolLiteral(true),
                     block(),
                     block());
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -480,7 +483,7 @@ class TypeCheckerTest {
             Statement stmt = new WhileStatement(
                     new BoolLiteral(true),
                     block());
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -488,7 +491,7 @@ class TypeCheckerTest {
             Statement stmt = new WhileStatement(
                     new IntLiteral(0L),
                     block());
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -530,7 +533,7 @@ class TypeCheckerTest {
                     List.of(new Parameter("x", INT)),
                     block(new ReturnStatement(List.of()))));
             Statement stmt = new ProcedureCall("p", List.of(new IntLiteral(42L)));
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -539,7 +542,7 @@ class TypeCheckerTest {
                     List.of(new Parameter("x", INT)),
                     block(new ReturnStatement(List.of()))));
             Statement stmt = new ProcedureCall("p", List.of(new BoolLiteral(true)));
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -548,7 +551,7 @@ class TypeCheckerTest {
             tc.collectTopLevel(fn("f", List.of(), List.of(INT),
                     block(new ReturnStatement(List.of(new IntLiteral(0L))))));
             Statement stmt = new ProcedureCall("f", List.of());
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class)
                     .hasMessageContaining("not a procedure");
         }
@@ -558,7 +561,7 @@ class TypeCheckerTest {
             Statement stmt = new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
                     Maybe.none());
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -566,7 +569,7 @@ class TypeCheckerTest {
             Statement stmt = new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
                     Maybe.some(new IntLiteral(42L)));
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -574,7 +577,7 @@ class TypeCheckerTest {
             Statement stmt = new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
                     Maybe.some(new BoolLiteral(true)));
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -582,10 +585,10 @@ class TypeCheckerTest {
         void variableDeclarationDuplicateInScopeThrows() throws SemanticException {
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             assertThatThrownBy(() -> tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
-                    Maybe.none())))
+                    Maybe.none()), tp))
                     .isInstanceOf(SemanticException.class)
                     .hasMessageContaining("Duplicate");
         }
@@ -596,7 +599,7 @@ class TypeCheckerTest {
                     List.of(new VariableDeclarator("x",
                             new ASTNode.ArrayType(INT, Maybe.some(new IntLiteral(3L))))),
                     Maybe.none());
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -605,7 +608,7 @@ class TypeCheckerTest {
                     List.of(new VariableDeclarator("x",
                             new ASTNode.ArrayType(INT, Maybe.some(new BoolLiteral(true))))),
                     Maybe.none());
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -613,22 +616,22 @@ class TypeCheckerTest {
         void assignmentTypeMatch() throws SemanticException {
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             Statement stmt = new Assignment(
                     List.of(new IdentifierTarget("x")),
                     List.of(new IntLiteral(5L)));
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
         void assignmentTypeMismatchThrows() throws SemanticException {
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             Statement stmt = new Assignment(
                     List.of(new IdentifierTarget("x")),
                     List.of(new BoolLiteral(true)));
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -636,13 +639,13 @@ class TypeCheckerTest {
         void arrayAssignment() throws SemanticException {
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("arr", arrayType(INT))),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             Statement stmt = new Assignment(
                     List.of(new ArrayAccessTarget(
                             new VariableIdentifier("arr"),
                             new IntLiteral(0L))),
                     List.of(new IntLiteral(5L)));
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -653,14 +656,14 @@ class TypeCheckerTest {
                             List.of(new IntLiteral(0L), new BoolLiteral(true))))));
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("y", BOOL)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             Statement stmt = new Assignment(
                     List.of(new IdentifierTarget("x"), new IdentifierTarget("y")),
                     List.of(new FunctionCall("f", List.of())));
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -671,11 +674,11 @@ class TypeCheckerTest {
                             List.of(new IntLiteral(0L), new BoolLiteral(true))))));
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("y", BOOL)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             Statement stmt = new Assignment(
                     List.of(new UnderscoreTarget(), new IdentifierTarget("y")),
                     List.of(new FunctionCall("f", List.of())));
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test
@@ -685,14 +688,14 @@ class TypeCheckerTest {
                     block(new ReturnStatement(List.of(new IntLiteral(0L))))));
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("x", INT)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             tc.checkStmt(new VariableDeclaration(
                     List.of(new VariableDeclarator("y", INT)),
-                    Maybe.none()));
+                    Maybe.none()), tp);
             Statement stmt = new Assignment(
                     List.of(new IdentifierTarget("x"), new IdentifierTarget("y")),
                     List.of(new FunctionCall("f", List.of())));
-            assertThatThrownBy(() -> tc.checkStmt(stmt))
+            assertThatThrownBy(() -> tc.checkStmt(stmt, tp))
                     .isInstanceOf(SemanticException.class);
         }
 
@@ -704,7 +707,7 @@ class TypeCheckerTest {
             Statement stmt = new Assignment(
                     List.of(new DeclarationTarget("x", INT)),
                     List.of(new FunctionCall("f", List.of())));
-            assertThat(tc.checkStmt(stmt).resultType()).isEqualTo(Type.UNIT);
+            assertThat(tc.checkStmt(stmt, tp).resultType()).isEqualTo(Type.UNIT);
         }
 
         @Test

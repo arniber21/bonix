@@ -36,6 +36,16 @@ Then, you can run the
 compiler using
 `./etac`, which is copied from `/build/install/etac/bin/etac`.
 
+##### GraalVM Native Image (new) (very cool)
+
+If you want improved binary performance (around ~30%, in our manual tests, with a long-running
+program), we added a Gradle command (`nativeCompile`) that uses GraalVM to generate a native
+executable. We ran through every single one of our tests and a few long-standing brute-force
+algorithms, generating a `default.iprof` performance profile. When running the `nativeCompile` command
+in Gradle, you will utilize this generated `iprof` with the `PGO` option in GraalVM (profile guided
+optimization) to build a faster binary. Requires GraalVM to be installed and is **NOT REQUIRED** at
+all to run our program.
+
 #### Using Docker / the Test Harness
 
 Complete the following instructions from the project root directory (
@@ -46,18 +56,19 @@ Ensure that you have Docker installed with the Docker Daemon running.
    `docker build -t campiler-4120 .`
 2. Run the image:
    `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
-    1. Ensure that the shared folder contains the compiler (this directory).
-3. Enjoy your virtual experience (using the test harness)
+3. Ensure that the shared folder contains the compiler (this directory).
+4. Enjoy your virtual experience (using the test harness)
 
-To run the test harness from inside the Docker image, run from the **project root**:
+To run the test harness from inside the Docker image, run from the **project
+root**:
 
-`./eth/eth -compilerpath . eth/tests/pa3/ethScript -v 9`
+`./eth/eth -compilerpath . eth/tests/pa4/ethScript -v 9`
 
 ## Design Documents
 
 - [PA1 Design Doc](docs/pa1.md)
 - [PA2 Design Doc](docs/pa2.md)
-- [PA3 Design Doc](overview.md)
-- ~~[PA4 Design Doc](docs/dd4.md)~~
+- [PA3 Design Doc](docs/pa3.md)
+- [PA4 Design Doc](overview.md)
 - ~~[PA5 Design Doc](docs/dd5.md)~~
 - ~~[PA6 Design Doc](docs/dd6.md)~~

@@ -1,0 +1,13 @@
+use io
+use conv
+
+printAndReturn(x: int): int {
+    println(unparseInt(x))
+    return x
+}
+
+main(args: int[][]) {
+    a: int = printAndReturn(1)
+    b: int = printAndReturn(2)
+    c: int = printAndReturn(3)
+}

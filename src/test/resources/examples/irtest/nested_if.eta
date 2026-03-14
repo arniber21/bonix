@@ -1,0 +1,17 @@
+use io
+use conv
+
+main(args: int[][]) {
+    x: int = 10
+    y: int = 20
+    if (x > 5 & y > 15) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+    if (x > 100 | y < 5) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+}

@@ -1,0 +1,6 @@
+use num1
+use num2
+
+main(args: int[][]) {
+    a:int = num();
+}

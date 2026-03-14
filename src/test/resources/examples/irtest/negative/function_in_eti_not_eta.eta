@@ -1,0 +1,5 @@
+use nonexistent
+
+main(args: int[][]) {
+    real_func();
+}

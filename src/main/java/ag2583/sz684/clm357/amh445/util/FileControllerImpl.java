@@ -56,6 +56,20 @@ public class FileControllerImpl implements FileController {
     }
 
     @Override
+    public Maybe<Path> resolveSourceModuleFile(String moduleName) {
+        Path fileName = Path.of(moduleName + ".eta");
+        Path libCandidate = libRoot.resolve(fileName);
+        if (Files.exists(libCandidate)) {
+            return Maybe.some(libCandidate);
+        }
+        Path sourceCandidate = sourceRoot.resolve(fileName);
+        if (Files.exists(sourceCandidate)) {
+            return Maybe.some(sourceCandidate);
+        }
+        return Maybe.none();
+    }
+
+    @Override
     public Path createOutputPath(Path relativeSourcePath, String fileExtension) {
         String fileName = relativeSourcePath.getFileName().toString();
         String baseName = stripExtension(fileName);

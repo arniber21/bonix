@@ -1,0 +1,9 @@
+use io
+use conv
+
+doNothing() {
+}
+
+main(args: int[][]) {
+    doNothing()
+}

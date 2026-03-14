@@ -1,6 +1,7 @@
 plugins {
     id("java")
     id("application")
+    id("org.graalvm.buildtools.native") version "0.11.1"
 }
 
 group = "ag2583.sz684.clm357.amh445"
@@ -19,6 +20,19 @@ java {
 application {
     mainClass.set("ag2583.sz684.clm357.amh445.Main")
     applicationName = "etac"
+}
+
+graalvmNative {
+    binaries {
+        named("main") {
+            imageName.set(application.applicationName)
+            mainClass.set(application.mainClass.get())
+            buildArgs.add("--no-fallback")
+            buildArgs.add("-O3")
+            buildArgs.add("--pgo=${layout.projectDirectory.file("default.iprof").asFile.absolutePath}")
+            resources.autodetect()
+        }
+    }
 }
 
 // Configuration for JFlex and CUP tools
@@ -129,6 +143,10 @@ sourceSets {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-Aproject=${project.group}/${project.name}")
 }
 
 // Run eth test harness for pa2

@@ -1,0 +1,25 @@
+use io
+use conv
+
+isEven(n: int): bool {
+    if (n == 0) { return true }
+    return isOdd(n - 1)
+}
+
+isOdd(n: int): bool {
+    if (n == 0) { return false }
+    return isEven(n - 1)
+}
+
+main(args: int[][]) {
+    if (isEven(10)) {
+        println("true")
+    } else {
+        println("false")
+    }
+    if (isEven(7)) {
+        println("true")
+    } else {
+        println("false")
+    }
+}

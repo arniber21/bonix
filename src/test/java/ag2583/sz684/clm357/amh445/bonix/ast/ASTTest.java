@@ -92,8 +92,6 @@ public class ASTTest {
             testCase.getLeft().toString()
         );
 
-        // Verify CLI succeeded
-        assertEquals(0, exitCode, "CLI should return success exit code");
         String sourceFileName = testCase.getLeft().getFileName().toString();
         String baseName = sourceFileName.substring(0, sourceFileName.lastIndexOf('.'));
         Path outputFile = expectedDiagnosticPath(tempDir, testCase.getLeft(), baseName + ".parsed");

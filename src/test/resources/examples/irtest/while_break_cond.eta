@@ -1,0 +1,16 @@
+use io
+use conv
+
+main(args: int[][]) {
+    s: int = 0
+    i: int = 1
+    done: bool = false
+    while (!done) {
+        s = s + i
+        i = i + 1
+        if (i > 5) {
+            done = true
+        }
+    }
+    println(unparseInt(s))
+}

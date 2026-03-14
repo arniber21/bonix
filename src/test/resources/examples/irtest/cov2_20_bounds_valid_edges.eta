@@ -1,0 +1,8 @@
+use io
+use conv
+
+main(args: int[][]) {
+    a: int[] = {42, 99, 7, 13}
+    println(unparseInt(a[0]))
+    println(unparseInt(a[length(a) - 1]))
+}

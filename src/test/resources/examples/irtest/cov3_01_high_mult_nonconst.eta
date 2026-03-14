@@ -1,0 +1,13 @@
+use io
+use conv
+
+zero(): int {
+    return 0
+}
+
+main(args: int[][]) {
+    a: int = zero()
+    b: int = 123456789
+    c: int = a *>> b
+    println(unparseInt(c))
+}

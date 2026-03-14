@@ -1,0 +1,9 @@
+use io
+use conv
+
+main(args: int[][]) {
+    s: int[] = "line1"
+    t: int[] = "line2"
+    println(s)
+    println(t)
+}

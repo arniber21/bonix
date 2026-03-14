@@ -1,0 +1,11 @@
+use io
+use conv
+
+main(args: int[][]) {
+    x: int = 5
+    if (x > 3) {
+        println(unparseInt(1))
+    } else {
+        println(unparseInt(0))
+    }
+}

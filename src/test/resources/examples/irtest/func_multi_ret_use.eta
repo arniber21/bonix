@@ -1,0 +1,11 @@
+use io
+use conv
+
+divmod(a: int, b: int): int, int {
+    return a / b, a % b
+}
+
+main(args: int[][]) {
+    q: int, r: int = divmod(100, 7)
+    println(unparseInt(q * r))
+}

@@ -1,0 +1,14 @@
+use io
+use conv
+
+f(x: int): int {
+    return x + 1
+}
+
+g(x: int): int {
+    return x * 2
+}
+
+main(args: int[][]) {
+    println(unparseInt(g(f(g(f(9))))))
+}

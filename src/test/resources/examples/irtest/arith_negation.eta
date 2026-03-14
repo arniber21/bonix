@@ -1,0 +1,7 @@
+use io
+use conv
+
+main(args: int[][]) {
+    x: int = 42
+    println(unparseInt(0 - x))
+}

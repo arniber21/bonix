@@ -1,0 +1,15 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 6
+    while (n != 1) {
+        println(unparseInt(n))
+        if (n % 2 == 0) {
+            n = n / 2
+        } else {
+            n = 3 * n + 1
+        }
+    }
+    println(unparseInt(1))
+}

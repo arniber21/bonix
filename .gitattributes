@@ -1,4 +1,5 @@
-* text=auto
+* text=auto eol=lf
+# redundant below but we'll keep just in case
 *.sh text eol=lf
 *.bash text eol=lf
 etac-build text eol=lf

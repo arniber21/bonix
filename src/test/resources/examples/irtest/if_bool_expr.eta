@@ -1,0 +1,10 @@
+use io
+use conv
+
+main(args: int[][]) {
+    a: bool = true
+    b: bool = true
+    if (a & b) {
+        println("ok")
+    }
+}

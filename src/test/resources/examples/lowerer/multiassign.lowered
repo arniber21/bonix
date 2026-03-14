@@ -1,0 +1,42 @@
+(COMPUNIT
+ _bonix
+ (FUNC
+  _If_t2ib
+  (SEQ
+   (MOVE (TEMP t0 ) (CONST 1 ) )
+   (MOVE (TEMP t1 ) (CONST 1 ) )
+   (CALL_STMT 1 (NAME _Ig_bi ) (TEMP t1 ) )
+   (MOVE (TEMP _t0 ) (TEMP _RV1 ) )
+   (MOVE (TEMP t2 ) (TEMP _t0 ) )
+   (MOVE (TEMP _RV1 ) (TEMP t0 ) )
+   (MOVE (TEMP _RV2 ) (TEMP t2 ) )
+   (RETURN (TEMP _RV1 ) (TEMP _RV2 ) )
+  )
+ )
+ (FUNC
+  _Ig_bi
+  (SEQ
+   (MOVE (TEMP i$0 ) (TEMP _ARG1 ) )
+   (MOVE (TEMP t3 ) (TEMP i$0 ) )
+   (CJUMP (EQ (TEMP t3 ) (CONST 1 ) ) _l0 _l1 )
+   (LABEL _l0 )
+   (MOVE (TEMP t4 ) (CONST 1 ) )
+   (MOVE (TEMP _RV1 ) (TEMP t4 ) )
+   (RETURN (TEMP _RV1 ) )
+   (LABEL _l1 )
+   (MOVE (TEMP t5 ) (CONST 0 ) )
+   (MOVE (TEMP _RV1 ) (TEMP t5 ) )
+   (RETURN (TEMP _RV1 ) )
+  )
+ )
+ (FUNC
+  _Imain_paai
+  (SEQ
+   (MOVE (TEMP args$1 ) (TEMP _ARG1 ) )
+   (CALL_STMT 2 (NAME _If_t2ib ) )
+   (MOVE (TEMP a$2 ) (TEMP _RV1 ) )
+   (MOVE (TEMP b$3 ) (TEMP _RV2 ) )
+   (RETURN )
+  )
+ )
+)

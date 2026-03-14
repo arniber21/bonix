@@ -1,5 +1,7 @@
 package ag2583.sz684.clm357.amh445.bonix.types;
 
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedExpression;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
 
 /// Abstraction for a type τ
@@ -20,7 +22,7 @@ public sealed interface Type {
 
     // Context entry types (σ)
     /// Strings as Integer[]
-    ArrayType StringType = new ArrayType(IntegerType);
+    ArrayType StringType = new ArrayType(IntegerType, Maybe.none());
 
     record BaseType(String identifier) implements Type {
 
@@ -28,8 +30,24 @@ public sealed interface Type {
 
     // Base Types
 
-    record ArrayType(Type baseType) implements Type {
+    record ArrayType(Type baseType, Maybe<TypedExpression> size) implements Type {
 
+        public ArrayType(Type baseType) {
+            this(baseType, Maybe.none());
+        }
+
+        // Size is a runtime allocation hint, not part of the semantic type.
+        // int[20] and int[] are the same type.
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof ArrayType other
+                && baseType.equals(other.baseType);
+        }
+
+        @Override
+        public int hashCode() {
+            return baseType.hashCode();
+        }
     }
 
     /// Type of statements that complete normally

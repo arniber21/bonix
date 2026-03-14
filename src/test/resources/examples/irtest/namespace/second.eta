@@ -1,0 +1,10 @@
+use io
+use conv
+
+x:int = 10
+
+f() : int {
+    x = x + 100
+    println("From second: " + unparseInt(x))
+    return x
+}

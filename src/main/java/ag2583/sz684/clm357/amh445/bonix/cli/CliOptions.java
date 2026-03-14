@@ -14,8 +14,8 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
 
-/// Entrypoint for PicoCLI. Stores user input from CLI and handles execution. Execution logic is
-/// delegated to CliController
+/// Entrypoint for PicoCLI. Stores user input from CLI and handles execution.
+/// Execution logic is delegated to CliController
 @Command(name = "etac", description = "The Bo Nix Campiler for the Eta language. ", mixinStandardHelpOptions = true,  // Adds --help and --version
     version = "Bo Nix 1.0")
 public class CliOptions implements Callable<Integer> {
@@ -38,8 +38,19 @@ public class CliOptions implements Callable<Integer> {
     private boolean parse;
 
     /// Whether we should typecheck only or not
-    @Option(names = {"-T", "--typecheck"}, description = "Attempt to type-check the AST (.typed)")
+    @Option(names = {"-T",
+        "--typecheck"}, description = "Attempt to type-check the AST (.typed)")
     private boolean typeCheck;
+
+    /// Generate intermediate representation (IR) code
+    @Option(names = {
+        "--irgen"}, description = "Generate intermediate representation (IR) code (.ir)")
+    private boolean irgen;
+
+    /// Generate and interpret intermediate representation (IR) code
+    @Option(names = {
+        "--irrun"}, description = "Generate and interpret intermediate representation (IR) code")
+    private boolean irrun;
 
     /// Base directory for diagnostics
     @Option(names = {"-D",
@@ -56,10 +67,9 @@ public class CliOptions implements Callable<Integer> {
         "-libpath"}, description = "Specify where to find library interface files")
     private Path libPath;
 
-    /// Optimization level. Does nothing at the moment, but will soon.
-    @Option(names = {"-O",
-        "--optimize"}, description = "Optimization level (0-3)", defaultValue = "0")
-    private int optimizationLevel;
+    /// Disable optimizations (constant folding, etc.).
+    @Option(names = {"-O", "--optimize"}, description = "Disable optimizations")
+    private boolean disableOptimizations;
 
     /// Enable verbose mode, which just prints more things.
     @Option(names = {"-v", "--verbose"}, description = "Verbose output")
@@ -80,13 +90,16 @@ public class CliOptions implements Callable<Integer> {
         if (!validateDiagnosticDirOption(diagnosticDir)) {
             return 1;
         }
-        Path effectiveSourceRoot = sourcePath != null ? sourcePath : Path.of(".");
+        Path effectiveSourceRoot =
+            sourcePath != null ? sourcePath : Path.of(".");
         if (!validateSourceFiles(effectiveSourceRoot, sourceFiles)) {
             return 1;
         }
         FileControllerImpl fileController = new FileControllerImpl(
-            Maybe.from(sourcePath), Maybe.from(libPath), Maybe.from(diagnosticDir));
-        return new CliController(new TypeChecker(fileController), fileController).run(this);
+            Maybe.from(sourcePath), Maybe.from(libPath),
+            Maybe.from(diagnosticDir));
+        return new CliController(new TypeChecker(fileController),
+            fileController).run(this);
     }
 
     public List<Path> getSourceFiles() {
@@ -105,12 +118,20 @@ public class CliOptions implements Callable<Integer> {
         return typeCheck;
     }
 
+    public boolean writeIRGenFile() {
+        return irgen;
+    }
+
+    public boolean runIR() {
+        return irrun;
+    }
+
     public Path getDiagnosticDir() {
         return diagnosticDir;
     }
 
-    public int getOptimizationLevel() {
-        return optimizationLevel;
+    public boolean isOptimizationDisabled() {
+        return disableOptimizations;
     }
 
     public boolean isVerbose() {
@@ -125,16 +146,19 @@ public class CliOptions implements Callable<Integer> {
         return libPath;
     }
 
-    private boolean validateDirectoryOption(String optionName, Path path, boolean mustExist) {
+    private boolean validateDirectoryOption(String optionName, Path path,
+        boolean mustExist) {
         if (path == null) {
             return true;
         }
         if (mustExist && !Files.exists(path)) {
-            System.err.println("Error: invalid " + optionName + " (does not exist): " + path);
+            System.err.println(
+                "Error: invalid " + optionName + " (does not exist): " + path);
             return false;
         }
         if (Files.exists(path) && !Files.isDirectory(path)) {
-            System.err.println("Error: invalid " + optionName + " (not a directory): " + path);
+            System.err.println(
+                "Error: invalid " + optionName + " (not a directory): " + path);
             return false;
         }
         return true;
@@ -145,7 +169,9 @@ public class CliOptions implements Callable<Integer> {
             return true;
         }
         if (Files.exists(path) && !Files.isDirectory(path)) {
-            System.err.println("Error: invalid -D/--diagnostic-dir (not a directory): " + path);
+            System.err.println(
+                "Error: invalid -D/--diagnostic-dir (not a directory): "
+                    + path);
             return false;
         }
         if (!Files.exists(path)) {
@@ -153,7 +179,8 @@ public class CliOptions implements Callable<Integer> {
                 Files.createDirectories(path);
             } catch (IOException e) {
                 System.err.println(
-                    "Error: invalid -D/--diagnostic-dir (cannot create directory): " + path);
+                    "Error: invalid -D/--diagnostic-dir (cannot create directory): "
+                        + path);
                 return false;
             }
         }
@@ -170,7 +197,8 @@ public class CliOptions implements Callable<Integer> {
                 continue;
             }
             if (!Files.isRegularFile(resolved)) {
-                System.err.println("Error: source path is not a file: " + resolved);
+                System.err.println(
+                    "Error: source path is not a file: " + resolved);
                 valid = false;
             }
         }

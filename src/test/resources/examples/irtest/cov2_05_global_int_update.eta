@@ -1,0 +1,14 @@
+use io
+use conv
+
+g: int = 6
+
+incBy3() {
+    g = g + 3
+}
+
+main(args: int[][]) {
+    println(unparseInt(g))
+    incBy3()
+    println(unparseInt(g))
+}

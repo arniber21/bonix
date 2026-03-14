@@ -1,0 +1,7 @@
+use io
+use conv
+
+main(args: int[][]) {
+    s: int[] = "Hello"
+    println(unparseInt(s[0]))
+}

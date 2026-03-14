@@ -1,0 +1,13 @@
+use io
+use conv
+
+g: int = 0
+
+setG(x: int) {
+    g = x
+}
+
+main(args: int[][]) {
+    setG(99)
+    println(unparseInt(g))
+}
