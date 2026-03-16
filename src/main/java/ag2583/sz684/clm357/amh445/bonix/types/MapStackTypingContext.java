@@ -8,6 +8,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /// Implementation of a Typing Context as a mutable stack of maps
 public class MapStackTypingContext implements TypingContext {
@@ -21,10 +22,13 @@ public class MapStackTypingContext implements TypingContext {
         stack.addLast(new HashMap<>());
     }
 
+    private MapStackTypingContext(Deque<Map<String, Type>> stack) {
+        this.stack = stack;
+    }
+
     @Override
     public Maybe<Type> lookup(String name) {
-        return stack.reversed().stream().map(scope -> scope.get(name)).filter(Objects::nonNull)
-            .findFirst().map(Maybe::some).orElse(Maybe.none());
+        return stack.reversed().stream().map(scope -> scope.get(name)).filter(Objects::nonNull).findFirst().map(Maybe::some).orElse(Maybe.none());
     }
 
     @Override
@@ -61,5 +65,10 @@ public class MapStackTypingContext implements TypingContext {
             stack.removeLast();
         }
         return this;
+    }
+
+    @Override
+    public TypingContext copy() {
+        return new MapStackTypingContext(new LinkedList<>(this.stack.stream().map(HashMap::new).collect(Collectors.toList())));
     }
 }
