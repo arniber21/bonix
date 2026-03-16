@@ -121,8 +121,7 @@ public class TypeChecker {
 
     /// Check an entire program
     public TypedProgram check(ASTNode.Program program) throws SemanticException {
-        resolveImportsIntoContext(
-            program.useStatements().stream().map(UseStatement::moduleName).toList());
+        resolveImportsIntoContext(program.useStatements().stream().map(UseStatement::moduleName).toList());
 
         List<Definition> definitions = new ArrayList<>();
 
@@ -130,8 +129,7 @@ public class TypeChecker {
             if (astNode instanceof Definition d) {
                 definitions.add(d);
             } else if (!(astNode instanceof Statement)) {
-                throw new SemanticException("Unknown type of node", program.line(),
-                    program.column());
+                throw new SemanticException("Unknown type of node", program.line(), program.column());
             }
         }
 
@@ -158,19 +156,15 @@ public class TypeChecker {
                         if (targets.get(i) instanceof TypedDeclarationTarget(
                             String name, Type type, int tl, int tc
                         )) {
-                            Maybe<TypedExpression> init = i < values.size()
-                                ? Maybe.from(values.get(i)) : Maybe.none();
-                            defsAndStmts.add(new TypedGlobalVariableDeclaration(
-                                name, type, init, tl, tc));
+                            Maybe<TypedExpression> init = i < values.size() ? Maybe.from(values.get(i)) : Maybe.none();
+                            defsAndStmts.add(new TypedGlobalVariableDeclaration(name, type, init, tl, tc));
                         }
                     }
                 } else if (typed instanceof TypedVariableDeclaration(
                     var decls, var init, var rt, int dLine, int dCol
                 )) {
                     for (var decl : decls) {
-                        defsAndStmts.add(new TypedGlobalVariableDeclaration(
-                            decl.name(), decl.type(), Maybe.none(),
-                            decl.line(), decl.column()));
+                        defsAndStmts.add(new TypedGlobalVariableDeclaration(decl.name(), decl.type(), Maybe.none(), decl.line(), decl.column()));
                     }
                 } else {
                     defsAndStmts.add(typed);
@@ -178,31 +172,22 @@ public class TypeChecker {
             }
         }
 
-        List<String> importedModules = program.useStatements().stream()
-            .map(UseStatement::moduleName).toList();
-        return new TypedProgram(defsAndStmts, typedProgram.literals(), importedModules,
-            program.line(), program.column());
+        List<String> importedModules = program.useStatements().stream().map(UseStatement::moduleName).toList();
+        return new TypedProgram(defsAndStmts, typedProgram.literals(), importedModules, program.line(), program.column());
     }
 
     /// Bind each top-level definition to the typing context
     void collectTopLevel(Definition def, TypedProgram program) throws SemanticException {
         switch (def) {
             case FunctionDefinition(
-                String name, List<Parameter> params, List<ASTNode.Type> rets, Block _, boolean _
-                , int line, int column
+                String name, List<Parameter> params, List<ASTNode.Type> rets, Block _, boolean _, int line, int column
             ) -> {
-                List<Type> paramTypes = params.stream()
-                    .map(p -> resolveType(p.type(), program))
-                    .toList();
-                List<Type> retTypes = rets.stream()
-                    .map(ret -> resolveType(ret, program))
-                    .toList();
-                bindOrVerifyFunction(name, new Type.FnType(paramTypes, retTypes), def.line(),
-                    def.column());
+                List<Type> paramTypes = params.stream().map(p -> resolveType(p.type(), program)).toList();
+                List<Type> retTypes = rets.stream().map(ret -> resolveType(ret, program)).toList();
+                bindOrVerifyFunction(name, new Type.FnType(paramTypes, retTypes), def.line(), def.column());
             }
             case GlobalVariableDeclaration(
-                String name, ASTNode.Type type, var _
-                , int line, int column
+                String name, ASTNode.Type type, var _, int line, int column
             ) -> {
                 if (ctx.isDefined(name)) {
                     throw semanticError("Duplicate definition: " + name, def);
@@ -220,9 +205,7 @@ public class TypeChecker {
     TypedDefinition checkDefinition(Definition def, TypedProgram program) throws SemanticException {
         return switch (def) {
             case FunctionDefinition(
-                String name, List<Parameter> params, List<ASTNode.Type> rets, Block body,
-                boolean isProcedure
-                , int line, int column
+                String name, List<Parameter> params, List<ASTNode.Type> rets, Block body, boolean isProcedure, int line, int column
             ) -> {
                 ctx.enterScope();
                 List<TypedParameter> typedParams = new ArrayList<>();
@@ -232,8 +215,7 @@ public class TypeChecker {
                     }
                     Type paramType = resolveType(param.type(), program);
                     ctx.bind(param.name(), new Type.VarType(paramType));
-                    typedParams.add(
-                        new TypedParameter(param.name(), paramType, param.line(), param.column()));
+                    typedParams.add(new TypedParameter(param.name(), paramType, param.line(), param.column()));
                 }
                 List<Type> retTypes = rets.stream().map(ret -> resolveType(ret, program)).toList();
                 ctx.bind(RETURN_KEY, new Type.RetType(retTypes));
@@ -242,35 +224,27 @@ public class TypeChecker {
                     throw semanticError("Function " + name + " does not return on all paths", def);
                 }
                 ctx.leaveScope();
-                yield new TypedFunctionDefinition(name, typedParams, retTypes,
-                    (TypedBlock) typedBody, isProcedure, def.line(), def.column());
+                yield new TypedFunctionDefinition(name, typedParams, retTypes, (TypedBlock) typedBody, isProcedure, def.line(), def.column());
             }
             case GlobalVariableDeclaration(
-                String _name, ASTNode.Type type, Maybe<Expression> init
-                , int line, int column
+                String _name, ASTNode.Type type, Maybe<Expression> init, int line, int column
             ) when init instanceof Maybes.Some<Expression>(Expression initExpr) -> {
                 if (hasSizedDimension(type)) {
                     throw semanticError("Cannot initialize a sized array variable", line, column);
                 }
                 Type expected = resolveType(type, program);
                 if (!isAllowedGlobalInitializer(expected, initExpr)) {
-                    throw semanticError(
-                        "Global initializer must be a literal compatible with " + expected,
-                        initExpr);
+                    throw semanticError("Global initializer must be a literal compatible with " + expected, initExpr);
                 }
                 TypedExpression typedInit = checkExpr(initExpr, expected, program);
                 if (!expected.equals(typedInit.type())) {
-                    throw semanticError(
-                        "Global variable initializer type mismatch: expected " + expected
-                            + " but got " + typedInit.type(), typedInit);
+                    throw semanticError("Global variable initializer type mismatch: expected " + expected + " but got " + typedInit.type(), typedInit);
                 }
-                yield new TypedGlobalVariableDeclaration(_name, expected, Maybe.from(typedInit),
-                    line, column);
+                yield new TypedGlobalVariableDeclaration(_name, expected, Maybe.from(typedInit), line, column);
             }
             case GlobalVariableDeclaration(
                 String name, ASTNode.Type type, var _, int line, int column
-            ) -> new TypedGlobalVariableDeclaration(name, resolveType(type, program), Maybe.none(),
-                line, column);
+            ) -> new TypedGlobalVariableDeclaration(name, resolveType(type, program), Maybe.none(), line, column);
         };
     }
 
@@ -278,14 +252,10 @@ public class TypeChecker {
     TypedExpression checkExpr(Expression expr, TypedProgram program) throws SemanticException {
         return switch (expr) {
             // Literals
-            case IntLiteral(Long value, int line, int column) ->
-                new TypedIntLiteral(value, Type.IntegerType, line, column);
-            case CharLiteral(int value, int line, int column) ->
-                new TypedCharLiteral(value, Type.IntegerType, line, column);
-            case BoolLiteral(boolean value, int line, int column) ->
-                new TypedBoolLiteral(value, Type.BooleanType, line, column);
-            case StringLiteral(String value, int line, int column) ->
-                new TypedStringLiteral(value, Type.StringType, line, column, program);
+            case IntLiteral(Long value, int line, int column) -> new TypedIntLiteral(value, Type.IntegerType, line, column);
+            case CharLiteral(int value, int line, int column) -> new TypedCharLiteral(value, Type.IntegerType, line, column);
+            case BoolLiteral(boolean value, int line, int column) -> new TypedBoolLiteral(value, Type.BooleanType, line, column);
+            case StringLiteral(String value, int line, int column) -> new TypedStringLiteral(value, Type.StringType, line, column, program);
 
             // Variable lookup
             case VariableIdentifier(String name, int line, int column) -> {
@@ -298,31 +268,25 @@ public class TypeChecker {
 
             // Arithmetic binary operations
             case ArithmeticBinaryOperation(
-                Expression left, ArithmeticBinaryOperationType op, Expression right
-                , int line, int column
+                Expression left, ArithmeticBinaryOperationType op, Expression right, int line, int column
             ) -> {
                 TypedExpression tl = checkExpr(left, program);
                 TypedExpression tr = checkExpr(right, tl.type(), program);
                 if (op == ArithmeticBinaryOperationType.PLUS) {
-                    if (tl.type() instanceof Type.ArrayType
-                        || tr.type() instanceof Type.ArrayType) {
+                    if (tl.type() instanceof Type.ArrayType || tr.type() instanceof Type.ArrayType) {
                         if (!tl.type().equals(tr.type())) {
                             // Left may have been ambiguous; re-check with right's type
                             tl = checkExpr(left, tr.type(), program);
                         }
                         if (!tl.type().equals(tr.type())) {
-                            throw semanticError(
-                                "Array concatenation type mismatch: " + tl.type() + " vs "
-                                    + tr.type(), tl);
+                            throw semanticError("Array concatenation type mismatch: " + tl.type() + " vs " + tr.type(), tl);
                         }
-                        yield new TypedArithmeticBinaryOperation(tl, op, tr, tl.type(),
-                            line, column);
+                        yield new TypedArithmeticBinaryOperation(tl, op, tr, tl.type(), line, column);
                     }
                 }
                 expectType(Type.IntegerType, "left operand of " + op, tl);
                 expectType(Type.IntegerType, "right operand of " + op, tr);
-                yield new TypedArithmeticBinaryOperation(tl, op, tr, Type.IntegerType, line,
-                    column);
+                yield new TypedArithmeticBinaryOperation(tl, op, tr, Type.IntegerType, line, column);
             }
 
             // Arithmetic unary (negation)
@@ -336,21 +300,17 @@ public class TypeChecker {
 
             // Comparison operations
             case ComparisonOperation(
-                Expression left, ComparisonOperationType op, Expression right
-                , int line, int column
+                Expression left, ComparisonOperationType op, Expression right, int line, int column
             ) -> {
                 TypedExpression tl = checkExpr(left, program);
                 TypedExpression tr = checkExpr(right, tl.type(), program);
-                if (op == ComparisonOperationType.EQUAL
-                    || op == ComparisonOperationType.NOT_EQUAL) {
+                if (op == ComparisonOperationType.EQUAL || op == ComparisonOperationType.NOT_EQUAL) {
                     if (!tl.type().equals(tr.type())) {
                         // Left may have been ambiguous; re-check with right's type
                         tl = checkExpr(left, tr.type(), program);
                     }
                     if (!tl.type().equals(tr.type())) {
-                        throw semanticError(
-                            "Equality comparison type mismatch: " + tl.type() + " vs " + tr.type(),
-                            tl);
+                        throw semanticError("Equality comparison type mismatch: " + tl.type() + " vs " + tr.type(), tl);
                     }
                     if (!isOrdinaryType(tl.type())) {
                         throw semanticError("Cannot compare non-ordinary types with " + op, tl);
@@ -364,8 +324,7 @@ public class TypeChecker {
 
             // Boolean binary operations
             case BooleanBinaryOperation(
-                Expression left, BooleanBinaryOperationType op, Expression right
-                , int line, int column
+                Expression left, BooleanBinaryOperationType op, Expression right, int line, int column
             ) -> {
                 TypedExpression tl = checkExpr(left, program);
                 TypedExpression tr = checkExpr(right, program);
@@ -395,8 +354,7 @@ public class TypeChecker {
             // Array literal
             case ArrayLiteral(List<Expression> elements, int line, int column) -> {
                 if (elements.isEmpty()) {
-                    yield new TypedArrayLiteral(List.of(), new Type.ArrayType(Type.IntegerType, Maybe.none()),
-                        line, column, program);
+                    yield new TypedArrayLiteral(List.of(), new Type.ArrayType(Type.IntegerType, Maybe.none()), line, column, program);
                 }
                 List<TypedExpression> typedElements = new ArrayList<>();
                 TypedExpression first = checkExpr(elements.getFirst(), program);
@@ -405,23 +363,21 @@ public class TypeChecker {
                 for (int i = 1; i < elements.size(); i++) {
                     TypedExpression te = checkExpr(elements.get(i), elemType, program);
                     if (!te.type().equals(elemType)) {
-                        throw semanticError(
-                            "Array literal element type mismatch at index " + i + ": expected "
-                                + elemType + " but got " + te.type(), te);
+                        throw semanticError("Array literal element type mismatch at index " + i + ": expected " + elemType + " but got " + te.type(), te);
                     }
                     typedElements.add(te);
                 }
-                yield new TypedArrayLiteral(typedElements, new Type.ArrayType(elemType, Maybe.none()),
-                    line, column, program);
+                yield new TypedArrayLiteral(typedElements, new Type.ArrayType(elemType, Maybe.none()), line, column, program);
             }
 
             // Array access
             case ArrayAccess(Expression array, Expression index, int line, int column) -> {
                 TypedExpression tarr = checkExpr(array, program);
                 TypedExpression tidx = checkExpr(index, program);
-                if (!(tarr.type() instanceof Type.ArrayType(Type baseType, Maybe<TypedExpression> _))) {
-                    throw semanticError("Array access requires array type, got " + tarr.type(),
-                        tarr);
+                if (!(tarr.type() instanceof Type.ArrayType(
+                    Type baseType, Maybe<TypedExpression> _
+                ))) {
+                    throw semanticError("Array access requires array type, got " + tarr.type(), tarr);
                 }
                 expectType(Type.IntegerType, "array index", tidx);
                 yield new TypedArrayAccess(tarr, tidx, baseType, line, column);
@@ -435,12 +391,9 @@ public class TypeChecker {
                 ))) {
                     throw semanticError(name + " is not a function", expr);
                 }
-                List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line,
-                    column, program);
+                List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line, column, program);
                 if (retTypes.size() != 1) {
-                    throw semanticError("Function " + name
-                        + " used in expression context must return exactly one value, returns "
-                        + retTypes.size(), expr);
+                    throw semanticError("Function " + name + " used in expression context must return exactly one value, returns " + retTypes.size(), expr);
                 }
                 yield new TypedFunctionCall(name, typedArgs, retTypes.getFirst(), line, column);
             }
@@ -448,10 +401,8 @@ public class TypeChecker {
     }
 
     /// Like checkExpr but uses expected type as context for empty array literals.
-    TypedExpression checkExpr(Expression expr, Type expected, TypedProgram program)
-        throws SemanticException {
-        if (expr instanceof ArrayLiteral(List<Expression> elements, int line, int column)
-            && expected instanceof Type.ArrayType(Type elemType, Maybe<TypedExpression> _)) {
+    TypedExpression checkExpr(Expression expr, Type expected, TypedProgram program) throws SemanticException {
+        if (expr instanceof ArrayLiteral(List<Expression> elements, int line, int column) && expected instanceof Type.ArrayType(Type elemType, Maybe<TypedExpression> _)) {
             if (elements.isEmpty()) {
                 return new TypedArrayLiteral(List.of(), expected, line, column, program);
             }
@@ -460,8 +411,7 @@ public class TypeChecker {
             for (Expression elem : elements) {
                 TypedExpression te = checkExpr(elem, elemType, program);
                 if (!te.type().equals(elemType)) {
-                    throw semanticError("Array literal element type mismatch: expected "
-                        + elemType + " but got " + te.type(), te);
+                    throw semanticError("Array literal element type mismatch: expected " + elemType + " but got " + te.type(), te);
                 }
                 typedElements.add(te);
             }
@@ -480,14 +430,12 @@ public class TypeChecker {
         }
         // Propagate context into both sides of array concatenation
         if (expr instanceof ArithmeticBinaryOperation(
-            Expression left, ArithmeticBinaryOperationType op, Expression right
-            , int line, int column
+            Expression left, ArithmeticBinaryOperationType op, Expression right, int line, int column
         ) && op == ArithmeticBinaryOperationType.PLUS && expected instanceof Type.ArrayType) {
             TypedExpression tl = checkExpr(left, expected, program);
             TypedExpression tr = checkExpr(right, expected, program);
             if (tl.type() instanceof Type.ArrayType && tl.type().equals(tr.type())) {
-                return new TypedArithmeticBinaryOperation(tl, op, tr, tl.type(), tl.line(),
-                    tl.column());
+                return new TypedArithmeticBinaryOperation(tl, op, tr, tl.type(), tl.line(), tl.column());
             }
         }
         return checkExpr(expr, program);
@@ -510,8 +458,7 @@ public class TypeChecker {
                     typedStmts.add(ts);
                     if (i < statements.size() - 1) {
                         if (ts.resultType() instanceof Type.VoidType) {
-                            throw semanticError(
-                                "Unreachable code after statement that never returns", ts);
+                            throw semanticError("Unreachable code after statement that never returns", ts);
                         }
                     } else {
                         result = ts.resultType();
@@ -531,16 +478,14 @@ public class TypeChecker {
 
             // If-else is lub(R1, R2)
             case IfElseStatement(
-                Expression condition, Statement ifBody, Statement elseBody
-                , int line, int column
+                Expression condition, Statement ifBody, Statement elseBody, int line, int column
             ) -> {
                 TypedExpression tcond = checkExpr(condition, program);
                 expectType(Type.BooleanType, "if condition", tcond);
                 TypedStatement tif = checkStmt(ifBody, program);
                 TypedStatement telse = checkStmt(elseBody, program);
                 Type result = TypingContext.lub(tif.resultType(), telse.resultType());
-                yield new TypedIfElseStatement(tcond, tif, telse, result, tcond.line(),
-                    tcond.column());
+                yield new TypedIfElseStatement(tcond, tif, telse, result, tcond.line(), tcond.column());
             }
 
             // While is always unit
@@ -548,28 +493,23 @@ public class TypeChecker {
                 TypedExpression tcond = checkExpr(condition, program);
                 expectType(Type.BooleanType, "while condition", tcond);
                 TypedStatement tbody = checkStmt(body, program);
-                yield new TypedWhileStatement(tcond, tbody, Type.UNIT, tcond.line(),
-                    tcond.column());
+                yield new TypedWhileStatement(tcond, tbody, Type.UNIT, tcond.line(), tcond.column());
             }
 
             // Return
             case ReturnStatement(List<Expression> values, int line, int column) -> {
-                Type retMarker = lookupOrThrow(RETURN_KEY, line,
-                    column);//TODO is this the correct location?
+                Type retMarker = lookupOrThrow(RETURN_KEY, line, column);//TODO is this the correct location?
                 if (!(retMarker instanceof Type.RetType(List<Type> expectedTypes))) {
                     throw semanticError("Return outside of function", stmt);
                 }
                 if (values.size() != expectedTypes.size()) {
-                    throw semanticError(
-                        "Return arity mismatch: expected " + expectedTypes.size() + " values, got "
-                            + values.size(), stmt);
+                    throw semanticError("Return arity mismatch: expected " + expectedTypes.size() + " values, got " + values.size(), stmt);
                 }
                 List<TypedExpression> typedValues = new ArrayList<>();
                 for (int i = 0; i < values.size(); i++) {
                     TypedExpression tv = checkExpr(values.get(i), expectedTypes.get(i), program);
                     if (!tv.type().equals(expectedTypes.get(i))) {
-                        throw semanticError("Return type mismatch at position " + i + ": expected "
-                            + expectedTypes.get(i) + " but got " + tv.type(), tv);
+                        throw semanticError("Return type mismatch at position " + i + ": expected " + expectedTypes.get(i) + " but got " + tv.type(), tv);
                     }
                     typedValues.add(tv);
                 }
@@ -585,11 +525,9 @@ public class TypeChecker {
                     throw semanticError(name + " is not a function/procedure", stmt);
                 }
                 if (!retTypes.isEmpty()) {
-                    throw semanticError(name + " is a function, not a procedure (returns values)",
-                        stmt);
+                    throw semanticError(name + " is a function, not a procedure (returns values)", stmt);
                 }
-                List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line,
-                    column, program);
+                List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line, column, program);
                 yield new TypedProcedureCall(name, typedArgs, Type.UNIT, line, column);
             }
 
@@ -600,19 +538,16 @@ public class TypeChecker {
 
             // Variable declaration
             case VariableDeclaration(
-                List<VariableDeclarator> declarators, var initializer
-                , int line, int column
+                List<VariableDeclarator> declarators, var initializer, int line, int column
             ) -> checkVarDecl(declarators, initializer, program);
 
             // Break
-            case BreakStatement(int line, int column) ->
-                new TypedBreakStatement(Type.UNIT, line, column);
+            case BreakStatement(int line, int column) -> new TypedBreakStatement(Type.UNIT, line, column);
         };
     }
 
     /// Handle assignment statements.
-    private TypedStatement checkAssignment(List<AssignmentTarget> targets, List<Expression> values,
-        TypedProgram program) throws SemanticException {
+    private TypedStatement checkAssignment(List<AssignmentTarget> targets, List<Expression> values, TypedProgram program) throws SemanticException {
         if (targets.size() == 1 && values.size() == 1) {
             Expression rhs = values.getFirst();
             AssignmentTarget target = targets.getFirst();
@@ -621,8 +556,7 @@ public class TypeChecker {
             ) && global) {
                 Type expected = resolveType(declType, program);
                 if (!isAllowedGlobalInitializer(expected, rhs)) {
-                    throw semanticError(
-                        "Global initializer must be a literal compatible with " + expected, rhs);
+                    throw semanticError("Global initializer must be a literal compatible with " + expected, rhs);
                 }
             }
             if (rhs instanceof FunctionCall(
@@ -632,62 +566,45 @@ public class TypeChecker {
                 if (sigma instanceof Type.FnType(
                     List<Type> paramTypes, List<Type> retTypes
                 )) {
-                    List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments,
-                        line, column, program);
+                    List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line, column, program);
                     if (retTypes.size() == 1) {
                         if (target instanceof UnderscoreTarget) {
-                            return new TypedAssignment(
-                                List.of(
-                                    new TypedUnderscoreTarget(retTypes.getFirst(), target.line(),
-                                        target.column())),
-                                List.of(new TypedFunctionCall(name, typedArgs, retTypes.getFirst(),
-                                    line, column)),
-                                Type.UNIT, target.line(), target.column());
+                            return new TypedAssignment(List.of(new TypedUnderscoreTarget(retTypes.getFirst(), target.line(), target.column())), List.of(new TypedFunctionCall(name, typedArgs, retTypes.getFirst(), line, column)), Type.UNIT, target.line(), target.column());
                         }
                         TypedAssignmentTarget tt = checkAssignTarget(target, program);
                         if (!tt.type().equals(retTypes.getFirst())) {
-                            throw semanticError(
-                                "Assignment type mismatch: expected " + tt.type() + " but got "
-                                    + retTypes.getFirst(), tt);
+                            throw semanticError("Assignment type mismatch: expected " + tt.type() + " but got " + retTypes.getFirst(), tt);
                         }
-                        return new TypedAssignment(List.of(tt), List.of(
-                            new TypedFunctionCall(name, typedArgs, retTypes.getFirst(),
-                                line, column)), Type.UNIT, tt.line(), tt.column());
+                        return new TypedAssignment(List.of(tt), List.of(new TypedFunctionCall(name, typedArgs, retTypes.getFirst(), line, column)), Type.UNIT, tt.line(), tt.column());
                     }
-                    throw semanticError(
-                        "Cannot assign " + retTypes.size() + " return values to 1 target", rhs);
+                    throw semanticError("Cannot assign " + retTypes.size() + " return values to 1 target", rhs);
                 }
                 throw semanticError(name + " is not a function", rhs);
             }
             if (target instanceof UnderscoreTarget) {
                 TypedExpression trhs = checkExpr(rhs, program);
-                return new TypedAssignment(
-                    List.of(new TypedUnderscoreTarget(trhs.type(), target.line(), target.column())),
-                    List.of(trhs),
-                    Type.UNIT, target.line(), target.column());
+                return new TypedAssignment(List.of(new TypedUnderscoreTarget(trhs.type(), target.line(), target.column())), List.of(trhs), Type.UNIT, target.line(), target.column());
             }
+            TypingContext ctxOriginal = ctx.copy();
             TypedAssignmentTarget tt = checkAssignTarget(target, program);
+            TypingContext ctxPrime = ctx.copy();
+            this.ctx = ctxOriginal;
             TypedExpression trhs = checkExpr(rhs, tt.type(), program);
             if (!tt.type().equals(trhs.type())) {
-                throw semanticError(
-                    "Assignment type mismatch: expected " + tt.type() + " but got " + trhs.type(),
-                    trhs);
+                throw semanticError("Assignment type mismatch: expected " + tt.type() + " but got " + trhs.type(), trhs);
             }
-            return new TypedAssignment(List.of(tt), List.of(trhs), Type.UNIT, tt.line(),
-                tt.column());
+            this.ctx = ctxPrime;
+            return new TypedAssignment(List.of(tt), List.of(trhs), Type.UNIT, tt.line(), tt.column());
         }
         // Multiple targets with function call RHS
         if (values.size() == 1 && values.getFirst() instanceof FunctionCall(
-            String name, List<Expression> arguments
-            , int line, int column
+            String name, List<Expression> arguments, int line, int column
         )) {
             for (AssignmentTarget target : targets) {
                 if (target instanceof DeclarationTarget(
                     String _n, ASTNode.Type _t, boolean global, int _l, int _c
                 ) && global) {
-                    throw semanticError(
-                        "Global initializers may not be function calls",
-                        values.getFirst());
+                    throw semanticError("Global initializers may not be function calls", values.getFirst());
                 }
             }
             Type sigma = lookupOrThrow(name, line, column);
@@ -696,38 +613,28 @@ public class TypeChecker {
             ))) {
                 throw semanticError(name + " is not a function", values.getFirst());
             }
-            List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line,
-                column, program);
+            List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line, column, program);
             if (retTypes.size() != targets.size()) {
-                throw semanticError("Multi-assign arity mismatch: " + targets.size()
-                        + " targets but function returns " + retTypes.size() + " values",
-                    values.getFirst());
+                throw semanticError("Multi-assign arity mismatch: " + targets.size() + " targets but function returns " + retTypes.size() + " values", values.getFirst());
             }
             List<TypedAssignmentTarget> typedTargets = new ArrayList<>();
             for (int i = 0; i < targets.size(); i++) {
                 AssignmentTarget target = targets.get(i);
                 if (target instanceof UnderscoreTarget) {
-                    typedTargets.add(
-                        new TypedUnderscoreTarget(retTypes.get(i), target.line(), target.column()));
+                    typedTargets.add(new TypedUnderscoreTarget(retTypes.get(i), target.line(), target.column()));
                     continue;
                 }
                 TypedAssignmentTarget tt = checkAssignTarget(target, program);
                 if (!tt.type().equals(retTypes.get(i))) {
-                    throw semanticError(
-                        "Multi-assign type mismatch at position " + i + ": expected " + tt.type()
-                            + " but got " + retTypes.get(i), tt);
+                    throw semanticError("Multi-assign type mismatch at position " + i + ": expected " + tt.type() + " but got " + retTypes.get(i), tt);
                 }
                 typedTargets.add(tt);
             }
-            return new TypedAssignment(typedTargets, List.of(
-                new TypedFunctionCall(name, typedArgs, Type.UNIT, line, column)),
-                Type.UNIT, targets.getFirst().line(), targets.getFirst().column());
+            return new TypedAssignment(typedTargets, List.of(new TypedFunctionCall(name, typedArgs, Type.UNIT, line, column)), Type.UNIT, targets.getFirst().line(), targets.getFirst().column());
         }
         // Multiple targets, multiple values
         if (targets.size() != values.size()) {
-            throw semanticError(
-                "Assignment arity mismatch: " + targets.size() + " targets but " + values.size()
-                    + " values", values.getFirst());
+            throw semanticError("Assignment arity mismatch: " + targets.size() + " targets but " + values.size() + " values", values.getFirst());
         }
         List<TypedAssignmentTarget> typedTargets = new ArrayList<>();
         List<TypedExpression> typedValues = new ArrayList<>();
@@ -739,35 +646,28 @@ public class TypeChecker {
             ) && global) {
                 Type expected = resolveType(declType, program);
                 if (!isAllowedGlobalInitializer(expected, valueExpr)) {
-                    throw semanticError(
-                        "Global initializer must be a literal compatible with " + expected,
-                        valueExpr);
+                    throw semanticError("Global initializer must be a literal compatible with " + expected, valueExpr);
                 }
             }
             if (target instanceof UnderscoreTarget) {
                 TypedExpression trhs = checkExpr(valueExpr, program);
                 typedValues.add(trhs);
-                typedTargets.add(
-                    new TypedUnderscoreTarget(trhs.type(), target.line(), target.column()));
+                typedTargets.add(new TypedUnderscoreTarget(trhs.type(), target.line(), target.column()));
                 continue;
             }
             TypedAssignmentTarget tt = checkAssignTarget(target, program);
             TypedExpression trhs = checkExpr(valueExpr, tt.type(), program);
             if (!tt.type().equals(trhs.type())) {
-                throw semanticError(
-                    "Assignment type mismatch at position " + i + ": expected " + tt.type()
-                        + " but got " + trhs.type(), trhs);
+                throw semanticError("Assignment type mismatch at position " + i + ": expected " + tt.type() + " but got " + trhs.type(), trhs);
             }
             typedTargets.add(tt);
             typedValues.add(trhs);
         }
-        return new TypedAssignment(typedTargets, typedValues, Type.UNIT,
-            typedTargets.getFirst().line(), typedTargets.getFirst().column());
+        return new TypedAssignment(typedTargets, typedValues, Type.UNIT, typedTargets.getFirst().line(), typedTargets.getFirst().column());
     }
 
     /// Handle variable declaration statements.
-    private TypedStatement checkVarDecl(List<VariableDeclarator> declarators,
-        Maybe<Expression> initializer, TypedProgram program) throws SemanticException {
+    private TypedStatement checkVarDecl(List<VariableDeclarator> declarators, Maybe<Expression> initializer, TypedProgram program) throws SemanticException {
         if (declarators.size() == 1 && initializer instanceof Maybes.Some<Expression>(
             Expression init
         )) {
@@ -781,16 +681,10 @@ public class TypeChecker {
             }
             TypedExpression typedInit = checkExpr(init, declType, program);
             if (!declType.equals(typedInit.type())) {
-                throw semanticError(
-                    "Variable initializer type mismatch for " + decl.name() + ": expected "
-                        + declType + " but got " + typedInit.type(), typedInit);
+                throw semanticError("Variable initializer type mismatch for " + decl.name() + ": expected " + declType + " but got " + typedInit.type(), typedInit);
             }
             ctx.bind(decl.name(), new Type.VarType(declType));
-            return new TypedVariableDeclaration(List.of(
-                new TypedVariableDeclarator(decl.name(), declType, declarators.getFirst().line(),
-                    declarators.getFirst().column())),
-                Maybe.some(typedInit), Type.UNIT, declarators.getFirst().line(),
-                declarators.getFirst().column());
+            return new TypedVariableDeclaration(List.of(new TypedVariableDeclarator(decl.name(), declType, declarators.getFirst().line(), declarators.getFirst().column())), Maybe.some(typedInit), Type.UNIT, declarators.getFirst().line(), declarators.getFirst().column());
         }
         // Multiple declarations (no init, or multi-decl)
         List<TypedVariableDeclarator> typedDeclarators = new ArrayList<>();
@@ -801,8 +695,7 @@ public class TypeChecker {
             Type declType = resolveType(decl.type(), program);
             checkArrayDimensions(decl.type(), program);
             ctx.bind(decl.name(), new Type.VarType(declType));
-            typedDeclarators.add(
-                new TypedVariableDeclarator(decl.name(), declType, decl.line(), decl.column()));
+            typedDeclarators.add(new TypedVariableDeclarator(decl.name(), declType, decl.line(), decl.column()));
         }
         // If there's an initializer with multiple declarators, it must be a function call
         if (initializer instanceof Maybes.Some<Expression>(Expression init)) {
@@ -815,11 +708,9 @@ public class TypeChecker {
                 ))) {
                     throw semanticError(name + " is not a function", init);
                 }
-                List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line,
-                    column, program);
+                List<TypedExpression> typedArgs = checkArguments(name, paramTypes, arguments, line, column, program);
                 if (retTypes.size() != declarators.size()) {
-                    throw semanticError("Declaration init arity mismatch: " + declarators.size()
-                        + " variables but function returns " + retTypes.size(), init);
+                    throw semanticError("Declaration init arity mismatch: " + declarators.size() + " variables but function returns " + retTypes.size(), init);
                 }
                 for (int i = 0; i < declarators.size(); i++) {
                     VariableDeclarator decl = declarators.get(i);
@@ -828,27 +719,19 @@ public class TypeChecker {
                     }
                     Type expected = resolveType(decl.type(), program);
                     if (!expected.equals(retTypes.get(i))) {
-                        throw semanticError(
-                            "Declaration init type mismatch for " + decl.name()
-                                + ": expected " + expected + " but got " + retTypes.get(i), decl);
+                        throw semanticError("Declaration init type mismatch for " + decl.name() + ": expected " + expected + " but got " + retTypes.get(i), decl);
                     }
                 }
-                return new TypedVariableDeclaration(typedDeclarators, Maybe.some(
-                    new TypedFunctionCall(name, typedArgs, Type.UNIT, line, column)), Type.UNIT,
-                    declarators.getFirst().line(), declarators.getFirst().column());
+                return new TypedVariableDeclaration(typedDeclarators, Maybe.some(new TypedFunctionCall(name, typedArgs, Type.UNIT, line, column)), Type.UNIT, declarators.getFirst().line(), declarators.getFirst().column());
             } else {
-                throw semanticError(
-                    "Multiple variable declaration requires function call initializer",
-                    declarators.getFirst());
+                throw semanticError("Multiple variable declaration requires function call initializer", declarators.getFirst());
             }
         }
-        return new TypedVariableDeclaration(typedDeclarators, Maybe.none(), Type.UNIT,
-            declarators.getFirst().line(), declarators.getFirst().column());
+        return new TypedVariableDeclaration(typedDeclarators, Maybe.none(), Type.UNIT, declarators.getFirst().line(), declarators.getFirst().column());
     }
 
     /// Check an assignment target and return a typed target node.
-    TypedAssignmentTarget checkAssignTarget(AssignmentTarget target, TypedProgram program)
-        throws SemanticException {
+    TypedAssignmentTarget checkAssignTarget(AssignmentTarget target, TypedProgram program) throws SemanticException {
         return switch (target) {
             case IdentifierTarget(String name, int line, int column) -> {
                 Type sigma = lookupOrThrow(name, line, column);
@@ -860,15 +743,15 @@ public class TypeChecker {
             case ArrayAccessTarget(Expression array, Expression index, int line, int column) -> {
                 TypedExpression tarr = checkExpr(array, program);
                 TypedExpression tidx = checkExpr(index, program);
-                if (!(tarr.type() instanceof Type.ArrayType(Type baseType, Maybe<TypedExpression> _))) {
-                    throw semanticError(
-                        "Array access target requires array type, got " + tarr.type(), tarr);
+                if (!(tarr.type() instanceof Type.ArrayType(
+                    Type baseType, Maybe<TypedExpression> _
+                ))) {
+                    throw semanticError("Array access target requires array type, got " + tarr.type(), tarr);
                 }
                 expectType(Type.IntegerType, "array index", tidx);
                 yield new TypedArrayAccessTarget(tarr, tidx, baseType, line, column);
             }
-            case UnderscoreTarget(int line, int column) ->
-                new TypedUnderscoreTarget(Type.UNIT, line, column);
+            case UnderscoreTarget(int line, int column) -> new TypedUnderscoreTarget(Type.UNIT, line, column);
             case DeclarationTarget(
                 String name, ASTNode.Type type, boolean global, int line, int column
             ) -> {
@@ -880,9 +763,7 @@ public class TypeChecker {
                 }
                 Type resolved = resolveType(type, program);
                 if (global && resolved instanceof Type.ArrayType) {
-                    throw semanticError(
-                        "Global variable declared with initializer may not have array type",
-                        target);
+                    throw semanticError("Global variable declared with initializer may not have array type", target);
                 }
                 ctx.bind(name, new Type.VarType(resolved));
                 yield new TypedDeclarationTarget(name, resolved, line, column);
@@ -895,8 +776,7 @@ public class TypeChecker {
         return switch (astType) {
             case IntType(int line, int column) -> Type.IntegerType;
             case BoolType(int line, int column) -> Type.BooleanType;
-            case ArrayType(ASTNode.Type base, Maybe<Expression> size, int line, int column) ->
-                new Type.ArrayType(resolveType(base, program), size.then(sz -> checkExpr(sz, program)));
+            case ArrayType(ASTNode.Type base, Maybe<Expression> size, int line, int column) -> new Type.ArrayType(resolveType(base, program), size.then(sz -> checkExpr(sz, program)));
         };
     }
 
@@ -905,12 +785,10 @@ public class TypeChecker {
     }
 
     /// Check array dimension expressions are all int.
-    private void checkArrayDimensions(ASTNode.Type astType, TypedProgram program)
-        throws SemanticException {
+    private void checkArrayDimensions(ASTNode.Type astType, TypedProgram program) throws SemanticException {
         if (astType instanceof ArrayType(
             ASTNode.Type base, Maybe<Expression> size, int line, int column
-        )
-            && size instanceof Maybes.Some(Expression dimExpression)) {
+        ) && size instanceof Maybes.Some(Expression dimExpression)) {
             TypedExpression dimTyped = checkExpr(dimExpression, program);
             expectType(Type.IntegerType, "array dimension", dimTyped);
             checkArrayDimensions(base, program);
@@ -926,8 +804,7 @@ public class TypeChecker {
         }
     }
 
-    private void resolveSingleImport(String moduleName, Set<String> visited, Set<String> visiting)
-        throws SemanticException {
+    private void resolveSingleImport(String moduleName, Set<String> visited, Set<String> visiting) throws SemanticException {
         if (visited.contains(moduleName)) {
             return;
         }
@@ -947,14 +824,9 @@ public class TypeChecker {
 
         for (MethodSignature signature : interfaceInfo.signatures()) {
             TypedProgram program = new TypedProgram(List.of());
-            List<Type> paramTypes = signature.parameters().stream()
-                .map(parameter -> resolveType(parameter.type(), program))
-                .toList();
-            List<Type> returnTypes = signature.returnTypes().stream()
-                .map(ret -> resolveType(ret, program))
-                .toList();
-            bindOrVerifyFunction(signature.name(), new Type.FnType(paramTypes, returnTypes),
-                signature.line(), signature.column());
+            List<Type> paramTypes = signature.parameters().stream().map(parameter -> resolveType(parameter.type(), program)).toList();
+            List<Type> returnTypes = signature.returnTypes().stream().map(ret -> resolveType(ret, program)).toList();
+            bindOrVerifyFunction(signature.name(), new Type.FnType(paramTypes, returnTypes), signature.line(), signature.column());
         }
 
         visiting.remove(moduleName);
@@ -980,8 +852,7 @@ public class TypeChecker {
             Parser parser = new Parser(lexer);
             parsed = parser.parse();
         } catch (Exception e) {
-            throw semanticError(
-                "Failed to parse interface file " + etiPath + ": " + e.getMessage());
+            throw semanticError("Failed to parse interface file " + etiPath + ": " + e.getMessage());
         }
 
         if (parsed.value instanceof Interface(
@@ -990,12 +861,10 @@ public class TypeChecker {
             return new InterfaceInfo(List.of(), signatures);
         }
         if (parsed.value instanceof ASTNode.Program(
-            List<UseStatement> uses, List<ASTNode> defs
-            , int line, int column
+            List<UseStatement> uses, List<ASTNode> defs, int line, int column
         )) {
             if (!defs.isEmpty()) {
-                throw semanticError("Interface file " + etiPath + " contains definitions",
-                    defs.getFirst());
+                throw semanticError("Interface file " + etiPath + " contains definitions", defs.getFirst());
             }
             // Current grammar classifies `.eti` files with `use` statements as Program and drops
             // signatures. Nested uses can still be resolved from the parsed use list.
@@ -1005,8 +874,7 @@ public class TypeChecker {
         throw semanticError("Unexpected interface AST shape for " + etiPath);
     }
 
-    private void bindOrVerifyFunction(String name, Type.FnType fnType, int line, int column)
-        throws SemanticException {
+    private void bindOrVerifyFunction(String name, Type.FnType fnType, int line, int column) throws SemanticException {
         if (ctx.lookup(name) instanceof Maybes.Some<Type>(Type existing)) {
             if (!(existing instanceof Type.FnType)) {
                 throw semanticError("Duplicate definition: " + name, line, column);
@@ -1028,45 +896,35 @@ public class TypeChecker {
     }
 
     /// Assert that actual == expected, throwing if not.
-    private void expectType(Type expected, String context, TypedExpression node)
-        throws SemanticException {
+    private void expectType(Type expected, String context, TypedExpression node) throws SemanticException {
         Type actual = node.type();
         if (!actual.equals(expected)) {
-            throw semanticError(
-                "Type error in " + context + ": expected " + expected + " but got " + actual, node);
+            throw semanticError("Type error in " + context + ": expected " + expected + " but got " + actual, node);
         }
     }
 
     /// Check whether a type is an ordinary type (int, bool, or array of ordinary).
     private boolean isOrdinaryType(Type type) {
-        return type.equals(Type.IntegerType) || type.equals(Type.BooleanType)
-            || type instanceof Type.ArrayType;
+        return type.equals(Type.IntegerType) || type.equals(Type.BooleanType) || type instanceof Type.ArrayType;
     }
 
     /// Check that arguments match the parameter types of a function.
-    private List<TypedExpression> checkArguments(String name, List<Type> paramTypes,
-        List<Expression> arguments, int line, int column, TypedProgram program)
-        throws SemanticException {
+    private List<TypedExpression> checkArguments(String name, List<Type> paramTypes, List<Expression> arguments, int line, int column, TypedProgram program) throws SemanticException {
         if (arguments.size() != paramTypes.size()) {
-            throw semanticError(
-                "Argument count mismatch for " + name + ": expected " + paramTypes.size()
-                    + " but got " + arguments.size(), line, column);
+            throw semanticError("Argument count mismatch for " + name + ": expected " + paramTypes.size() + " but got " + arguments.size(), line, column);
         }
         List<TypedExpression> typedArgs = new ArrayList<>();
         for (int i = 0; i < arguments.size(); i++) {
             TypedExpression ta = checkExpr(arguments.get(i), paramTypes.get(i), program);
             if (!ta.type().equals(paramTypes.get(i))) {
-                throw semanticError(
-                    "Argument type mismatch for " + name + " at position " + i + ": expected "
-                        + paramTypes.get(i) + " but got " + ta.type(), ta);
+                throw semanticError("Argument type mismatch for " + name + " at position " + i + ": expected " + paramTypes.get(i) + " but got " + ta.type(), ta);
             }
             typedArgs.add(ta);
         }
         return typedArgs;
     }
 
-    private void checkNoDuplicateFunctionNamesInInterface(InterfaceInfo interfaceInfo)
-        throws SemanticException {
+    private void checkNoDuplicateFunctionNamesInInterface(InterfaceInfo interfaceInfo) throws SemanticException {
         Set<String> names = new HashSet<>();
         for (MethodSignature ms : interfaceInfo.signatures()) {
             if (names.contains(ms.name())) {
@@ -1076,8 +934,7 @@ public class TypeChecker {
         }
     }
 
-    private void checkNoDuplicateFunctionNamesInProgram(List<Definition> definitions)
-        throws SemanticException {
+    private void checkNoDuplicateFunctionNamesInProgram(List<Definition> definitions) throws SemanticException {
         Set<String> names = new HashSet<>();
         for (Definition def : definitions) {
             if (def instanceof FunctionDefinition(
@@ -1094,17 +951,14 @@ public class TypeChecker {
     private boolean hasSizedDimension(ASTNode.Type type) {
         return switch (type) {
             case ASTNode.IntType _, ASTNode.BoolType _ -> false;
-            case ASTNode.ArrayType(ASTNode.Type base, Maybe<Expression> size, int _, int _) ->
-                size instanceof Maybes.Some || hasSizedDimension(base);
+            case ASTNode.ArrayType(ASTNode.Type base, Maybe<Expression> size, int _, int _) -> size instanceof Maybes.Some || hasSizedDimension(base);
         };
     }
 
     private boolean isAllowedGlobalInitializer(Type expectedType, Expression expression) {
         return switch (expectedType) {
-            case Type.BaseType(String identifier) when "int".equals(identifier) ->
-                expression instanceof IntLiteral;
-            case Type.BaseType(String identifier) when "bool".equals(identifier) ->
-                expression instanceof BoolLiteral;
+            case Type.BaseType(String identifier) when "int".equals(identifier) -> expression instanceof IntLiteral;
+            case Type.BaseType(String identifier) when "bool".equals(identifier) -> expression instanceof BoolLiteral;
             case Type.ArrayType _ -> false;
             default -> false;
         };

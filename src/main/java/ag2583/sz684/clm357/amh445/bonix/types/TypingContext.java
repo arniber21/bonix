@@ -41,4 +41,6 @@ public interface TypingContext {
 
     /// Pop the innermost scope. The base scope is never popped.
     TypingContext leaveScope();
+
+    TypingContext copy();
 }
