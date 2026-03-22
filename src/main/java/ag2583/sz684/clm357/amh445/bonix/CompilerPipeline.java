@@ -37,30 +37,25 @@ import java.util.Map;
 import java.util.function.Function;
 import java_cup.runtime.Symbol;
 
-/// Shared compiler pipeline used by both the CLI and tests. Provides compilation (source → IR) and
-/// execution (IR → output) with uniform, graceful error handling.
+/// Shared compiler pipeline used by both the CLI and tests. Provides compilation (source → IR) and execution (IR → output) with uniform, graceful error handling.
 public final class CompilerPipeline {
 
     private final TypeChecker typeChecker;
     private final FileController fileController;
     private final boolean optimize;
 
-    public CompilerPipeline(TypeChecker typeChecker, FileController fileController,
-        boolean optimize) {
+    public CompilerPipeline(TypeChecker typeChecker, FileController fileController, boolean optimize) {
         this.typeChecker = typeChecker;
         this.fileController = fileController;
         this.optimize = optimize;
     }
 
-    /// Executes an IR compilation unit by finding the main function and simulating it. Captures all
-    /// stdout/stderr output produced during simulation.
+    /// Executes an IR compilation unit by finding the main function and simulating it. Captures all stdout/stderr output produced during simulation.
     ///
     /// @throws IRSimulator.Trap     on runtime errors (div by zero, OOB, etc.)
     /// @throws EtaFrontendException on frontend errors surfaced at runtime
     public static String execute(IRCompUnit compUnit) {
-        String mainFn = compUnit.functions().keySet().stream()
-            .filter(name -> name.startsWith("_Imain_")).findFirst()
-            .orElseThrow(() -> new IRSimulator.Trap("No main function found"));
+        String mainFn = compUnit.functions().keySet().stream().filter(name -> name.startsWith("_Imain_")).findFirst().orElseThrow(() -> new IRSimulator.Trap("No main function found"));
 
         PrintStream originalOut = System.out;
         PrintStream originalErr = System.err;
@@ -80,13 +75,9 @@ public final class CompilerPipeline {
     /// Formats a frontend exception into a readable error message.
     public static String formatFrontendError(EtaFrontendException e) {
         return switch (e) {
-            case LexingException lex ->
-                "Lexical error at " + lex.getLine() + ":" + lex.getCol() + ": " + lex.getMessage();
-            case ParsingException parse ->
-                "Syntax error at " + parse.getLine() + ":" + parse.getCol() + ": "
-                    + parse.getMessage();
-            case SemanticException sem ->
-                "Semantic error at " + sem.getLine() + ":" + sem.getCol() + ": " + sem.getMessage();
+            case LexingException lex -> "Lexical error at " + lex.getLine() + ":" + lex.getCol() + ": " + lex.getMessage();
+            case ParsingException parse -> "Syntax error at " + parse.getLine() + ":" + parse.getCol() + ": " + parse.getMessage();
+            case SemanticException sem -> "Semantic error at " + sem.getLine() + ":" + sem.getCol() + ": " + sem.getMessage();
         };
     }
 
@@ -98,17 +89,9 @@ public final class CompilerPipeline {
         return "Runtime error: " + e.getMessage();
     }
 
-    /// Compiles source through staged pipeline up to {@code targetStage}, notifying
-    /// {@code listener} at each stage. This is the single source of truth for the compilation
-    /// pipeline.
-    public StageResult<IRCompUnit> compileStaged(String source, Stage targetStage,
-        StageListener listener) {
-        return StageResult.success(source)
-            .flatMap(Stage.LEX, targetStage, this::lex, this::lexDebugRepr, listener)
-            .flatMap(Stage.PARSE, targetStage, this::parse, this::parseDebugRepr, listener)
-            .flatMap(Stage.TYPECHECK, targetStage, this::typecheck, this::typecheckDebugRepr,
-                listener)
-            .flatMap(Stage.IRGEN, targetStage, this::irgen, this::irgenDebugRepr, listener);
+    /// Compiles source through staged pipeline up to {@code targetStage}, notifying {@code listener} at each stage. This is the single source of truth for the compilation pipeline.
+    public StageResult<IRCompUnit> compileStaged(String source, Stage targetStage, StageListener listener) {
+        return StageResult.success(source).flatMap(Stage.LEX, targetStage, this::lex, this::lexDebugRepr, listener).flatMap(Stage.PARSE, targetStage, this::parse, this::parseDebugRepr, listener).flatMap(Stage.TYPECHECK, targetStage, this::typecheck, this::typecheckDebugRepr, listener).flatMap(Stage.IRGEN, targetStage, this::irgen, this::irgenDebugRepr, listener);
     }
 
     /// Compiles source code through the full pipeline. Throws on error.
@@ -118,13 +101,11 @@ public final class CompilerPipeline {
         return switch (compileStaged(source, Stage.IRGEN, StageListener.NOOP)) {
             case StageResult.Success<IRCompUnit> s -> s.value();
             case StageResult.Failed<IRCompUnit> f -> throw f.error();
-            case StageResult.Skipped<IRCompUnit> _ ->
-                throw new IllegalStateException("unreachable: IRGEN == IRGEN");
+            case StageResult.Skipped<IRCompUnit> _ -> throw new IllegalStateException("unreachable: IRGEN == IRGEN");
         };
     }
 
-    /// Runs the full pipeline (compile + execute) with graceful error handling. Never throws — all
-    /// errors are captured in the returned {@link PipelineResult}.
+    /// Runs the full pipeline (compile + execute) with graceful error handling. Never throws — all errors are captured in the returned {@link PipelineResult}.
     public PipelineResult run(String source) {
         IRCompUnit compUnit;
         try {
@@ -143,8 +124,7 @@ public final class CompilerPipeline {
         } catch (EtaFrontendException e) {
             return new PipelineResult.RuntimeError(compUnit, "", formatFrontendError(e));
         } catch (Exception e) {
-            return new PipelineResult.RuntimeError(compUnit, "",
-                "Unexpected runtime error: " + e.getMessage());
+            return new PipelineResult.RuntimeError(compUnit, "", "Unexpected runtime error: " + e.getMessage());
         }
     }
 
@@ -200,8 +180,7 @@ public final class CompilerPipeline {
 
     private Result<IRCompUnit, EtaFrontendException> irgen(TypedProgram typed) {
         try {
-            typed = TypedASTRenamer.abiRename(TypedASTRenamer.alphaRename(typed),
-                typeChecker.getContext());
+            typed = TypedASTRenamer.abiRename(TypedASTRenamer.alphaRename(typed), typeChecker.getContext());
             if (optimize) {
                 typed = TypedASTOptimizer.runAllOptimizationPasses(typed);
             }
@@ -216,8 +195,7 @@ public final class CompilerPipeline {
             Map<String, String> funcOrigin = new HashMap<>();
             reordered.functions().keySet().forEach(n -> funcOrigin.put(n, ""));
 
-            reordered = new IRModuleLinker(fileController, optimize).link(reordered,
-                typed.importedModules(), funcOrigin);
+            reordered = new IRModuleLinker(fileController, optimize).link(reordered, typed.importedModules(), funcOrigin);
             return Result.ok(reordered);
         } catch (EtaFrontendException e) {
             return Result.err(e);
@@ -256,8 +234,7 @@ public final class CompilerPipeline {
 
     public enum Stage {LEX, PARSE, TYPECHECK, IRGEN}
 
-    /// Observer for pipeline stage events. The CLI provides a listener that writes debug files;
-    /// tests and the programmatic API use {@link StageListener#NOOP}.
+    /// Observer for pipeline stage events. The CLI provides a listener that writes debug files; tests and the programmatic API use {@link StageListener#NOOP}.
     public interface StageListener {
 
         StageListener NOOP = new StageListener() {
@@ -275,20 +252,15 @@ public final class CompilerPipeline {
         void onError(Stage stage, EtaFrontendException error);
     }
 
-    /// Monadic result of a single pipeline stage. {@code flatMap} chains stages together,
-    /// propagating {@link Failed} and {@link Skipped} automatically.
+    /// Monadic result of a single pipeline stage. {@code flatMap} chains stages together, propagating {@link Failed} and {@link Skipped} automatically.
     public sealed interface StageResult<T> {
 
         static <T> StageResult<T> success(T value) {
             return new Success<>(value);
         }
 
-        /// Monadic bind. Executes {@code stageFn} if this is {@link Success} and
-        /// {@code stage <= targetStage}. Propagates {@link Failed}/{@link Skipped} unchanged.
-        /// Notifies {@code listener} on success/error.
-        default <O> StageResult<O> flatMap(Stage stage, Stage targetStage,
-            Function<T, Result<O, EtaFrontendException>> stageFn, Function<O, String> debugRepr,
-            StageListener listener) {
+        /// Monadic bind. Executes {@code stageFn} if this is {@link Success} and {@code stage <= targetStage}. Propagates {@link Failed}/{@link Skipped} unchanged. Notifies {@code listener} on success/error.
+        default <O> StageResult<O> flatMap(Stage stage, Stage targetStage, Function<T, Result<O, EtaFrontendException>> stageFn, Function<O, String> debugRepr, StageListener listener) {
             return switch (this) {
                 case Failed<T> f -> new Failed<>(f.error());
                 case Skipped<T> _ -> new Skipped<>();
@@ -332,8 +304,7 @@ public final class CompilerPipeline {
 
         }
 
-        record RuntimeError(IRCompUnit compUnit, String partialOutput,
-                            String errorMessage) implements PipelineResult {
+        record RuntimeError(IRCompUnit compUnit, String partialOutput, String errorMessage) implements PipelineResult {
 
         }
     }
