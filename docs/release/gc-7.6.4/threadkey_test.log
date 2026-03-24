@@ -1,0 +1,2 @@
+thread_suspend failed
+FAIL threadkey_test (exit status: 134)

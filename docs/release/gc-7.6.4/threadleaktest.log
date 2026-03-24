@@ -1,0 +1,9 @@
+Found 1 leaked objects:
+0x1046e2fe0 (tests/thread_leak_test.c:30, sz=4, NORMAL)
+Found 2 leaked objects:
+0x1046e2ef0 (tests/thread_leak_test.c:30, sz=4, NORMAL)
+0x1046e2f20 (tests/thread_leak_test.c:30, sz=4, NORMAL)
+Found 2 leaked objects:
+0x1046e2ef0 (tests/thread_leak_test.c:30, sz=4, NORMAL)
+0x1046e2fe0 (tests/thread_leak_test.c:30, sz=4, NORMAL)
+PASS threadleaktest (exit status: 0)
