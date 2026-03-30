@@ -2,8 +2,10 @@ package ag2583.sz684.clm357.amh445.bonix.backend;
 
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode;
 
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.*;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
-import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongPredicate;
 import java.util.function.ToIntFunction;
@@ -51,8 +53,6 @@ public sealed interface Pattern permits
     /// Matches any `NAME(label)`.
     record MatchName() implements Pattern {}
 
-    // ── Expression composite patterns ────────────────────────────────
-
     /// Matches `BINOP(op, left, right)` with the given op and child patterns.
     record MatchBinOp(IRNode.OpType op, Pattern left, Pattern right) implements Pattern {}
 
@@ -79,6 +79,55 @@ public sealed interface Pattern permits
 
     /// Matches `EXP(expr)` — evaluate expression for side effects.
     record MatchExp(Pattern expr) implements Pattern {}
+
+    /// Attempts to match this pattern against `node`. Returns the list of
+    /// hole sub-expressions (one per [Any] in left-to-right order) on success,
+    /// or empty on failure. The DP tiler calls this to discover which tiles
+    /// apply at each IR node.
+    static Maybe<List<IRExpr>> match(Pattern pattern, IRNode node) {
+        var holes = new ArrayList<IRExpr>();
+        if (matchRec(pattern, node, holes)) {
+            return Maybe.some(List.copyOf(holes));
+        }
+        return Maybe.none();
+    }
+
+    private static boolean matchRec(Pattern pattern, IRNode node, List<IRExpr> holes) {
+        return switch (pattern) {
+            case Any() -> {
+                if (node instanceof IRExpr e) {
+                    holes.add(e);
+                    yield true;
+                }
+                yield false;
+            }
+            case MatchConst() -> node instanceof IRConst;
+            case MatchConstWhere(var pred, var _desc) ->
+                node instanceof IRConst c && pred.test(c.value());
+            case MatchTemp() -> node instanceof IRTemp;
+            case MatchName() -> node instanceof IRName;
+            case MatchBinOp(var op, var left, var right) ->
+                node instanceof IRBinOp b && b.opType() == op
+                    && matchRec(left, b.left(), holes)
+                    && matchRec(right, b.right(), holes);
+            case MatchMem(var addr) ->
+                node instanceof IRMem m && matchRec(addr, m.expr(), holes);
+            case MatchMove(var target, var source) ->
+                node instanceof IRMove m
+                    && matchRec(target, m.target(), holes)
+                    && matchRec(source, m.source(), holes);
+            case MatchCJump(var cond) ->
+                node instanceof IRCJump cj && matchRec(cond, cj.cond(), holes);
+            case MatchJump(var target) ->
+                node instanceof IRJump j && matchRec(target, j.target(), holes);
+            case MatchCallStmt(var target) ->
+                node instanceof IRCallStmt c && matchRec(target, c.target(), holes);
+            case MatchReturn() -> node instanceof IRReturn;
+            case MatchLabel() -> node instanceof IRLabel;
+            case MatchExp(var expr) ->
+                node instanceof IRExp e && matchRec(expr, e.expr(), holes);
+        };
+    }
 
     /// A tile: pattern + cost heuristic + emission function.
     /// The tiler picks the minimum-cost covering via DP.

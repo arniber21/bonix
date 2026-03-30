@@ -83,6 +83,28 @@ public sealed interface Operand permits
         public String toAssembly() {
             return name().toLowerCase();
         }
+
+        /// Low byte register name, e.g. `al`, `r10b`. Used for setcc/movzx.
+        public String toByteAssembly() {
+            return switch (this) {
+                case RAX -> "al";
+                case RBX -> "bl";
+                case RCX -> "cl";
+                case RDX -> "dl";
+                case RSI -> "sil";
+                case RDI -> "dil";
+                case RBP -> "bpl";
+                case RSP -> "spl";
+                case R8 -> "r8b";
+                case R9 -> "r9b";
+                case R10 -> "r10b";
+                case R11 -> "r11b";
+                case R12 -> "r12b";
+                case R13 -> "r13b";
+                case R14 -> "r14b";
+                case R15 -> "r15b";
+            };
+        }
     }
 
     /// Scale factor for indexed addressing: `[base + index*scale + disp]`.

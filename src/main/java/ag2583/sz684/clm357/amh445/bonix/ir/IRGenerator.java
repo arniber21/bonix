@@ -305,8 +305,7 @@ public final class IRGenerator {
         String fnName, List<TypedExpression> args) {
         List<IRStmt> stmts = new ArrayList<>();
         // Call the function
-        long nReturns = targets.stream()
-            .filter(t -> !(t instanceof TypedUnderscoreTarget)).count();
+        long nReturns = targets.size();
         stmts.add(new IRCallStmt(new IRName(fnName), nReturns,
             args.stream().map(this::translateExpr).toList()));
         // Move return values to targets
