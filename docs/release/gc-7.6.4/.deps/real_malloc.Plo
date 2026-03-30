@@ -1,2 +1,0 @@
-real_malloc.lo: real_malloc.c include/config.h
-include/config.h:

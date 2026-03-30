@@ -1,8 +1,0 @@
-GC_check_heap_block: found 1 smashed heap objects:
- 0x100e30fe8 in or near object at 0x100e30fc0 (tests/smash_test.c:22, sz=40)
-GC_check_heap_block: found 1 smashed heap objects:
- 0x100e30fe8 in or near object at 0x100e30fc0 (tests/smash_test.c:22, sz=40)
-GC_check_heap_block: found 2 smashed heap objects:
- 0x100eb2f98 in or near object at 0x100eb2f70 (tests/smash_test.c:22, sz=40)
- 0x100e30fe8 in or near object at 0x100e30fc0 (tests/smash_test.c:22, sz=40)
-PASS smashtest (exit status: 0)

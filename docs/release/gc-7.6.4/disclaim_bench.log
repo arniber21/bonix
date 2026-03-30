@@ -1,5 +1,0 @@
-			fin. ratio       time/s    time/fin.
-regular finalization:       0.9922        1.131  2.71775e-07
- finalize on reclaim:       1.0000        0.728  1.73572e-07
-     no finalization:       0.0000        0.083          N/A
-PASS disclaim_bench (exit status: 0)
