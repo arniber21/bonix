@@ -5,6 +5,15 @@ import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.Program;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProgram;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTOptimizer;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTRenamer;
+import ag2583.sz684.clm357.amh445.bonix.backend.AssemblyEmitter;
+import ag2583.sz684.clm357.amh445.bonix.backend.Instruction;
+import ag2583.sz684.clm357.amh445.bonix.backend.RegAlloc;
+import ag2583.sz684.clm357.amh445.bonix.backend.SpillAllRegAlloc;
+import ag2583.sz684.clm357.amh445.bonix.backend.Tiler;
+import ag2583.sz684.clm357.amh445.bonix.backend.TrivialTiler;
+import ag2583.sz684.clm357.amh445.bonix.exceptions.CodegenException;
+import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaBackendException;
+import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaCompilerException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaFrontendException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.LexingException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.ParsingException;
@@ -32,12 +41,14 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java_cup.runtime.Symbol;
 
-/// Shared compiler pipeline used by both the CLI and tests. Provides compilation (source → IR) and execution (IR → output) with uniform, graceful error handling.
+/// Shared compiler pipeline used by both the CLI and tests. Provides compilation
+/// (source → IR → assembly) and execution (IR → output) with uniform, graceful error handling.
 public final class CompilerPipeline {
 
     private final TypeChecker typeChecker;
@@ -89,16 +100,30 @@ public final class CompilerPipeline {
         return "Runtime error: " + e.getMessage();
     }
 
-    /// Compiles source through staged pipeline up to {@code targetStage}, notifying {@code listener} at each stage. This is the single source of truth for the compilation pipeline.
-    public StageResult<IRCompUnit> compileStaged(String source, Stage targetStage, StageListener listener) {
-        return StageResult.success(source).flatMap(Stage.LEX, targetStage, this::lex, this::lexDebugRepr, listener).flatMap(Stage.PARSE, targetStage, this::parse, this::parseDebugRepr, listener).flatMap(Stage.TYPECHECK, targetStage, this::typecheck, this::typecheckDebugRepr, listener).flatMap(Stage.IRGEN, targetStage, this::irgen, this::irgenDebugRepr, listener);
+    /// Compiles source through the frontend pipeline (lex → parse → typecheck → irgen)
+    /// up to {@code targetStage}, notifying {@code listener} at each stage.
+    /// Use this when you need the {@link IRCompUnit} directly (e.g. for {@code --irrun}).
+    public StageResult<IRCompUnit> compileFrontend(String source, Stage targetStage, StageListener listener) {
+        return StageResult.<String>success(source)
+            .flatMap(Stage.LEX, targetStage, this::lex, this::lexDebugRepr, listener)
+            .flatMap(Stage.PARSE, targetStage, this::parse, this::parseDebugRepr, listener)
+            .flatMap(Stage.TYPECHECK, targetStage, this::typecheck, this::typecheckDebugRepr, listener)
+            .flatMap(Stage.IRGEN, targetStage, this::irgen, this::irgenDebugRepr, listener);
     }
 
-    /// Compiles source code through the full pipeline. Throws on error.
+    /// Compiles source through the full pipeline including backend codegen (lex → parse →
+    /// typecheck → irgen → codegen) up to {@code targetStage}, notifying {@code listener}
+    /// at each stage. This is the single source of truth for the compilation pipeline.
+    public StageResult<String> compileStaged(String source, Stage targetStage, StageListener listener) {
+        return compileFrontend(source, targetStage, listener)
+            .flatMap(Stage.CODEGEN, targetStage, this::codegen, this::codegenDebugRepr, listener);
+    }
+
+    /// Compiles source code through the frontend pipeline. Throws on error.
     ///
-    /// @throws EtaFrontendException on lexing, parsing, or semantic errors
+    /// @throws EtaCompilerException on lexing, parsing, or semantic errors
     public IRCompUnit compile(String source) {
-        return switch (compileStaged(source, Stage.IRGEN, StageListener.NOOP)) {
+        return switch (compileFrontend(source, Stage.IRGEN, StageListener.NOOP)) {
             case StageResult.Success<IRCompUnit> s -> s.value();
             case StageResult.Failed<IRCompUnit> f -> throw f.error();
             case StageResult.Skipped<IRCompUnit> _ -> throw new IllegalStateException("unreachable: IRGEN == IRGEN");
@@ -110,8 +135,8 @@ public final class CompilerPipeline {
         IRCompUnit compUnit;
         try {
             compUnit = compile(source);
-        } catch (EtaFrontendException e) {
-            return new PipelineResult.CompileError(formatFrontendError(e));
+        } catch (EtaCompilerException e) {
+            return new PipelineResult.CompileError(e.toConsoleMessage("unknown"));
         } catch (Exception e) {
             return new PipelineResult.CompileError("Compilation error: " + e.getMessage());
         }
@@ -128,7 +153,7 @@ public final class CompilerPipeline {
         }
     }
 
-    private Result<List<Symbol>, EtaFrontendException> lex(String source) {
+    private Result<List<Symbol>, EtaCompilerException> lex(String source) {
         List<Symbol> tokens = new ArrayList<>();
         try (StringReader reader = new StringReader(source)) {
             Lexer lexer = new Lexer(reader);
@@ -146,7 +171,7 @@ public final class CompilerPipeline {
         }
     }
 
-    private Result<ASTNode, EtaFrontendException> parse(List<Symbol> tokens) {
+    private Result<ASTNode, EtaCompilerException> parse(List<Symbol> tokens) {
         try {
             BufferedScanner scanner = new BufferedScanner(tokens);
             Parser parser = new Parser(scanner);
@@ -167,7 +192,7 @@ public final class CompilerPipeline {
         }
     }
 
-    private Result<TypedProgram, EtaFrontendException> typecheck(ASTNode ast) {
+    private Result<TypedProgram, EtaCompilerException> typecheck(ASTNode ast) {
         if (!(ast instanceof Program program)) {
             return Result.err(new ParsingException("Cannot typecheck interface files", 0, 0));
         }
@@ -178,7 +203,7 @@ public final class CompilerPipeline {
         }
     }
 
-    private Result<IRCompUnit, EtaFrontendException> irgen(TypedProgram typed) {
+    private Result<IRCompUnit, EtaCompilerException> irgen(TypedProgram typed) {
         try {
             typed = TypedASTRenamer.abiRename(TypedASTRenamer.alphaRename(typed), typeChecker.getContext());
             if (optimize) {
@@ -207,6 +232,23 @@ public final class CompilerPipeline {
         }
     }
 
+    private Result<String, EtaCompilerException> codegen(IRCompUnit compUnit) {
+        try {
+            Tiler tiler = new TrivialTiler();
+            Map<String, List<Instruction>> tiled = tiler.tile(compUnit);
+            RegAlloc regAlloc = new SpillAllRegAlloc();
+            Map<String, RegAlloc.AllocResult> allocated = new LinkedHashMap<>();
+            for (var entry : tiled.entrySet()) {
+                allocated.put(entry.getKey(), regAlloc.allocate(entry.getValue()));
+            }
+            return Result.ok(new AssemblyEmitter().emit(compUnit, allocated));
+        } catch (EtaBackendException e) {
+            return Result.err(e);
+        } catch (Exception e) {
+            return Result.err(new CodegenException("Code generation failed: " + e.getMessage(), e));
+        }
+    }
+
     String lexDebugRepr(List<Symbol> tokens) {
         if (tokens.isEmpty()) {
             return "";
@@ -232,7 +274,11 @@ public final class CompilerPipeline {
         return compUnit.toSExp() + System.lineSeparator();
     }
 
-    public enum Stage {LEX, PARSE, TYPECHECK, IRGEN}
+    String codegenDebugRepr(String assembly) {
+        return assembly;
+    }
+
+    public enum Stage {LEX, PARSE, TYPECHECK, IRGEN, CODEGEN}
 
     /// Observer for pipeline stage events. The CLI provides a listener that writes debug files; tests and the programmatic API use {@link StageListener#NOOP}.
     public interface StageListener {
@@ -243,13 +289,13 @@ public final class CompilerPipeline {
             }
 
             @Override
-            public void onError(Stage stage, EtaFrontendException error) {
+            public void onError(Stage stage, EtaCompilerException error) {
             }
         };
 
         void onSuccess(Stage stage, String debugRepr);
 
-        void onError(Stage stage, EtaFrontendException error);
+        void onError(Stage stage, EtaCompilerException error);
     }
 
     /// Monadic result of a single pipeline stage. {@code flatMap} chains stages together, propagating {@link Failed} and {@link Skipped} automatically.
@@ -260,7 +306,7 @@ public final class CompilerPipeline {
         }
 
         /// Monadic bind. Executes {@code stageFn} if this is {@link Success} and {@code stage <= targetStage}. Propagates {@link Failed}/{@link Skipped} unchanged. Notifies {@code listener} on success/error.
-        default <O> StageResult<O> flatMap(Stage stage, Stage targetStage, Function<T, Result<O, EtaFrontendException>> stageFn, Function<O, String> debugRepr, StageListener listener) {
+        default <O> StageResult<O> flatMap(Stage stage, Stage targetStage, Function<T, Result<O, EtaCompilerException>> stageFn, Function<O, String> debugRepr, StageListener listener) {
             return switch (this) {
                 case Failed<T> f -> new Failed<>(f.error());
                 case Skipped<T> _ -> new Skipped<>();
@@ -268,7 +314,7 @@ public final class CompilerPipeline {
                     if (stage.ordinal() > targetStage.ordinal()) {
                         yield new Skipped<>();
                     }
-                    Result<O, EtaFrontendException> result = stageFn.apply(value);
+                    Result<O, EtaCompilerException> result = stageFn.apply(value);
                     yield result.match(err -> {
                         listener.onError(stage, err);
                         return new Failed<O>(err);
@@ -284,7 +330,7 @@ public final class CompilerPipeline {
 
         }
 
-        record Failed<T>(EtaFrontendException error) implements StageResult<T> {
+        record Failed<T>(EtaCompilerException error) implements StageResult<T> {
 
         }
 

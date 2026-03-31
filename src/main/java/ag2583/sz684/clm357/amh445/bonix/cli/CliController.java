@@ -4,6 +4,7 @@ import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline;
 import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.Stage;
 import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.StageListener;
 import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.StageResult;
+import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaCompilerException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaFrontendException;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRCompUnit;
 import ag2583.sz684.clm357.amh445.bonix.ir.interpret.IRSimulator;
@@ -33,6 +34,7 @@ public class CliController {
             case PARSE -> "parsed";
             case TYPECHECK -> "typed";
             case IRGEN -> "ir";
+            case CODEGEN -> "s";
         };
     }
 
@@ -44,6 +46,7 @@ public class CliController {
         Stage targetStage = determineTargetStage(options);
         Set<Stage> debugStages = determineDebugStages(options);
         boolean optimize = !options.isOptimizationDisabled();
+        Path assemblyDir = options.getAssemblyDir();
         boolean success = true;
 
         for (Path sourceFile : options.getSourceFiles()) {
@@ -53,7 +56,7 @@ public class CliController {
             Path resolved = fileController.resolveSourceFile(sourceFile);
             Path outputRelative = sourceFile.isAbsolute() ? sourceFile.getFileName() : sourceFile;
             success &= runPipeline(outputRelative, resolved, targetStage, debugStages,
-                options.isVerbose(), optimize, options.runIR());
+                options.isVerbose(), optimize, options.runIR(), assemblyDir);
         }
 
         // return success ? 0 : 1;
@@ -64,7 +67,7 @@ public class CliController {
     /// Runs the full compiler pipeline for a single source file.
     private boolean runPipeline(Path relativeSourceFile, Path resolvedSourceFile,
         Stage targetStage, Set<Stage> debugStages, boolean verbose, boolean optimize,
-        boolean runIR) {
+        boolean runIR, Path assemblyDir) {
 
         String fileName = relativeSourceFile.getFileName().toString();
 
@@ -85,30 +88,71 @@ public class CliController {
         CliStageListener listener = new CliStageListener(
             relativeSourceFile, debugStages, targetStage, verbose);
 
-        // Run the monadic pipeline
-        StageResult<IRCompUnit> result = pipeline.compileStaged(source, targetStage, listener);
+        // --irrun: use compileFrontend to get the IRCompUnit for execution
+        if (runIR) {
+            StageResult<IRCompUnit> irResult = pipeline.compileFrontend(source, targetStage, listener);
+            if (irResult instanceof StageResult.Success<IRCompUnit>(var compUnit)) {
+                try {
+                    String output = CompilerPipeline.execute(compUnit);
+                    System.out.print(output);
+                } catch (IRSimulator.Trap e) {
+                    System.out.println(
+                        fileName + ": " + CompilerPipeline.formatRuntimeError(e));
+                    return false;
+                } catch (EtaFrontendException e) {
+                    System.out.println(
+                        fileName + ": " + CompilerPipeline.formatFrontendError(e));
+                    return false;
+                } catch (Exception e) {
+                    System.out.println(
+                        fileName + ": Unexpected error: " + e.getMessage());
+                    return false;
+                }
+            }
+            return !(irResult instanceof StageResult.Failed<?>);
+        }
 
-        // If --irrun, execute the IR
-        if (runIR && result instanceof StageResult.Success<IRCompUnit>(var compUnit)) {
-            try {
-                String output = CompilerPipeline.execute(compUnit);
-                System.out.print(output);
-            } catch (IRSimulator.Trap e) {
-                System.out.println(
-                    fileName + ": " + CompilerPipeline.formatRuntimeError(e));
+        // Normal path: full pipeline through CODEGEN (if target allows)
+        StageResult<String> result = pipeline.compileStaged(source, targetStage, listener);
+
+        // Write assembly file when codegen succeeded
+        if (result instanceof StageResult.Success<String>(var asm)) {
+            Path outputPath = computeAssemblyOutputPath(relativeSourceFile, assemblyDir);
+            if (!fileController.writeString(outputPath, asm)) {
+                System.err.println("Error writing assembly file: " + outputPath);
                 return false;
-            } catch (EtaFrontendException e) {
-                System.out.println(
-                    fileName + ": " + CompilerPipeline.formatFrontendError(e));
-                return false;
-            } catch (Exception e) {
-                System.out.println(
-                    fileName + ": Unexpected error: " + e.getMessage());
-                return false;
+            } else if (verbose) {
+                System.out.println("Assembly written to: " + outputPath);
             }
         }
 
         return !(result instanceof StageResult.Failed<?>);
+    }
+
+    /// Computes the output path for a .s assembly file, mirroring
+    /// FileControllerImpl.createOutputPath but using assemblyDir instead of diagnosticDir.
+    private Path computeAssemblyOutputPath(Path relativeSourceFile, Path assemblyDir) {
+        String fileName = relativeSourceFile.getFileName().toString();
+        int dot = fileName.lastIndexOf('.');
+        String baseName = dot > 0 ? fileName.substring(0, dot) : fileName;
+        String outputFileName = baseName + ".s";
+        Path sourceParent = relativeSourceFile.getParent();
+
+        if (assemblyDir != null) {
+            fileController.ensureDirectoryExists(assemblyDir);
+            if (sourceParent != null) {
+                Path outputDir = assemblyDir.resolve(sourceParent);
+                fileController.ensureDirectoryExists(outputDir);
+                return outputDir.resolve(outputFileName);
+            }
+            return assemblyDir.resolve(outputFileName);
+        }
+
+        if (sourceParent != null) {
+            fileController.ensureDirectoryExists(sourceParent);
+            return sourceParent.resolve(outputFileName);
+        }
+        return Path.of(outputFileName);
     }
 
     /// Determines the furthest pipeline stage to execute based on CLI flags.
@@ -128,7 +172,7 @@ public class CliController {
         if (options.writeLexedFile()) {
             return Stage.LEX;
         }
-        return Stage.IRGEN;
+        return Stage.CODEGEN;
     }
 
     /// Determines which pipeline stages should produce debug output files.
@@ -194,7 +238,7 @@ public class CliController {
         }
 
         @Override
-        public void onError(Stage stage, EtaFrontendException error) {
+        public void onError(Stage stage, EtaCompilerException error) {
             System.out.println(error.toConsoleMessage(fileName));
             String errorMessage = error.toFileMessage() + System.lineSeparator();
 

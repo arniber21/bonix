@@ -5,7 +5,7 @@ package ag2583.sz684.clm357.amh445.bonix.exceptions;
 /// Provides two standard error formats per the PA3 spec:
 /// - Console: `<kind> error beginning at <filename>:<line>:<column>: <description>`
 /// - File:    `<line>:<column> error:<description>`
-public sealed abstract class EtaFrontendException extends RuntimeException
+public sealed abstract class EtaFrontendException extends EtaCompilerException
     permits LexingException, ParsingException, SemanticException {
 
     private final int line;
