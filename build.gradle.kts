@@ -142,7 +142,27 @@ sourceSets {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags("docker-asm")
+    }
+}
+
+tasks.register<Test>("asmDockerTest") {
+    group = "verification"
+    description = "Run Docker-backed Intel assembly execution tests"
+    dependsOn("testClasses")
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("docker-asm")
+    }
+    shouldRunAfter(tasks.test)
+}
+
+tasks.register("testAll") {
+    group = "verification"
+    description = "Run fast unit tests and Docker-backed Intel assembly execution tests"
+    dependsOn(tasks.test, "asmDockerTest")
 }
 
 tasks.withType<JavaCompile>().configureEach {
