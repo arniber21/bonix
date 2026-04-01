@@ -106,8 +106,8 @@ class TrivialTilerTest {
                 new IRLabel("lf"),
                 new IRReturn(List.of())));
         var instrs = tileFunc(body);
-        assertThat(hasOpcode(instrs, OpCode.CMP)).isTrue();
-        assertThat(hasOpcode(instrs, OpCode.JE)).isTrue();
+        assertThat(hasOpcode(instrs, OpCode.TEST)).isTrue();
+        assertThat(hasOpcode(instrs, OpCode.JNE)).isTrue();
     }
 
     // ── Jump ────────────────────────────────────────────────────────

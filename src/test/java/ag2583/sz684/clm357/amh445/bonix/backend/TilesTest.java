@@ -196,6 +196,17 @@ class TilesTest {
         assertThat(hasOpcode(instrs, OpCode.SHL)).isTrue();
     }
 
+    @Test
+    void lshiftImmUsesImmediateOperand() {
+        var tile = Tiles.lshiftImm(ctx);
+        var node = new IRBinOp(OpType.LSHIFT, new IRTemp("v"), new IRConst(5));
+        var result = tile.emit().emit(node, List.of(temp("v")));
+        assertThat(result.instructions()).hasSize(2);
+        assertThat(hasOpcode(result.instructions(), OpCode.SHL)).isTrue();
+        var op = (Instruction.Op) result.instructions().get(1);
+        assertThat(op.operands().get(1)).isEqualTo(imm(5));
+    }
+
     // ── eq (comparison) ─────────────────────────────────────────────
 
     @Test
@@ -237,8 +248,8 @@ class TilesTest {
         var tile = Tiles.cjumpFallback(ctx);
         var node = new IRCJump(new IRTemp("flag"), "lt", "lf");
         var result = tile.emit().emit(node, List.of(temp("flag")));
-        assertThat(hasOpcode(result.instructions(), OpCode.CMP)).isTrue();
-        assertThat(hasOpcode(result.instructions(), OpCode.JE)).isTrue();
+        assertThat(hasOpcode(result.instructions(), OpCode.TEST)).isTrue();
+        assertThat(hasOpcode(result.instructions(), OpCode.JNE)).isTrue();
     }
 
     // ── moveToTemp ──────────────────────────────────────────────────
@@ -309,20 +320,18 @@ class TilesTest {
         assertThat(result.instructions()).isEmpty();
     }
 
-    // ── vfmadd132pd (accessed via Tiles.all) ────────────────────────
+    // ── lea (accessed via Tiles.all) ────────────────────────────────
 
     @Test
-    void vfmadd132pdEmitsMovThenFma() {
-        // vfmadd132pd is private, access via Tiles.all()
-        var fmaTile = Tiles.all(ctx).stream()
-                .filter(t -> t.name().equals("vfmadd132pd"))
+    void leaTileEmitsLeaForScaledAdd() {
+        var leaTile = Tiles.all(ctx).stream()
+                .filter(t -> t.name().equals("leaBaseIndexScale"))
                 .findFirst().orElseThrow();
         var node = new IRBinOp(OpType.ADD,
-                new IRBinOp(OpType.MUL, new IRTemp("a"), new IRTemp("b")),
-                new IRTemp("c"));
-        var result = fmaTile.emit().emit(node, List.of(temp("a"), temp("b"), temp("c")));
-        assertThat(hasMov(result.instructions())).isTrue();
-        assertThat(hasOpcode(result.instructions(), OpCode.VFMADD132PD)).isTrue();
+                new IRTemp("base"),
+                new IRBinOp(OpType.MUL, new IRTemp("idx"), new IRConst(8)));
+        var result = leaTile.emit().emit(node, List.of(temp("base"), temp("idx")));
+        assertThat(hasOpcode(result.instructions(), OpCode.LEA)).isTrue();
         assertThat(result.result().orElse(null)).isInstanceOf(Operand.Temp.class);
     }
 }

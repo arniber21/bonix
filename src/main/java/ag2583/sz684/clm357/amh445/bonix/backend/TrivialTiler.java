@@ -119,7 +119,7 @@ public final class TrivialTiler implements Tiler {
             }
             case IRTemp t  -> tempTile.emit().emit(t, List.of());
             case IRName n  -> nameTile.emit().emit(n, List.of());
-            case IRMem m   -> applyTile(memLoadTile, m, m.expr());
+            case IRMem m   -> tileMemLoad(m);
             case IRBinOp b -> applyTile(binopTiles.get(b.opType()), b, b.left(), b.right());
             case IRCall _  -> throw new UnsupportedOperationException("IRCall should have been lowered to IRCallStmt");
             case IRESeq _  -> throw new UnsupportedOperationException("IRESeq should have been lowered away");
@@ -184,16 +184,69 @@ public final class TrivialTiler implements Tiler {
         }
     }
 
+    /// Tiles `MEM(addr)` by decomposing `addr` into SIB components,
+    /// producing `mov t, [base + index*scale + disp]` when possible.
+    private Pattern.TileResult tileMemLoad(IRMem mem) {
+        var mode = Tiles.decomposeAddress(mem.expr());
+        var instrs = new ArrayList<Instruction>();
+        var memOp = buildMemOperand(mode, instrs);
+        var t = ctx.freshTemp();
+        instrs.add(new Instruction.Mov(t, memOp));
+        return new Pattern.TileResult(List.copyOf(instrs), Maybe.some(t));
+    }
+
+    /// Builds an [Operand.Mem] from a decomposed [Tiles.AddressMode],
+    /// tiling the base and optional index sub-expressions.
+    private Operand.Mem buildMemOperand(Tiles.AddressMode mode, List<Instruction> instrs) {
+        var baseResult = tileExpr(mode.base());
+        instrs.addAll(baseResult.instructions());
+        var baseOp = ctx.ensureNonImmediate(
+            baseResult.result().orElseThrow(
+                () -> new IllegalStateException("base tile returned no operand")),
+            instrs);
+
+        if (mode.hasIndex()) {
+            var idxExpr = mode.index().orElseThrow(
+                () -> new IllegalStateException("hasIndex but no index expr"));
+            var idxResult = tileExpr(idxExpr);
+            instrs.addAll(idxResult.instructions());
+            var idxOp = ctx.ensureNonImmediate(
+                idxResult.result().orElseThrow(
+                    () -> new IllegalStateException("index tile returned no operand")),
+                instrs);
+            return new Operand.Mem(
+                Maybe.some(baseOp), Maybe.some(idxOp),
+                Operand.Scale.fromInt(mode.scale()), mode.displacement());
+        }
+        if (mode.displacement() != 0) {
+            return new Operand.Mem(baseOp, mode.displacement());
+        }
+        return new Operand.Mem(baseOp);
+    }
+
     private void tileMove(IRMove move, List<Instruction> instrs) {
         if (move.target() instanceof IRTemp(_)) {
             var result = applyTile(moveToTempTile, move, move.source());
             instrs.addAll(result.instructions());
-        } else if (move.target() instanceof IRMem(var addr, var _mt)) {
-            var result = applyTile(moveToMemTile, move, addr, move.source());
-            instrs.addAll(result.instructions());
+        } else if (move.target() instanceof IRMem mem) {
+            tileMoveToMem(mem, move.source(), instrs);
         } else {
             throw new UnsupportedOperationException("Move target must be TEMP or MEM, got: " + move.target());
         }
+    }
+
+    /// Tiles `MOVE(MEM(addr), src)` by decomposing `addr` into SIB components.
+    private void tileMoveToMem(IRMem mem, IRExpr srcExpr, List<Instruction> instrs) {
+        var mode = Tiles.decomposeAddress(mem.expr());
+        var memOp = buildMemOperand(mode, instrs);
+        var srcResult = tileExpr(srcExpr);
+        instrs.addAll(srcResult.instructions());
+        var src = srcResult.result().orElseThrow(
+            () -> new IllegalStateException("source tile returned no operand"));
+        if (src instanceof Operand.Label || src instanceof Operand.Mem) {
+            src = ctx.ensureTemp(src, instrs);
+        }
+        instrs.add(new Instruction.Mov(memOp, src));
     }
 
     private void tileCallStmt(IRCallStmt call, List<Instruction> instrs) {

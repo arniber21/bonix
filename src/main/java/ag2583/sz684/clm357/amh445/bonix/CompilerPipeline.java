@@ -6,11 +6,11 @@ import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProgram;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTOptimizer;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTRenamer;
 import ag2583.sz684.clm357.amh445.bonix.backend.AssemblyEmitter;
+import ag2583.sz684.clm357.amh445.bonix.backend.DPTiler;
 import ag2583.sz684.clm357.amh445.bonix.backend.Instruction;
 import ag2583.sz684.clm357.amh445.bonix.backend.RegAlloc;
 import ag2583.sz684.clm357.amh445.bonix.backend.SpillAllRegAlloc;
 import ag2583.sz684.clm357.amh445.bonix.backend.Tiler;
-import ag2583.sz684.clm357.amh445.bonix.backend.TrivialTiler;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.CodegenException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaBackendException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaCompilerException;
@@ -234,7 +234,7 @@ public final class CompilerPipeline {
 
     private Result<String, EtaCompilerException> codegen(IRCompUnit compUnit) {
         try {
-            Tiler tiler = new TrivialTiler();
+            Tiler tiler = new DPTiler();
             Map<String, List<Instruction>> tiled = tiler.tile(compUnit);
             RegAlloc regAlloc = new SpillAllRegAlloc();
             Map<String, RegAlloc.AllocResult> allocated = new LinkedHashMap<>();
