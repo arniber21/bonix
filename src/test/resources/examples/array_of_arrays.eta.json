@@ -228,11 +228,11 @@
                   "baseType": {
                     "_type": "IntType",
                     "line": 4,
-                    "column": 10
+                    "column": 7
                   },
                   "size": null,
                   "line": 4,
-                  "column": 10
+                  "column": 7
                 },
                 "global": false,
                 "line": 4,
@@ -246,15 +246,15 @@
                   "baseType": {
                     "_type": "IntType",
                     "line": 4,
-                    "column": 10
+                    "column": 16
                   },
                   "size": null,
                   "line": 4,
-                  "column": 10
+                  "column": 16
                 },
                 "global": false,
                 "line": 4,
-                "column": 8
+                "column": 14
               }
             ],
             "value": [
@@ -262,7 +262,7 @@
                 "_type": "ArrayLiteral",
                 "elements": [],
                 "line": 4,
-                "column": 18
+                "column": 24
               },
               {
                 "_type": "ArrayLiteral",
@@ -271,11 +271,11 @@
                     "_type": "IntLiteral",
                     "value": 1,
                     "line": 4,
-                    "column": 23
+                    "column": 29
                   }
                 ],
                 "line": 4,
-                "column": 22
+                "column": 28
               }
             ],
             "line": 4,

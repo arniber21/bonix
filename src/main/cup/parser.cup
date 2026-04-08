@@ -172,7 +172,6 @@ nonterminal semi;
 // Variable declarations and assignments (from reference grammar)
 nonterminal DeclarationTarget singleDecl;
 nonterminal List<Lexer.Token.Identifier> idList;
-nonterminal List<AssignmentTarget> multiVarDecl;
 nonterminal List<AssignmentTarget> assignable;
 nonterminal List<AssignmentTarget> assignables;
 nonterminal Expression lhs_indexable;
@@ -566,18 +565,6 @@ idList ::=
     :}
     ;
 
-// Multiple variables with same type: x, y:int
-// Creates list of DeclarationTargets
-multiVarDecl ::=
-    idList:ids COLON type:t {:
-        List<AssignmentTarget> list = new ArrayList<>();
-        for (Lexer.Token.Identifier id : ids) {
-            list.add(new DeclarationTarget(id.name(), t, false, id.line(), id.column()));
-        }
-        RESULT = list;
-    :}
-    ;
-
 // Helper for building indexable expressions in LHS context
 // Matches reference grammar's 'indexable' nonterminal
 lhs_indexable ::=
@@ -628,8 +615,6 @@ assignables ::=
 multiAssign ::=
     assignables:targets GETS expr_list:values semi
     {: RESULT = new Assignment(targets, values, targets.get(0).line(), targets.get(0).column()); :}
-    | multiVarDecl:targets GETS expr_list:values semi
-    {: RESULT = new Assignment(targets, values, targets.get(0).line(), targets.get(0).column()); :}
     ;
 
 // Variable declaration WITHOUT initializer: x:int or x, y:int or x:int, y:bool
@@ -646,14 +631,6 @@ var_decl ::=
                 throw new ParsingException(t,
                     "non-declaration target in variable declaration " + t.name());
             }
-            decls.add(new VariableDeclarator(dt.name(), dt.type(), false, dt.line(), dt.column()));
-        }
-        RESULT = new VariableDeclaration(decls, Maybe.none(), targets.get(0).line(), targets.get(0).column());
-    :}
-    | multiVarDecl:targets semi {:
-        List<VariableDeclarator> decls = new ArrayList<>();
-        for (AssignmentTarget target : targets) {
-            DeclarationTarget dt = (DeclarationTarget) target;
             decls.add(new VariableDeclarator(dt.name(), dt.type(), false, dt.line(), dt.column()));
         }
         RESULT = new VariableDeclaration(decls, Maybe.none(), targets.get(0).line(), targets.get(0).column());

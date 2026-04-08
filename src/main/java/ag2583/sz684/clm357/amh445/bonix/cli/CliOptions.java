@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -99,6 +100,11 @@ public class CliOptions implements Callable<Integer> {
             return 1;
         }
         if (!validateDiagnosticDirOption(assemblyDir)) {
+            return 1;
+        }
+        if (!Set.of("linux", "windows", "macos").contains(target)) {
+            System.err.println("Error: unsupported target: " + target
+                + ". Supported targets: linux, windows, macos");
             return 1;
         }
         Path effectiveSourceRoot =

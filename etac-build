@@ -5,4 +5,4 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
 # Build distribution — ./etac delegates to build/install/etac/bin/etac
-# ./gradlew --no-daemon --no-watch-fs installDist
+./gradlew --no-daemon --no-watch-fs installDist

@@ -85,15 +85,18 @@ public final class SpillAllRegAlloc implements RegAlloc {
         // Determine destination
         if (mov.dst() instanceof Operand.Temp t) {
             // dst is a temp → store into its stack slot
-            // Ensure src is in a register (avoid mem-to-mem and mov-mem-label)
+            // Ensure src is in a register (avoid mem-to-mem, mov-mem-label,
+            // and mov-mem-imm64 which only accepts sign-extended imm32)
             if (src instanceof Operand.Mem) {
                 out.add(new Instruction.Mov(scratch, src));
                 src = scratch;
             } else if (src instanceof Operand.Label) {
-                // Labels need LEA for RIP-relative address loading
                 out.add(new Instruction.Op(
                     Instruction.OpCode.LEA, List.of(scratch, src),
                     List.of(), List.of()));
+                src = scratch;
+            } else if (src instanceof Operand.Imm imm && !fitsI32(imm.value())) {
+                out.add(new Instruction.Mov(scratch, src));
                 src = scratch;
             }
             out.add(new Instruction.Mov(stackSlot(t.name(), slotMap), src));
@@ -107,6 +110,9 @@ public final class SpillAllRegAlloc implements RegAlloc {
                 out.add(new Instruction.Op(
                     Instruction.OpCode.LEA, List.of(scratch, src),
                     List.of(), List.of()));
+                src = scratch;
+            } else if (src instanceof Operand.Imm imm && !fitsI32(imm.value())) {
+                out.add(new Instruction.Mov(scratch, src));
                 src = scratch;
             }
             out.add(new Instruction.Mov(rewrittenDst, src));
@@ -201,5 +207,9 @@ public final class SpillAllRegAlloc implements RegAlloc {
             return reg;
         }
         return op;
+    }
+
+    private static boolean fitsI32(long v) {
+        return v >= Integer.MIN_VALUE && v <= Integer.MAX_VALUE;
     }
 }

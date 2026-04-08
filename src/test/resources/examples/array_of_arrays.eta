@@ -1,6 +1,6 @@
 main(args: int[][]) {
     a:int[][] = {args[0], "another one", {-1, --1}} 
     b:int[], c:int[][] = {0, 1}, {{}}
-    d, e:int[] = {}, {1}
+    d:int[], e:int[] = {}, {1}
     f:int[][] = {}[1][2] + {}[0]
 }
