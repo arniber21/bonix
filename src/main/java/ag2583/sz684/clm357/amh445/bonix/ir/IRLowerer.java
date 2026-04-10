@@ -15,6 +15,7 @@ import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRLabel;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRMem;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRMove;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRName;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRPhi;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRReturn;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRSeq;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRStmt;
@@ -230,6 +231,11 @@ public final class IRLowerer {
                     nodes.addAll(sThenE.S());
                     expectEEmpty(sThenE);
                 }
+                yield new SThenE(nodes, Maybe.none());
+            }
+            case IRPhi phi -> {
+                // φ nodes only exist in SSA form; pass through unchanged during lowering.
+                nodes.add(phi);
                 yield new SThenE(nodes, Maybe.none());
             }
             case IRCompUnit irCompUnit -> {

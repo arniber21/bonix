@@ -412,7 +412,7 @@ public final class DPTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countArgsInExpr(exp.expr(), max);
-            case IRLabel _, IRJump _ -> max;
+            case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
 
@@ -456,7 +456,7 @@ public final class DPTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countReturnsInExpr(exp.expr(), max);
-            case IRLabel _, IRJump _ -> max;
+            case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
 

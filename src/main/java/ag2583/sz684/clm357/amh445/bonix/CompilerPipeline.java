@@ -19,10 +19,17 @@ import ag2583.sz684.clm357.amh445.bonix.exceptions.LexingException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.ParsingException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.SemanticException;
 import ag2583.sz684.clm357.amh445.bonix.ir.BasicBlockOrderer;
+import ag2583.sz684.clm357.amh445.bonix.ir.CFG;
+import ag2583.sz684.clm357.amh445.bonix.ir.DominatorTree;
+import ag2583.sz684.clm357.amh445.bonix.ir.SSAConstructor;
+import ag2583.sz684.clm357.amh445.bonix.ir.SSADestructor;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRGenerator;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRLowerer;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRModuleLinker;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRCompUnit;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRFuncDecl;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRSeq;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRStmt;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNodeFactory_c;
 import ag2583.sz684.clm357.amh445.bonix.ir.interpret.IRSimulator;
 import ag2583.sz684.clm357.amh445.bonix.ir.visit.IRConstFoldVisitor;
@@ -54,6 +61,8 @@ public final class CompilerPipeline {
     private final TypeChecker typeChecker;
     private final FileController fileController;
     private final boolean optimize;
+    private final SSAConstructor ssaConstructor = new SSAConstructor();
+    private final SSADestructor ssaDestructor = new SSADestructor();
 
     public CompilerPipeline(TypeChecker typeChecker, FileController fileController, boolean optimize) {
         this.typeChecker = typeChecker;
@@ -234,6 +243,9 @@ public final class CompilerPipeline {
 
     private Result<String, EtaCompilerException> codegen(IRCompUnit compUnit) {
         try {
+            if (optimize) {
+                compUnit = ssaRoundTrip(compUnit);
+            }
             Tiler tiler = new DPTiler();
             Map<String, List<Instruction>> tiled = tiler.tile(compUnit);
             RegAlloc regAlloc = new SpillAllRegAlloc();
@@ -247,6 +259,24 @@ public final class CompilerPipeline {
         } catch (Exception e) {
             return Result.err(new CodegenException("Code generation failed: " + e.getMessage(), e));
         }
+    }
+
+    /// SSA round-trip: construct → (future optimization passes) → destruct.
+    /// Currently an identity transform; optimization passes will be inserted
+    /// between construction and destruction.
+    private IRCompUnit ssaRoundTrip(IRCompUnit compUnit) {
+        var newFunctions = new LinkedHashMap<String, IRFuncDecl>();
+        var factory = new IRNodeFactory_c();
+        for (var entry : compUnit.functions().entrySet()) {
+            IRFuncDecl func = entry.getValue();
+            List<IRStmt> stmts = func.body() instanceof IRSeq(var s) ? s : List.of(func.body());
+            CFG cfg = CFG.build(stmts);
+            DominatorTree dom = DominatorTree.compute(cfg);
+            CFG ssaCfg = ssaConstructor.construct(cfg, dom);
+            List<IRStmt> destructed = ssaDestructor.destruct(ssaCfg);
+            newFunctions.put(entry.getKey(), factory.IRFuncDecl(func.name(), factory.IRSeq(destructed)));
+        }
+        return new IRCompUnit(compUnit.name(), newFunctions, compUnit.ctors(), compUnit.dataMap());
     }
 
     String lexDebugRepr(List<Symbol> tokens) {

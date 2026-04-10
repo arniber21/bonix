@@ -102,7 +102,7 @@ public final class AssemblyEmitter {
     private static final Set<OpCode> SETCC_OPCODES = Set.of(
         OpCode.SETE, OpCode.SETNE, OpCode.SETL, OpCode.SETLE,
         OpCode.SETG, OpCode.SETGE, OpCode.SETB, OpCode.SETBE,
-        OpCode.SETA, OpCode.SETAE
+        OpCode.SETA, OpCode.SETAE, OpCode.SETS, OpCode.SETNS
     );
 
     /// Emit a register operand as its byte-width variant (e.g. `al` instead of `rax`).
