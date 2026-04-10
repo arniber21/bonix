@@ -28,7 +28,7 @@ public class AsmDockerEndToEndCliTest {
 
     @ParameterizedTest(name = "docker asm: {0}")
     @MethodSource("positiveCases")
-    @Timeout(value = 180, unit = TimeUnit.SECONDS)
+    @Timeout(value = 10, unit = TimeUnit.SECONDS)
     void dockerAsmExecutionMatchesExpected(DockerAsmSupport.AsmCase asmCase)
         throws Exception {
         var execution = support.compileAndRun(asmCase);

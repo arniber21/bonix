@@ -171,6 +171,7 @@ public final class TrivialTiler implements Tiler {
                 var result = applyTile(expDiscardTile, exp, exp.expr());
                 instrs.addAll(result.instructions());
             }
+            case IRPhi _ -> {} // φ nodes only exist in SSA form; no-op in trivial tiler
         }
     }
 
@@ -427,7 +428,7 @@ public final class TrivialTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countArgsInExpr(exp.expr(), max);
-            case IRLabel _, IRJump _ -> max;
+            case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
 
@@ -471,7 +472,7 @@ public final class TrivialTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countReturnsInExpr(exp.expr(), max);
-            case IRLabel _, IRJump _ -> max;
+            case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
 

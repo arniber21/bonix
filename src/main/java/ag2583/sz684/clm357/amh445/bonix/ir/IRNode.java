@@ -82,7 +82,7 @@ public sealed interface IRNode permits IRNode.IRExpr, IRNode.IRStmt,
     }
 
     sealed interface IRStmt extends IRNode permits IRExp, IRMove, IRReturn, IRSeq,
-            IRLabel, IRJump, IRCJump, IRCallStmt {
+            IRLabel, IRJump, IRCJump, IRCallStmt, IRPhi {
 
         @Override
         default CheckCanonicalIRVisitor checkCanonicalEnter(CheckCanonicalIRVisitor v) { return v; }
@@ -653,6 +653,34 @@ public sealed interface IRNode permits IRNode.IRExpr, IRNode.IRStmt,
         }
     }
 
+
+    /// SSA φ-function: selects a value based on which predecessor block control came from.
+    /// `dest` is the SSA-versioned variable defined by this φ.
+    /// `sources` maps predecessor block label → SSA-versioned source variable name.
+    record IRPhi(String dest, Map<String, String> sources) implements IRStmt {
+        public IRPhi { sources = Map.copyOf(sources); }
+
+        @Override public String label() { return "PHI"; }
+        @Override public CheckCanonicalIRVisitor checkCanonicalEnter(CheckCanonicalIRVisitor v) { return v; }
+        @Override public boolean isCanonical(CheckCanonicalIRVisitor v) { return true; }
+        @Override public boolean isConstFolded(CheckConstFoldedIRVisitor v) { return true; }
+        @Override public InsnMapsBuilder buildInsnMapsEnter(InsnMapsBuilder v) { return v; }
+        @Override public IRNode buildInsnMaps(InsnMapsBuilder v) { return this; }
+        @Override public IRNode visitChildren(IRVisitor v) { return this; }
+        @Override public <T> T aggregateChildren(AggregateVisitor<T> v) { return v.unit(); }
+        @Override public void printSExp(SExpPrinter p) {
+            p.startList();
+            p.printAtom("PHI");
+            p.printAtom(dest);
+            for (var e : sources.entrySet()) {
+                p.startList();
+                p.printAtom(e.getKey());
+                p.printAtom(e.getValue());
+                p.endList();
+            }
+            p.endList();
+        }
+    }
 
     /** An IR function declaration. */
     record IRFuncDecl(String name, IRStmt body) implements IRNode {

@@ -35,10 +35,10 @@ public sealed interface Instruction permits Instruction.Op, Instruction.Mov, Ins
         CMP, TEST,
 
         // Setcc
-        SETE, SETNE, SETL, SETLE, SETG, SETGE, SETB, SETBE, SETA, SETAE,
+        SETE, SETNE, SETL, SETLE, SETG, SETGE, SETB, SETBE, SETA, SETAE, SETS, SETNS,
 
         // Jumps
-        JMP, JE, JNE, JL, JLE, JG, JGE, JB, JBE, JA, JAE,
+        JMP, JE, JNE, JL, JLE, JG, JGE, JB, JBE, JA, JAE, JS, JNS,
 
         // Function call / return
         CALL, RET, ENTER, LEAVE,
