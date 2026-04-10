@@ -217,7 +217,7 @@ public final class IRGenerator {
                 if (targets.size() == 1 && values.size() == 1) {
                     TypedAssignmentTarget target = targets.getFirst();
                     if (target instanceof TypedUnderscoreTarget) {
-                        yield new IRSeq(List.of());
+                        yield new IRExp(translateExpr(values.getFirst()));
                     }
                     yield new IRMove(translateTarget(target), translateExpr(values.getFirst()));
                 }
@@ -232,7 +232,9 @@ public final class IRGenerator {
                 List<IRStmt> assigns = new ArrayList<>();
                 for (int i = 0; i < targets.size(); i++) {
                     TypedAssignmentTarget t = targets.get(i);
-                    if (!(t instanceof TypedUnderscoreTarget)) {
+                    if (t instanceof TypedUnderscoreTarget) {
+                        assigns.add(new IRExp(translateExpr(values.get(i))));
+                    } else {
                         assigns.add(new IRMove(translateTarget(t),
                             translateExpr(values.get(i))));
                     }
