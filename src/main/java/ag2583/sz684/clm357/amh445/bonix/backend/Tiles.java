@@ -10,6 +10,7 @@ import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import static ag2583.sz684.clm357.amh445.bonix.backend.TileContext.collectTemps;
 
 /// Tile catalogue for x86-64 instruction selection.
@@ -19,15 +20,85 @@ import static ag2583.sz684.clm357.amh445.bonix.backend.TileContext.collectTemps;
 /// [all(TileContext)] returns every tile for DP-based tiling.
 public final class Tiles {
 
-    private Tiles() {}
+    private Tiles() {
+    }
+
+    // ---------------------------------------------------------------------------
+    // Reciprocal throughput costs (×100) from uops.info Table.csv, first
+    // architecture column (Intel Skylake-family). Values are worst-case across
+    // operand-size variants for 64-bit register operands.
+    // ---------------------------------------------------------------------------
+
+    // Data movement
+    static final int TP_MOV_RR = 17;   // MOV (R64, R64)  — reg-to-reg
+    static final int TP_MOV_RI64 = 18;   // MOV (R64, I64)  — MOVABS large immediate
+    static final int TP_MOV_RM = 33;   // MOV (R64, M64)  — load from memory
+    static final int TP_MOV_MR = 50;   // MOV (M64, R64)  — store to memory
+    static final int TP_MOV_MI = 50;   // MOV (M64, I32)  — store immediate
+    // Address computation
+    static final int TP_LEA_BI = 17;   // LEA [base+index*1 or base+disp]  (LEA_B / LEA_B_D)
+    static final int TP_LEA_BIS = 33;   // LEA [base+index*scale]            (LEA_B_IS, scale≠1)
+    // Integer ALU (register/immediate source) — all 0.17 on Skylake
+    static final int TP_ADD = 17;   // ADD (R64, R64/I)
+    static final int TP_SUB = 17;   // SUB (R64, R64/I)
+    static final int TP_AND = 17;   // AND (R64, R64/I)
+    static final int TP_OR = 17;   // OR  (R64, R64/I)
+    static final int TP_XOR = 17;   // XOR (R64, R64/I)
+    static final int TP_INC = 17;   // INC (R64)
+    static final int TP_DEC = 17;   // DEC (R64)
+    static final int TP_NEG = 17;   // NEG (R64)
+    // Multiply / divide
+    static final int TP_IMUL_RR = 36;   // IMUL (R64, R64)        — 2-arg form
+    static final int TP_IMUL_3 = 33;   // IMUL (R64, R64, I32)   — 3-arg immediate form
+    static final int TP_IMUL_1 = 100;  // IMUL (R64)             — 1-arg RDX:RAX form
+    static final int TP_IDIV = 1060; // IDIV (R64)             — very expensive
+    static final int TP_CQO = 50;   // CQO                    — not in table; ~0.5 cycles
+    // Shifts
+    static final int TP_SHL_I = 33;   // SHL (R64, I8)
+    static final int TP_SHR_I = 33;   // SHR (R64, I8)
+    static final int TP_SAR_I = 33;   // SAR (R64, I8)
+    static final int TP_SHL_CL = 38;   // SHL (R64, CL)
+    static final int TP_SHR_CL = 38;   // SHR (R64, CL)
+    static final int TP_SAR_CL = 38;   // SAR (R64, CL)
+    // Compare / test
+    static final int TP_CMP = 17;   // CMP (R64, R64/I)
+    static final int TP_TEST = 17;   // TEST (R64, R64)
+    // Set-on-condition (all conditions share the same throughput on R8l)
+    static final int TP_SETCC = 18;   // SETE/SETNE/SETL/SETG/SETLE/SETGE/SETB/SETS/SETNS
+    // Zero-extend
+    static final int TP_MOVZX_RR = 12;   // MOVZX (R64, R8l)
+    // Jumps
+    static final int TP_JMP_REL = 30;   // JMP (Rel32)  — direct
+    static final int TP_JMP_REG = 100;  // JMP (R64)    — indirect
+    static final int TP_JE = 35;   // JE  / JZ
+    static final int TP_JNE = 43;   // JNE / JNZ
+    static final int TP_JL = 35;   // JL
+    static final int TP_JG = 43;   // JG  / JNLE
+    static final int TP_JLE = 35;   // JLE
+    static final int TP_JGE = 43;   // JGE / JNL
+    static final int TP_JB = 33;   // JB  (unsigned less-than)
+    static final int TP_JNB = 33;   // JNB / JAE    (unsigned >=)
+    static final int TP_JS = 35;   // JS  (sign flag set)
+    static final int TP_JNS = 35;   // JNS (sign flag clear)
 
     /// Decomposed x86-64 SIB address: `[base + index*scale + displacement]`.
     record AddressMode(IRExpr base, Maybe<IRExpr> index, int scale, long displacement) {
-        AddressMode(IRExpr base) { this(base, Maybe.none(), 1, 0); }
-        AddressMode(IRExpr base, long displacement) { this(base, Maybe.none(), 1, displacement); }
 
-        boolean hasIndex() { return index.isPresent(); }
-        boolean isComplex() { return hasIndex() || displacement != 0; }
+        AddressMode(IRExpr base) {
+            this(base, Maybe.none(), 1, 0);
+        }
+
+        AddressMode(IRExpr base, long displacement) {
+            this(base, Maybe.none(), 1, displacement);
+        }
+
+        boolean hasIndex() {
+            return index.isPresent();
+        }
+
+        boolean isComplex() {
+            return hasIndex() || displacement != 0;
+        }
 
         /// Displacement fits in a signed 32-bit immediate (x86-64 requirement).
         boolean displacementFitsI32() {
@@ -66,7 +137,9 @@ public final class Tiles {
 
     /// Tries to extract a scaled index from `MUL(x, CONST(s))` or
     /// `MUL(CONST(s), x)` where s is a valid scale.
-    private record ScaledIndex(IRExpr index, int scale) {}
+    private record ScaledIndex(IRExpr index, int scale) {
+
+    }
 
     private static Maybe<ScaledIndex> tryExtractScaled(IRExpr expr) {
         if (expr instanceof IRBinOp(var op, var left, var right) && op == OpType.MUL) {
@@ -82,7 +155,9 @@ public final class Tiles {
 
     /// Given two sides of an ADD, tries to identify one as a scaled index
     /// and the other as a base.
-    private record BaseAndScaled(IRExpr base, IRExpr index, int scale) {}
+    private record BaseAndScaled(IRExpr base, IRExpr index, int scale) {
+
+    }
 
     private static Maybe<BaseAndScaled> tryExtractScaledPair(IRExpr a, IRExpr b) {
         return tryExtractScaled(b)
@@ -118,24 +193,28 @@ public final class Tiles {
 
         // Full SIB: ADD(ADD(base, MUL(idx, CONST(s))), CONST(d))
         if (right instanceof IRConst(long d)
-                && left instanceof IRBinOp(var innerOp, var iL, var iR)
-                && innerOp == OpType.ADD) {
+            && left instanceof IRBinOp(var innerOp, var iL, var iR)
+            && innerOp == OpType.ADD) {
             var result = tryExtractScaledPair(iL, iR);
             if (result.isPresent()) {
                 var pair = result.orElseThrow(IllegalStateException::new);
                 var mode = new AddressMode(pair.base, Maybe.some(pair.index), pair.scale, d);
-                if (mode.displacementFitsI32()) return mode;
+                if (mode.displacementFitsI32()) {
+                    return mode;
+                }
             }
         }
         // Commuted: ADD(CONST(d), ADD(base, MUL(idx, CONST(s))))
         if (left instanceof IRConst(long d)
-                && right instanceof IRBinOp(var innerOp, var iL, var iR)
-                && innerOp == OpType.ADD) {
+            && right instanceof IRBinOp(var innerOp, var iL, var iR)
+            && innerOp == OpType.ADD) {
             var result = tryExtractScaledPair(iL, iR);
             if (result.isPresent()) {
                 var pair = result.orElseThrow(IllegalStateException::new);
                 var mode = new AddressMode(pair.base, Maybe.some(pair.index), pair.scale, d);
-                if (mode.displacementFitsI32()) return mode;
+                if (mode.displacementFitsI32()) {
+                    return mode;
+                }
             }
         }
 
@@ -306,7 +385,7 @@ public final class Tiles {
     public static Tile constLarge(TileContext ctx) {
         return new Tile("constLarge",
             new Pattern.MatchConst(),
-            _n -> 1,
+            _n -> TP_MOV_RI64,
             (node, holes) -> {
                 long v = ((IRConst) node).value();
                 var t = ctx.freshTemp();
@@ -342,7 +421,7 @@ public final class Tiles {
     public static Tile memLoad(TileContext ctx) {
         return new Tile("memLoad",
             new Pattern.MatchMem(new Pattern.Any()),
-            _n -> 4,
+            _n -> TP_MOV_RM,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -352,16 +431,30 @@ public final class Tiles {
             });
     }
 
-    public static Tile add(TileContext ctx) { return simpleAluBinop(ctx, OpType.ADD, OpCode.ADD); }
-    public static Tile sub(TileContext ctx) { return simpleAluBinop(ctx, OpType.SUB, OpCode.SUB); }
-    public static Tile and_(TileContext ctx) { return simpleAluBinop(ctx, OpType.AND, OpCode.AND); }
-    public static Tile or_(TileContext ctx) { return simpleAluBinop(ctx, OpType.OR, OpCode.OR); }
-    public static Tile xor_(TileContext ctx) { return simpleAluBinop(ctx, OpType.XOR, OpCode.XOR); }
+    public static Tile add(TileContext ctx) {
+        return simpleAluBinop(ctx, OpType.ADD, OpCode.ADD);
+    }
+
+    public static Tile sub(TileContext ctx) {
+        return simpleAluBinop(ctx, OpType.SUB, OpCode.SUB);
+    }
+
+    public static Tile and_(TileContext ctx) {
+        return simpleAluBinop(ctx, OpType.AND, OpCode.AND);
+    }
+
+    public static Tile or_(TileContext ctx) {
+        return simpleAluBinop(ctx, OpType.OR, OpCode.OR);
+    }
+
+    public static Tile xor_(TileContext ctx) {
+        return simpleAluBinop(ctx, OpType.XOR, OpCode.XOR);
+    }
 
     private static Tile simpleAluBinop(TileContext ctx, OpType irOp, OpCode x86Op) {
         return new Tile(irOp.name().toLowerCase(),
             new Pattern.MatchBinOp(irOp, new Pattern.Any(), new Pattern.Any()),
-            _n -> 1,
+            _n -> TP_MOV_RR + TP_ADD,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -369,7 +462,7 @@ public final class Tiles {
                 var rhs = holes.get(1);
                 // x86 doesn't allow imm64 as src for ALU ops
                 if (rhs instanceof Operand.Imm imm
-                        && (imm.value() < Integer.MIN_VALUE || imm.value() > Integer.MAX_VALUE)) {
+                    && (imm.value() < Integer.MIN_VALUE || imm.value() > Integer.MAX_VALUE)) {
                     rhs = ctx.ensureTemp(rhs, instrs);
                 }
                 instrs.add(new Instruction.Op(
@@ -385,7 +478,7 @@ public final class Tiles {
     public static Tile mul(TileContext ctx) {
         return new Tile("mul",
             new Pattern.MatchBinOp(OpType.MUL, new Pattern.Any(), new Pattern.Any()),
-            _n -> 3,
+            _n -> TP_MOV_RR + TP_IMUL_RR,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -402,7 +495,7 @@ public final class Tiles {
     public static Tile hmul(TileContext ctx) {
         return new Tile("hmul",
             new Pattern.MatchBinOp(OpType.HMUL, new Pattern.Any(), new Pattern.Any()),
-            _n -> 3,
+            _n -> TP_MOV_RR + TP_MOV_RR + TP_IMUL_1 + TP_MOV_RR,
             (node, holes) -> {
                 var rax = new Operand.Reg(X86Register.RAX);
                 var rdx = new Operand.Reg(X86Register.RDX);
@@ -421,7 +514,7 @@ public final class Tiles {
     public static Tile div(TileContext ctx) {
         return new Tile("div",
             new Pattern.MatchBinOp(OpType.DIV, new Pattern.Any(), new Pattern.Any()),
-            _n -> 20,
+            _n -> TP_MOV_RR + TP_MOV_RR + TP_CQO + TP_IDIV + TP_MOV_RR,
             (node, holes) -> {
                 var rax = new Operand.Reg(X86Register.RAX);
                 var r10 = new Operand.Reg(X86Register.R10);
@@ -440,7 +533,7 @@ public final class Tiles {
     public static Tile mod(TileContext ctx) {
         return new Tile("mod",
             new Pattern.MatchBinOp(OpType.MOD, new Pattern.Any(), new Pattern.Any()),
-            _n -> 20,
+            _n -> TP_MOV_RR + TP_MOV_RR + TP_CQO + TP_IDIV + TP_MOV_RR,
             (node, holes) -> {
                 var rax = new Operand.Reg(X86Register.RAX);
                 var rdx = new Operand.Reg(X86Register.RDX);
@@ -457,12 +550,29 @@ public final class Tiles {
             });
     }
 
-    public static Tile lshift(TileContext ctx) { return shiftTile(ctx, OpType.LSHIFT, OpCode.SHL); }
-    public static Tile rshift(TileContext ctx) { return shiftTile(ctx, OpType.RSHIFT, OpCode.SHR); }
-    public static Tile arshift(TileContext ctx) { return shiftTile(ctx, OpType.ARSHIFT, OpCode.SAR); }
-    public static Tile lshiftImm(TileContext ctx) { return shiftImmTile(ctx, OpType.LSHIFT, OpCode.SHL); }
-    public static Tile rshiftImm(TileContext ctx) { return shiftImmTile(ctx, OpType.RSHIFT, OpCode.SHR); }
-    public static Tile arshiftImm(TileContext ctx) { return shiftImmTile(ctx, OpType.ARSHIFT, OpCode.SAR); }
+    public static Tile lshift(TileContext ctx) {
+        return shiftTile(ctx, OpType.LSHIFT, OpCode.SHL);
+    }
+
+    public static Tile rshift(TileContext ctx) {
+        return shiftTile(ctx, OpType.RSHIFT, OpCode.SHR);
+    }
+
+    public static Tile arshift(TileContext ctx) {
+        return shiftTile(ctx, OpType.ARSHIFT, OpCode.SAR);
+    }
+
+    public static Tile lshiftImm(TileContext ctx) {
+        return shiftImmTile(ctx, OpType.LSHIFT, OpCode.SHL);
+    }
+
+    public static Tile rshiftImm(TileContext ctx) {
+        return shiftImmTile(ctx, OpType.RSHIFT, OpCode.SHR);
+    }
+
+    public static Tile arshiftImm(TileContext ctx) {
+        return shiftImmTile(ctx, OpType.ARSHIFT, OpCode.SAR);
+    }
 
     private static Tile shiftImmTile(TileContext ctx, OpType irOp, OpCode x86Op) {
         return new Tile(irOp.name().toLowerCase() + "_imm",
@@ -470,7 +580,7 @@ public final class Tiles {
                 irOp,
                 new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::isShiftImmediate, "shift imm")),
-            _n -> 0,
+            _n -> TP_MOV_RR + TP_SHL_I,  // SHL/SHR/SAR all have same TP
             (node, holes) -> {
                 var shift = ((IRConst) ((IRBinOp) node).right()).value();
                 var t = ctx.freshTemp();
@@ -487,7 +597,7 @@ public final class Tiles {
     private static Tile shiftTile(TileContext ctx, OpType irOp, OpCode x86Op) {
         return new Tile(irOp.name().toLowerCase(),
             new Pattern.MatchBinOp(irOp, new Pattern.Any(), new Pattern.Any()),
-            _n -> 1,
+            _n -> TP_MOV_RR + TP_MOV_RR + TP_SHL_CL,  // SHL/SHR/SAR CL all have same TP
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var rcx = new Operand.Reg(X86Register.RCX);
@@ -502,28 +612,66 @@ public final class Tiles {
             });
     }
 
-    public static Tile eq(TileContext ctx)  { return cmpTile(ctx, OpType.EQ, OpCode.SETE); }
-    public static Tile neq(TileContext ctx) { return cmpTile(ctx, OpType.NEQ, OpCode.SETNE); }
-    public static Tile lt(TileContext ctx)  { return cmpTile(ctx, OpType.LT, OpCode.SETL); }
-    public static Tile gt(TileContext ctx)  { return cmpTile(ctx, OpType.GT, OpCode.SETG); }
-    public static Tile leq(TileContext ctx) { return cmpTile(ctx, OpType.LEQ, OpCode.SETLE); }
-    public static Tile geq(TileContext ctx) { return cmpTile(ctx, OpType.GEQ, OpCode.SETGE); }
-    public static Tile ult(TileContext ctx) { return cmpTile(ctx, OpType.ULT, OpCode.SETB); }
-    public static Tile eqZeroRight(TileContext ctx) { return cmpZeroTile(ctx, "eqZeroRight", OpType.EQ, OpCode.SETE, false); }
-    public static Tile eqZeroLeft(TileContext ctx) { return cmpZeroTile(ctx, "eqZeroLeft", OpType.EQ, OpCode.SETE, true); }
-    public static Tile neqZeroRight(TileContext ctx) { return cmpZeroTile(ctx, "neqZeroRight", OpType.NEQ, OpCode.SETNE, false); }
-    public static Tile neqZeroLeft(TileContext ctx) { return cmpZeroTile(ctx, "neqZeroLeft", OpType.NEQ, OpCode.SETNE, true); }
+    // CMP + SETcc + MOVZX
+    private static final int COST_CMP_SETCC = TP_CMP + TP_SETCC + TP_MOVZX_RR;
+    // TEST + SETcc + MOVZX  (compare-to-zero: one hole instead of two)
+    private static final int COST_TEST_SETCC = TP_TEST + TP_SETCC + TP_MOVZX_RR;
 
-    private static Tile cmpZeroTile(TileContext ctx, String name, OpType irOp, OpCode setcc, boolean zeroOnLeft) {
+    public static Tile eq(TileContext ctx) {
+        return cmpTile(ctx, OpType.EQ, OpCode.SETE);
+    }
+
+    public static Tile neq(TileContext ctx) {
+        return cmpTile(ctx, OpType.NEQ, OpCode.SETNE);
+    }
+
+    public static Tile lt(TileContext ctx) {
+        return cmpTile(ctx, OpType.LT, OpCode.SETL);
+    }
+
+    public static Tile gt(TileContext ctx) {
+        return cmpTile(ctx, OpType.GT, OpCode.SETG);
+    }
+
+    public static Tile leq(TileContext ctx) {
+        return cmpTile(ctx, OpType.LEQ, OpCode.SETLE);
+    }
+
+    public static Tile geq(TileContext ctx) {
+        return cmpTile(ctx, OpType.GEQ, OpCode.SETGE);
+    }
+
+    public static Tile ult(TileContext ctx) {
+        return cmpTile(ctx, OpType.ULT, OpCode.SETB);
+    }
+
+    public static Tile eqZeroRight(TileContext ctx) {
+        return cmpZeroTile(ctx, "eqZeroRight", OpType.EQ, OpCode.SETE, false);
+    }
+
+    public static Tile eqZeroLeft(TileContext ctx) {
+        return cmpZeroTile(ctx, "eqZeroLeft", OpType.EQ, OpCode.SETE, true);
+    }
+
+    public static Tile neqZeroRight(TileContext ctx) {
+        return cmpZeroTile(ctx, "neqZeroRight", OpType.NEQ, OpCode.SETNE, false);
+    }
+
+    public static Tile neqZeroLeft(TileContext ctx) {
+        return cmpZeroTile(ctx, "neqZeroLeft", OpType.NEQ, OpCode.SETNE, true);
+    }
+
+    private static Tile cmpZeroTile(TileContext ctx, String name, OpType irOp, OpCode setcc,
+        boolean zeroOnLeft) {
         Pattern pattern = zeroOnLeft
             ? new Pattern.MatchBinOp(irOp,
-                new Pattern.MatchConstWhere(Tiles::isZero, "zero"),
-                new Pattern.Any())
+            new Pattern.MatchConstWhere(Tiles::isZero, "zero"),
+            new Pattern.Any())
             : new Pattern.MatchBinOp(irOp,
                 new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::isZero, "zero"));
 
-        return new Tile(name, pattern, _n -> 0, (node, holes) -> {
+        return new Tile(name, pattern, _n -> COST_TEST_SETCC, (node, holes) -> {
             var instrs = new ArrayList<Instruction>();
             var value = ctx.ensureTemp(holes.get(0), instrs);
             instrs.add(new Instruction.Op(
@@ -537,13 +685,13 @@ public final class Tiles {
     private static Tile cmpTile(TileContext ctx, OpType irOp, OpCode setcc) {
         return new Tile(irOp.name().toLowerCase(),
             new Pattern.MatchBinOp(irOp, new Pattern.Any(), new Pattern.Any()),
-            _n -> 1,
+            _n -> COST_CMP_SETCC,
             (node, holes) -> {
                 var instrs = new ArrayList<Instruction>();
                 var lhs = ctx.ensureNonImmediate(holes.get(0), instrs);
                 var rhs = holes.get(1);
                 if (rhs instanceof Operand.Imm imm
-                        && (imm.value() < Integer.MIN_VALUE || imm.value() > Integer.MAX_VALUE)) {
+                    && (imm.value() < Integer.MIN_VALUE || imm.value() > Integer.MAX_VALUE)) {
                     rhs = ctx.ensureTemp(rhs, instrs);
                 }
                 instrs.add(new Instruction.Op(
@@ -564,7 +712,8 @@ public final class Tiles {
             });
     }
 
-    private static Pattern.TileResult emitSetccResult(TileContext ctx, List<Instruction> instrs, OpCode setcc) {
+    private static Pattern.TileResult emitSetccResult(TileContext ctx, List<Instruction> instrs,
+        OpCode setcc) {
         var tByte = ctx.freshTemp();
         instrs.add(new Instruction.Op(
             setcc, List.of(tByte),
@@ -593,7 +742,7 @@ public final class Tiles {
     public static Tile jumpName(TileContext ctx) {
         return new Tile("jumpName",
             new Pattern.MatchJump(new Pattern.MatchName()),
-            _n -> 0,
+            _n -> TP_JMP_REL,
             (node, holes) -> {
                 var target = ((IRJump) node).target();
                 var lbl = ((IRName) target).name();
@@ -605,7 +754,7 @@ public final class Tiles {
     public static Tile jumpAny(TileContext ctx) {
         return new Tile("jumpAny",
             new Pattern.MatchJump(new Pattern.Any()),
-            _n -> 1,
+            _n -> TP_JMP_REG,
             (node, holes) -> {
                 return new Pattern.TileResult(List.of(
                     new Instruction.Jump(OpCode.JMP, holes.get(0), List.of())
@@ -617,7 +766,7 @@ public final class Tiles {
     public static Tile moveToTemp(TileContext ctx) {
         return new Tile("moveToTemp",
             new Pattern.MatchMove(new Pattern.MatchTemp(), new Pattern.Any()),
-            _n -> 1,
+            _n -> TP_MOV_RR,
             (node, holes) -> {
                 var dst = ((IRTemp) ((IRMove) node).target()).name();
                 return new Pattern.TileResult(List.of(
@@ -630,7 +779,7 @@ public final class Tiles {
     public static Tile moveToMem(TileContext ctx) {
         return new Tile("moveToMem",
             new Pattern.MatchMove(new Pattern.MatchMem(new Pattern.Any()), new Pattern.Any()),
-            _n -> 4,
+            _n -> TP_MOV_MR,
             (node, holes) -> {
                 var instrs = new ArrayList<Instruction>();
                 var addr = ctx.ensureNonImmediate(holes.get(0), instrs);
@@ -643,25 +792,46 @@ public final class Tiles {
             });
     }
 
-    public static Tile cjumpEq(TileContext ctx)  { return cjumpCmp(ctx, OpType.EQ, OpCode.JE); }
-    public static Tile cjumpNeq(TileContext ctx) { return cjumpCmp(ctx, OpType.NEQ, OpCode.JNE); }
-    public static Tile cjumpLt(TileContext ctx)  { return cjumpCmp(ctx, OpType.LT, OpCode.JL); }
-    public static Tile cjumpGt(TileContext ctx)  { return cjumpCmp(ctx, OpType.GT, OpCode.JG); }
-    public static Tile cjumpLeq(TileContext ctx) { return cjumpCmp(ctx, OpType.LEQ, OpCode.JLE); }
-    public static Tile cjumpGeq(TileContext ctx) { return cjumpCmp(ctx, OpType.GEQ, OpCode.JGE); }
-    public static Tile cjumpUlt(TileContext ctx) { return cjumpCmp(ctx, OpType.ULT, OpCode.JB); }
+    public static Tile cjumpEq(TileContext ctx) {
+        return cjumpCmp(ctx, OpType.EQ, OpCode.JE, TP_CMP + TP_JE);
+    }
 
-    private static Tile cjumpCmp(TileContext ctx, OpType cmpOp, OpCode jcc) {
+    public static Tile cjumpNeq(TileContext ctx) {
+        return cjumpCmp(ctx, OpType.NEQ, OpCode.JNE, TP_CMP + TP_JNE);
+    }
+
+    public static Tile cjumpLt(TileContext ctx) {
+        return cjumpCmp(ctx, OpType.LT, OpCode.JL, TP_CMP + TP_JL);
+    }
+
+    public static Tile cjumpGt(TileContext ctx) {
+        return cjumpCmp(ctx, OpType.GT, OpCode.JG, TP_CMP + TP_JG);
+    }
+
+    public static Tile cjumpLeq(TileContext ctx) {
+        return cjumpCmp(ctx, OpType.LEQ, OpCode.JLE, TP_CMP + TP_JLE);
+    }
+
+    public static Tile cjumpGeq(TileContext ctx) {
+        return cjumpCmp(ctx, OpType.GEQ, OpCode.JGE, TP_CMP + TP_JGE);
+    }
+
+    public static Tile cjumpUlt(TileContext ctx) {
+        return cjumpCmp(ctx, OpType.ULT, OpCode.JB, TP_CMP + TP_JB);
+    }
+
+    private static Tile cjumpCmp(TileContext ctx, OpType cmpOp, OpCode jcc, int tileCost) {
         return new Tile("cjump_" + cmpOp.name().toLowerCase(),
-            new Pattern.MatchCJump(new Pattern.MatchBinOp(cmpOp, new Pattern.Any(), new Pattern.Any())),
-            _n -> 1,
+            new Pattern.MatchCJump(
+                new Pattern.MatchBinOp(cmpOp, new Pattern.Any(), new Pattern.Any())),
+            _n -> tileCost,
             (node, holes) -> {
                 var cj = (IRCJump) node;
                 var instrs = new ArrayList<Instruction>();
                 var lhs = ctx.ensureNonImmediate(holes.get(0), instrs);
                 var rhs = holes.get(1);
                 if (rhs instanceof Operand.Imm imm
-                        && (imm.value() < Integer.MIN_VALUE || imm.value() > Integer.MAX_VALUE)) {
+                    && (imm.value() < Integer.MIN_VALUE || imm.value() > Integer.MAX_VALUE)) {
                     rhs = ctx.ensureTemp(rhs, instrs);
                 }
                 instrs.add(new Instruction.Op(
@@ -676,11 +846,11 @@ public final class Tiles {
             });
     }
 
-    /// CJUMP(expr) fallback → cmp val, 1; je trueLabel
+    /// CJUMP(expr) fallback → test val, val; jne trueLabel
     public static Tile cjumpFallback(TileContext ctx) {
         return new Tile("cjumpFallback",
             new Pattern.MatchCJump(new Pattern.Any()),
-            _n -> 1,
+            _n -> TP_TEST + TP_JNE,
             (node, holes) -> {
                 var cj = (IRCJump) node;
                 var instrs = new ArrayList<Instruction>();
@@ -765,8 +935,9 @@ public final class Tiles {
         );
     }
 
-    private static Tile leaAddrTile(TileContext ctx, String name, Pattern pattern, int baseHoleIdx, int indexHoleIdx) {
-        return new Tile(name, pattern, _n -> 0, (node, holes) -> {
+    private static Tile leaAddrTile(TileContext ctx, String name, Pattern pattern, int baseHoleIdx,
+        int indexHoleIdx) {
+        return new Tile(name, pattern, _n -> TP_LEA_BIS, (node, holes) -> {
             var mode = decomposeAddress((IRExpr) node);
             var t = ctx.freshTemp();
             var instrs = new ArrayList<Instruction>();
@@ -789,30 +960,56 @@ public final class Tiles {
     // ─── Immediate-operand ALU tiles ────────────────────────────────────
 
     /// ADD(any, CONST(i32)) → mov t, lhs; add t, imm
-    public static Tile addImm(TileContext ctx) { return aluImmRight(ctx, OpType.ADD, OpCode.ADD); }
+    public static Tile addImm(TileContext ctx) {
+        return aluImmRight(ctx, OpType.ADD, OpCode.ADD);
+    }
+
     /// ADD(CONST(i32), any) → mov t, rhs; add t, imm (commutative)
-    public static Tile addImmLeft(TileContext ctx) { return aluImmLeft(ctx, OpType.ADD, OpCode.ADD); }
+    public static Tile addImmLeft(TileContext ctx) {
+        return aluImmLeft(ctx, OpType.ADD, OpCode.ADD);
+    }
+
     /// SUB(any, CONST(i32)) → mov t, lhs; sub t, imm
-    public static Tile subImm(TileContext ctx) { return aluImmRight(ctx, OpType.SUB, OpCode.SUB); }
+    public static Tile subImm(TileContext ctx) {
+        return aluImmRight(ctx, OpType.SUB, OpCode.SUB);
+    }
+
     /// AND(any, CONST(i32)) → mov t, lhs; and t, imm
-    public static Tile andImm(TileContext ctx) { return aluImmRight(ctx, OpType.AND, OpCode.AND); }
+    public static Tile andImm(TileContext ctx) {
+        return aluImmRight(ctx, OpType.AND, OpCode.AND);
+    }
+
     /// AND(CONST(i32), any) → mov t, rhs; and t, imm
-    public static Tile andImmLeft(TileContext ctx) { return aluImmLeft(ctx, OpType.AND, OpCode.AND); }
+    public static Tile andImmLeft(TileContext ctx) {
+        return aluImmLeft(ctx, OpType.AND, OpCode.AND);
+    }
+
     /// OR(any, CONST(i32)) → mov t, lhs; or t, imm
-    public static Tile orImm(TileContext ctx) { return aluImmRight(ctx, OpType.OR, OpCode.OR); }
+    public static Tile orImm(TileContext ctx) {
+        return aluImmRight(ctx, OpType.OR, OpCode.OR);
+    }
+
     /// OR(CONST(i32), any) → mov t, rhs; or t, imm
-    public static Tile orImmLeft(TileContext ctx) { return aluImmLeft(ctx, OpType.OR, OpCode.OR); }
+    public static Tile orImmLeft(TileContext ctx) {
+        return aluImmLeft(ctx, OpType.OR, OpCode.OR);
+    }
+
     /// XOR(any, CONST(i32)) → mov t, lhs; xor t, imm
-    public static Tile xorImm(TileContext ctx) { return aluImmRight(ctx, OpType.XOR, OpCode.XOR); }
+    public static Tile xorImm(TileContext ctx) {
+        return aluImmRight(ctx, OpType.XOR, OpCode.XOR);
+    }
+
     /// XOR(CONST(i32), any) → mov t, rhs; xor t, imm
-    public static Tile xorImmLeft(TileContext ctx) { return aluImmLeft(ctx, OpType.XOR, OpCode.XOR); }
+    public static Tile xorImmLeft(TileContext ctx) {
+        return aluImmLeft(ctx, OpType.XOR, OpCode.XOR);
+    }
 
     /// BinOp(any, CONST(i32)) → mov t, hole; op t, imm
     private static Tile aluImmRight(TileContext ctx, OpType irOp, OpCode x86Op) {
         return new Tile(irOp.name().toLowerCase() + "_imm",
             new Pattern.MatchBinOp(irOp, new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32")),
-            _n -> 0,
+            _n -> TP_MOV_RR + TP_ADD,
             (node, holes) -> {
                 var imm = new Operand.Imm(((IRBinOp) node).right().constant());
                 var t = ctx.freshTemp();
@@ -830,7 +1027,7 @@ public final class Tiles {
             new Pattern.MatchBinOp(irOp,
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"),
                 new Pattern.Any()),
-            _n -> 0,
+            _n -> TP_MOV_RR + TP_ADD,
             (node, holes) -> {
                 var imm = new Operand.Imm(((IRBinOp) node).left().constant());
                 var t = ctx.freshTemp();
@@ -847,7 +1044,7 @@ public final class Tiles {
         return new Tile("mul_imm",
             new Pattern.MatchBinOp(OpType.MUL, new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32")),
-            _n -> 0,
+            _n -> TP_IMUL_3,
             (node, holes) -> {
                 var imm = new Operand.Imm(((IRBinOp) node).right().constant());
                 var t = ctx.freshTemp();
@@ -866,7 +1063,7 @@ public final class Tiles {
             new Pattern.MatchBinOp(OpType.MUL,
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"),
                 new Pattern.Any()),
-            _n -> 0,
+            _n -> TP_IMUL_3,
             (node, holes) -> {
                 var imm = new Operand.Imm(((IRBinOp) node).left().constant());
                 var t = ctx.freshTemp();
@@ -886,7 +1083,7 @@ public final class Tiles {
         return new Tile("lea_add_const",
             new Pattern.MatchBinOp(OpType.ADD, new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32")),
-            _n -> 0,
+            _n -> TP_LEA_BI,
             (node, holes) -> {
                 long disp = ((IRBinOp) node).right().constant();
                 var t = ctx.freshTemp();
@@ -905,7 +1102,7 @@ public final class Tiles {
             new Pattern.MatchBinOp(OpType.ADD,
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"),
                 new Pattern.Any()),
-            _n -> 0,
+            _n -> TP_LEA_BI,
             (node, holes) -> {
                 long disp = ((IRBinOp) node).left().constant();
                 var t = ctx.freshTemp();
@@ -922,7 +1119,7 @@ public final class Tiles {
     public static Tile leaAdd(TileContext ctx) {
         return new Tile("lea_add",
             new Pattern.MatchBinOp(OpType.ADD, new Pattern.Any(), new Pattern.Any()),
-            _n -> 0,
+            _n -> TP_LEA_BI,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -941,28 +1138,46 @@ public final class Tiles {
     // ─── Strength reduction via LEA ─────────────────────────────────────
 
     /// MUL(any, CONST(3)) → lea t, [x + x*2]
-    public static Tile mulBy3(TileContext ctx) { return mulByScale(ctx, 3, 2, false); }
-    /// MUL(CONST(3), any) → lea t, [x + x*2]
-    public static Tile mulBy3Left(TileContext ctx) { return mulByScale(ctx, 3, 2, true); }
-    /// MUL(any, CONST(5)) → lea t, [x + x*4]
-    public static Tile mulBy5(TileContext ctx) { return mulByScale(ctx, 5, 4, false); }
-    /// MUL(CONST(5), any) → lea t, [x + x*4]
-    public static Tile mulBy5Left(TileContext ctx) { return mulByScale(ctx, 5, 4, true); }
-    /// MUL(any, CONST(9)) → lea t, [x + x*8]
-    public static Tile mulBy9(TileContext ctx) { return mulByScale(ctx, 9, 8, false); }
-    /// MUL(CONST(9), any) → lea t, [x + x*8]
-    public static Tile mulBy9Left(TileContext ctx) { return mulByScale(ctx, 9, 8, true); }
+    public static Tile mulBy3(TileContext ctx) {
+        return mulByScale(ctx, 3, 2, false);
+    }
 
-    private static Tile mulByScale(TileContext ctx, int multiplier, int scale, boolean constOnLeft) {
+    /// MUL(CONST(3), any) → lea t, [x + x*2]
+    public static Tile mulBy3Left(TileContext ctx) {
+        return mulByScale(ctx, 3, 2, true);
+    }
+
+    /// MUL(any, CONST(5)) → lea t, [x + x*4]
+    public static Tile mulBy5(TileContext ctx) {
+        return mulByScale(ctx, 5, 4, false);
+    }
+
+    /// MUL(CONST(5), any) → lea t, [x + x*4]
+    public static Tile mulBy5Left(TileContext ctx) {
+        return mulByScale(ctx, 5, 4, true);
+    }
+
+    /// MUL(any, CONST(9)) → lea t, [x + x*8]
+    public static Tile mulBy9(TileContext ctx) {
+        return mulByScale(ctx, 9, 8, false);
+    }
+
+    /// MUL(CONST(9), any) → lea t, [x + x*8]
+    public static Tile mulBy9Left(TileContext ctx) {
+        return mulByScale(ctx, 9, 8, true);
+    }
+
+    private static Tile mulByScale(TileContext ctx, int multiplier, int scale,
+        boolean constOnLeft) {
         Pattern pattern = constOnLeft
             ? new Pattern.MatchBinOp(OpType.MUL,
-                new Pattern.MatchConstWhere(v -> v == multiplier, "×" + multiplier),
-                new Pattern.Any())
+            new Pattern.MatchConstWhere(v -> v == multiplier, "×" + multiplier),
+            new Pattern.Any())
             : new Pattern.MatchBinOp(OpType.MUL,
                 new Pattern.Any(),
                 new Pattern.MatchConstWhere(v -> v == multiplier, "×" + multiplier));
         return new Tile("mul_by_" + multiplier + (constOnLeft ? "_left" : ""),
-            pattern, _n -> 0,
+            pattern, _n -> TP_LEA_BIS,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -979,24 +1194,42 @@ public final class Tiles {
 
     // ─── CJump-with-zero tiles (fused TEST + Jcc) ─────────────────────
 
-    public static Tile cjumpEqZero(TileContext ctx) { return cjumpZeroTile(ctx, "cjumpEqZero", OpType.EQ, OpCode.JE, false); }
-    public static Tile cjumpEqZeroLeft(TileContext ctx) { return cjumpZeroTile(ctx, "cjumpEqZeroLeft", OpType.EQ, OpCode.JE, true); }
-    public static Tile cjumpNeqZero(TileContext ctx) { return cjumpZeroTile(ctx, "cjumpNeqZero", OpType.NEQ, OpCode.JNE, false); }
-    public static Tile cjumpNeqZeroLeft(TileContext ctx) { return cjumpZeroTile(ctx, "cjumpNeqZeroLeft", OpType.NEQ, OpCode.JNE, true); }
-    public static Tile cjumpLtZero(TileContext ctx) { return cjumpZeroTile(ctx, "cjumpLtZero", OpType.LT, OpCode.JS, false); }
-    public static Tile cjumpGeqZero(TileContext ctx) { return cjumpZeroTile(ctx, "cjumpGeqZero", OpType.GEQ, OpCode.JNS, false); }
+    public static Tile cjumpEqZero(TileContext ctx) {
+        return cjumpZeroTile(ctx, "cjumpEqZero", OpType.EQ, OpCode.JE, TP_TEST + TP_JE, false);
+    }
 
-    private static Tile cjumpZeroTile(TileContext ctx, String name, OpType cmpOp, OpCode jcc, boolean zeroOnLeft) {
+    public static Tile cjumpEqZeroLeft(TileContext ctx) {
+        return cjumpZeroTile(ctx, "cjumpEqZeroLeft", OpType.EQ, OpCode.JE, TP_TEST + TP_JE, true);
+    }
+
+    public static Tile cjumpNeqZero(TileContext ctx) {
+        return cjumpZeroTile(ctx, "cjumpNeqZero", OpType.NEQ, OpCode.JNE, TP_TEST + TP_JNE, false);
+    }
+
+    public static Tile cjumpNeqZeroLeft(TileContext ctx) {
+        return cjumpZeroTile(ctx, "cjumpNeqZeroLeft", OpType.NEQ, OpCode.JNE, TP_TEST + TP_JNE, true);
+    }
+
+    public static Tile cjumpLtZero(TileContext ctx) {
+        return cjumpZeroTile(ctx, "cjumpLtZero", OpType.LT, OpCode.JS, TP_TEST + TP_JS, false);
+    }
+
+    public static Tile cjumpGeqZero(TileContext ctx) {
+        return cjumpZeroTile(ctx, "cjumpGeqZero", OpType.GEQ, OpCode.JNS, TP_TEST + TP_JNS, false);
+    }
+
+    private static Tile cjumpZeroTile(TileContext ctx, String name, OpType cmpOp, OpCode jcc,
+        int tileCost, boolean zeroOnLeft) {
         Pattern cond = zeroOnLeft
             ? new Pattern.MatchBinOp(cmpOp,
-                new Pattern.MatchConstWhere(Tiles::isZero, "zero"),
-                new Pattern.Any())
+            new Pattern.MatchConstWhere(Tiles::isZero, "zero"),
+            new Pattern.Any())
             : new Pattern.MatchBinOp(cmpOp,
                 new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::isZero, "zero"));
         return new Tile(name,
             new Pattern.MatchCJump(cond),
-            _n -> 0,
+            _n -> tileCost,
             (node, holes) -> {
                 var cj = (IRCJump) node;
                 var instrs = new ArrayList<Instruction>();
@@ -1013,20 +1246,40 @@ public final class Tiles {
 
     // ─── Day 2: CJump-with-immediate tiles (fused CMP imm + Jcc) ──────
 
-    public static Tile cjumpEqImm(TileContext ctx)  { return cjumpImmTile(ctx, OpType.EQ, OpCode.JE); }
-    public static Tile cjumpNeqImm(TileContext ctx) { return cjumpImmTile(ctx, OpType.NEQ, OpCode.JNE); }
-    public static Tile cjumpLtImm(TileContext ctx)  { return cjumpImmTile(ctx, OpType.LT, OpCode.JL); }
-    public static Tile cjumpGtImm(TileContext ctx)  { return cjumpImmTile(ctx, OpType.GT, OpCode.JG); }
-    public static Tile cjumpLeqImm(TileContext ctx) { return cjumpImmTile(ctx, OpType.LEQ, OpCode.JLE); }
-    public static Tile cjumpGeqImm(TileContext ctx) { return cjumpImmTile(ctx, OpType.GEQ, OpCode.JGE); }
-    public static Tile cjumpUltImm(TileContext ctx) { return cjumpImmTile(ctx, OpType.ULT, OpCode.JB); }
+    public static Tile cjumpEqImm(TileContext ctx) {
+        return cjumpImmTile(ctx, OpType.EQ,  OpCode.JE,  TP_CMP + TP_JE);
+    }
 
-    private static Tile cjumpImmTile(TileContext ctx, OpType cmpOp, OpCode jcc) {
+    public static Tile cjumpNeqImm(TileContext ctx) {
+        return cjumpImmTile(ctx, OpType.NEQ, OpCode.JNE, TP_CMP + TP_JNE);
+    }
+
+    public static Tile cjumpLtImm(TileContext ctx) {
+        return cjumpImmTile(ctx, OpType.LT,  OpCode.JL,  TP_CMP + TP_JL);
+    }
+
+    public static Tile cjumpGtImm(TileContext ctx) {
+        return cjumpImmTile(ctx, OpType.GT,  OpCode.JG,  TP_CMP + TP_JG);
+    }
+
+    public static Tile cjumpLeqImm(TileContext ctx) {
+        return cjumpImmTile(ctx, OpType.LEQ, OpCode.JLE, TP_CMP + TP_JLE);
+    }
+
+    public static Tile cjumpGeqImm(TileContext ctx) {
+        return cjumpImmTile(ctx, OpType.GEQ, OpCode.JGE, TP_CMP + TP_JGE);
+    }
+
+    public static Tile cjumpUltImm(TileContext ctx) {
+        return cjumpImmTile(ctx, OpType.ULT, OpCode.JB,  TP_CMP + TP_JB);
+    }
+
+    private static Tile cjumpImmTile(TileContext ctx, OpType cmpOp, OpCode jcc, int tileCost) {
         return new Tile("cjump_" + cmpOp.name().toLowerCase() + "_imm",
             new Pattern.MatchCJump(new Pattern.MatchBinOp(cmpOp,
                 new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::isNonZeroI32, "nonzero i32"))),
-            _n -> 0,
+            _n -> tileCost,
             (node, holes) -> {
                 var cj = (IRCJump) node;
                 var cond = (IRBinOp) cj.cond();
@@ -1049,14 +1302,17 @@ public final class Tiles {
     public static Tile ltZero(TileContext ctx) {
         return cmpZeroTile(ctx, "ltZero", OpType.LT, OpCode.SETS, false);
     }
+
     /// GEQ(any, CONST(0)) → test a, a; setns al; movzx t, al
     public static Tile geqZero(TileContext ctx) {
         return cmpZeroTile(ctx, "geqZero", OpType.GEQ, OpCode.SETNS, false);
     }
+
     /// GT(CONST(0), any) → test a, a; sets al; movzx t, al (0 > x ↔ x < 0)
     public static Tile gtZeroLeft(TileContext ctx) {
         return cmpZeroTile(ctx, "gtZeroLeft", OpType.GT, OpCode.SETS, true);
     }
+
     /// LEQ(CONST(0), any) → test a, a; setns al; movzx t, al (0 ≤ x ↔ x ≥ 0)
     public static Tile leqZeroLeft(TileContext ctx) {
         return cmpZeroTile(ctx, "leqZeroLeft", OpType.LEQ, OpCode.SETNS, true);
@@ -1070,7 +1326,7 @@ public final class Tiles {
             new Pattern.MatchMove(
                 new Pattern.MatchMem(new Pattern.Any()),
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32")),
-            _n -> 2,
+            _n -> TP_MOV_MI,
             (node, holes) -> {
                 var move = (IRMove) node;
                 var imm = new Operand.Imm(move.source().constant());
@@ -1088,7 +1344,7 @@ public final class Tiles {
         return new Tile("inc",
             new Pattern.MatchBinOp(OpType.ADD, new Pattern.Any(),
                 new Pattern.MatchConstWhere(v -> v == 1, "one")),
-            _n -> 0,
+            _n -> TP_MOV_RR + TP_INC,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -1104,7 +1360,7 @@ public final class Tiles {
             new Pattern.MatchBinOp(OpType.ADD,
                 new Pattern.MatchConstWhere(v -> v == 1, "one"),
                 new Pattern.Any()),
-            _n -> 0,
+            _n -> TP_MOV_RR + TP_INC,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -1119,7 +1375,7 @@ public final class Tiles {
         return new Tile("dec",
             new Pattern.MatchBinOp(OpType.SUB, new Pattern.Any(),
                 new Pattern.MatchConstWhere(v -> v == 1, "one")),
-            _n -> 0,
+            _n -> TP_MOV_RR + TP_DEC,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -1135,7 +1391,7 @@ public final class Tiles {
             new Pattern.MatchBinOp(OpType.SUB,
                 new Pattern.MatchConstWhere(Tiles::isZero, "zero"),
                 new Pattern.Any()),
-            _n -> 0,
+            _n -> TP_MOV_RR + TP_NEG,
             (node, holes) -> {
                 var t = ctx.freshTemp();
                 var instrs = new ArrayList<Instruction>();
@@ -1154,7 +1410,7 @@ public final class Tiles {
         return new Tile("div_pow2",
             new Pattern.MatchBinOp(OpType.DIV, new Pattern.Any(),
                 new Pattern.MatchConstWhere(v -> v > 1 && isPowerOf2(v), "pow2")),
-            _n -> 1,
+            _n -> TP_MOV_RR + TP_MOV_RR + TP_SAR_I + TP_SHR_I + TP_ADD + TP_SAR_I,
             (node, holes) -> {
                 int k = log2(((IRBinOp) node).right().constant());
                 var t = ctx.freshTemp();
@@ -1191,7 +1447,7 @@ public final class Tiles {
             new Pattern.MatchMem(new Pattern.MatchBinOp(OpType.ADD,
                 new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"))),
-            _n -> 2,
+            _n -> TP_MOV_RM,
             (node, holes) -> {
                 long disp = ((IRBinOp) ((IRMem) node).expr()).right().constant();
                 var t = ctx.freshTemp();
@@ -1208,7 +1464,7 @@ public final class Tiles {
             new Pattern.MatchMem(new Pattern.MatchBinOp(OpType.ADD,
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"),
                 new Pattern.Any())),
-            _n -> 2,
+            _n -> TP_MOV_RM,
             (node, holes) -> {
                 long disp = ((IRBinOp) ((IRMem) node).expr()).left().constant();
                 var t = ctx.freshTemp();
@@ -1225,7 +1481,7 @@ public final class Tiles {
             new Pattern.MatchMem(new Pattern.MatchBinOp(OpType.SUB,
                 new Pattern.Any(),
                 new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"))),
-            _n -> 2,
+            _n -> TP_MOV_RM,
             (node, holes) -> {
                 long disp = -((IRBinOp) ((IRMem) node).expr()).right().constant();
                 var t = ctx.freshTemp();
@@ -1244,9 +1500,10 @@ public final class Tiles {
                     new Pattern.Any(),
                     new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"))),
                 new Pattern.Any()),
-            _n -> 2,
+            _n -> TP_MOV_MR,
             (node, holes) -> {
-                long disp = ((IRBinOp) ((IRMem) ((IRMove) node).target()).expr()).right().constant();
+                long disp = ((IRBinOp) ((IRMem) ((IRMove) node).target()).expr()).right()
+                    .constant();
                 var instrs = new ArrayList<Instruction>();
                 var base = ctx.ensureNonImmediate(holes.get(0), instrs);
                 var src = holes.get(1);
@@ -1266,9 +1523,10 @@ public final class Tiles {
                     new Pattern.Any(),
                     new Pattern.MatchConstWhere(Tiles::fitsI32, "i32"))),
                 new Pattern.Any()),
-            _n -> 2,
+            _n -> TP_MOV_MR,
             (node, holes) -> {
-                long disp = -((IRBinOp) ((IRMem) ((IRMove) node).target()).expr()).right().constant();
+                long disp = -((IRBinOp) ((IRMem) ((IRMove) node).target()).expr()).right()
+                    .constant();
                 var instrs = new ArrayList<Instruction>();
                 var base = ctx.ensureNonImmediate(holes.get(0), instrs);
                 var src = holes.get(1);
