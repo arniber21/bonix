@@ -1,9 +1,9 @@
 (COMPUNIT
  _bonix
  _I_init__bonix
- (DATA _g$1 (3 )
+ (DATA _Vg$1 (3 )
  )
- (DATA _h$0 (0 )
+ (DATA _Vh$0 (0 )
  )
  (DATA array_const0 (0 )
  )
@@ -14,7 +14,7 @@
   (1 1 )
  )
  (FUNC _I_init__bonix
-  (SEQ (MOVE (MEM (NAME _g$1 ) ) (CONST 3 ) ) (RETURN ) )
+  (SEQ (MOVE (MEM (NAME _Vg$1 ) ) (CONST 3 ) ) (RETURN ) )
  )
  (FUNC
   _If_ai
@@ -29,8 +29,8 @@
   _Imain_paai
   (SEQ
    (MOVE (TEMP a$2 ) (TEMP _ARG1 ) )
-   (MOVE (MEM (NAME _h$0 ) ) (CONST 1 ) )
-   (MOVE (MEM (NAME _g$1 ) ) (CONST 5 ) )
+   (MOVE (MEM (NAME _Vh$0 ) ) (CONST 1 ) )
+   (MOVE (MEM (NAME _Vg$1 ) ) (CONST 5 ) )
    (MOVE (TEMP t2 ) (NAME array_const0 ) )
    (MOVE (TEMP i$3 ) (ADD (TEMP t2 ) (CONST 8 ) ) )
    (MOVE (TEMP t3 ) (NAME array_const0 ) )

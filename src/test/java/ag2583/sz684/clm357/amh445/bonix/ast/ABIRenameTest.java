@@ -124,13 +124,13 @@ class ABIRenameTest {
         TypedProgram result = TypedASTRenamer.abiRename(prog, ctx);
         TypedGlobalVariableDeclaration rg =
             (TypedGlobalVariableDeclaration) result.definitions().getFirst();
-        assertThat(rg.name()).isEqualTo("_g$0");
+        assertThat(rg.name()).isEqualTo("_Vg$0");
 
         // Variable reference in function body should also be renamed
         TypedFunctionDefinition rf = (TypedFunctionDefinition) result.definitions().get(1);
         TypedReturnStatement ret = (TypedReturnStatement) rf.body().statements().getFirst();
         TypedVariableIdentifier retVar = (TypedVariableIdentifier) ret.values().getFirst();
-        assertThat(retVar.name()).isEqualTo("_g$0");
+        assertThat(retVar.name()).isEqualTo("_Vg$0");
     }
 
     @Test
@@ -154,7 +154,7 @@ class ABIRenameTest {
         TypedFunctionDefinition rf = (TypedFunctionDefinition) result.definitions().get(1);
         TypedAssignment ra = (TypedAssignment) rf.body().statements().getFirst();
         TypedIdentifierTarget rt = (TypedIdentifierTarget) ra.targets().getFirst();
-        assertThat(rt.name()).isEqualTo("_g$0");
+        assertThat(rt.name()).isEqualTo("_Vg$0");
     }
 
     @Test
