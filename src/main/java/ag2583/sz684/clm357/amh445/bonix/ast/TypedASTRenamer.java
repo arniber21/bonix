@@ -352,7 +352,7 @@ public final class TypedASTRenamer {
         //   imported module            → _moduleName_g$0
         Map<String, String> globalMap = new HashMap<>();
         for (String gn : globalNames) {
-            globalMap.put(gn, moduleName.isEmpty() ? "_" + gn : "_" + moduleName + "_" + gn);
+            globalMap.put(gn, moduleName.isEmpty() ? IRUtility.renameGlobalToABI(gn) : "_" + moduleName + "_" + gn);
         }
 
         List<TypedASTNode> renamed = program.defsAndStmts().stream()
