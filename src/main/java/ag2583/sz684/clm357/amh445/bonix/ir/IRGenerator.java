@@ -228,15 +228,18 @@ public final class IRGenerator {
                 )) {
                     yield translateMultiAssign(targets, name, args);
                 }
-                // Fallback: single assignment pairs
+                // Evaluate all RHS into temporaries first to avoid aliasing (e.g. x, y = y, x)
                 List<IRStmt> assigns = new ArrayList<>();
+                List<String> temps = new ArrayList<>();
+                for (TypedExpression v : values) {
+                    String t = freshTemp();
+                    temps.add(t);
+                    assigns.add(new IRMove(new IRTemp(t), translateExpr(v)));
+                }
                 for (int i = 0; i < targets.size(); i++) {
                     TypedAssignmentTarget t = targets.get(i);
-                    if (t instanceof TypedUnderscoreTarget) {
-                        assigns.add(new IRExp(translateExpr(values.get(i))));
-                    } else {
-                        assigns.add(new IRMove(translateTarget(t),
-                            translateExpr(values.get(i))));
+                    if (!(t instanceof TypedUnderscoreTarget)) {
+                        assigns.add(new IRMove(translateTarget(t), new IRTemp(temps.get(i))));
                     }
                 }
                 yield new IRSeq(assigns);
