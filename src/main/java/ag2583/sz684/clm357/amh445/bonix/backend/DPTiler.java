@@ -83,8 +83,9 @@ public final class DPTiler implements Tiler {
 
     /// Computes the optimal tiling for `expr` and memoizes it.
     private Maybe<TilingChoice> dpExpr(IRExpr expr) {
-        var cached = memo.get(expr);
-        if (cached != null) return cached;
+        var cached = Maybe.from(memo.get(expr));
+        if(cached instanceof Maybes.Some(var val))
+            return val;
 
         Maybe<TilingChoice> best = Maybe.none();
 

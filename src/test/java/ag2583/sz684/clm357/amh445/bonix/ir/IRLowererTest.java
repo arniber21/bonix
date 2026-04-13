@@ -165,9 +165,28 @@ public class IRLowererTest {
     // IRBinOp hoisting 
 
     @Test
-    void hoistsBinOpLeftOperandToTemp() {
-        // The left operand of BinOp is always saved to a fresh temp
+    void keepsPureLeftAtomInlineInLoweredBinOp() {
         IRStmt move = f.IRMove(f.IRTemp("x"), f.IRBinOp(OpType.ADD, f.IRConst(1), f.IRConst(2)));
+        List<IRStmt> stmts = lowerBody(move);
+        assertNoESeqOrSeq(stmts);
+        assertThat(stmts).hasSize(1);
+        assertThat(normalize(stmts.get(0).toSExp())).contains("(MOVE(TEMPx)(ADD(CONST1)(CONST2)))");
+    }
+
+    @Test
+    void canonicalizesCommutativeConstLeftToConstRightBeforeLowering() {
+        IRStmt move = f.IRMove(f.IRTemp("x"), f.IRBinOp(OpType.MUL, f.IRConst(3), f.IRTemp("n")));
+        List<IRStmt> stmts = lowerBody(move);
+        assertNoESeqOrSeq(stmts);
+        assertThat(stmts).hasSize(1);
+        assertThat(normalize(stmts.get(0).toSExp())).contains("(MOVE(TEMPx)(MUL(TEMPn)(CONST3)))");
+    }
+
+    @Test
+    void stillHoistsNonAtomicLeftOperandToTemp() {
+        IRStmt move = f.IRMove(
+            f.IRTemp("x"),
+            f.IRBinOp(OpType.ADD, f.IRMem(f.IRTemp("base")), f.IRConst(1)));
         List<IRStmt> stmts = lowerBody(move);
         assertNoESeqOrSeq(stmts);
         assertThat(stmts).hasSize(2);

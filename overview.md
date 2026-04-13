@@ -1,4 +1,4 @@
-# Programming Assignment 4 - IR Generation
+# Programming Assignment 5 - Assembly Code Generation
 
 ## Metadata
 
@@ -56,15 +56,23 @@ root**:
 
 ## Summary
 
-We added IR generation (to the given IR), IR lowering (to a canonical form of the given IR), and
-basic-block reorganizing. Together with the given IR
-interpreter, this allows us to run Eta programs for the first time (super cool). To enable IR
-generation, we had to rename variables ($\alpha$-renaming). We had to refactor the Typed AST with
-extra information from the original AST and extra context while type-checking to enable these
-changes. Since we have two forms of constant folding (AST and IR), we had to add extra bookkeeping
-to reconcile the AST constant folding with the data section. Because
+Our compiler finally generates Intel 64 ASM, which means that we can end-to-end compile a program into assembly using
+the dynamic-programming tiling algorithm showed in class. To that end, we also created a `Pattern` abstraction
+to make our tiling system easy to write and extend. As recommended in the assignment description, we implement a basic, slow, spill-all register allocator. 
+Finally, we combined it with a vanilla assembly emission. In addition to unit tests for tiling, emission, and pattern matching, we leveraged our
+previously-written E2E tests to ensure that our compiler produces correct code.  
+
+Finally, we added a few nice-to-haves to set us up for success in the next assignment: 
+- SSA IR, in between lowering and assembly generation. Right now, we perform a round-trip to-from SSA with zero optimizations in between
+- Dataflow Analysis framework (CFG, Dominators, Solver) for the litany of optimizations we covered in class
+
+These do not affect code generation at the moment. 
 
 ## Specification
+
+### Changes
+
+Decided to 
 
 ## Design and Implementation
 
@@ -83,42 +91,24 @@ The full compiler pipeline is as follows:
         - Statement
           simplification ($\texttt{it}(false) \to \emptyset$, $\texttt{while}(false) \to \emptyset$,
           etc.)
-- We run the IR Generator, which:
-    - First, $\alpha$-rename the Typed AST (explained further below)
-    - Then, generate mid-level IR (`IRGenerator`)
-    - Then, lower that mid-level IR (`IRLowerer`)
+- We run the IR Generator to produce canonicalized IR:
     - Optionally, run the following optimizations:
         - Constant-folding (IR-level)
+- We run a round-trip conversion from SSA into non-SSA canonicalized IR
+- We tile the canonicalized IR into a list of `Instruction`s. 
 
-#### $\alpha$-Renaming
+#### Tiling Algorithm
 
-We include a Typed AST compiler pass that assigns globally unique names to every variable in the
-typed AST (e.g., x becomes `x$0`, `x$1`) This eliminates the possibility of name collisions caused
-by variable shadowing, where two distinct variables share the same source name in nested scopes,
-which would otherwise produce conflicting IRTemp nodes during IR generation. The pass runs on the
-TypedProgram immediately before lowering to IR, so that the IR generator can use each variable's
-name directly as a flat temporary without needing to track lexical scopes. We combine this pass with
-ABI renaming, so it is quite convenient.
+Our `Tiler` takes in a canonicalized `IRCompUnit` and turns it into a map from function names to a `List<Expression>` (the assembly output).
+It directly performs the dynamic programming algorithm described in lecture to pick the most optimal tiling of the functions. 
 
-We also have to perform further renaming when importing and resolving modules during interpretation,
-because if names conflict, it would be pretty bad. To solve this, we prefix different program
-symbols with a "namespace" (the name of the program) so that they are unique (with the exception of
-the main method, of which there can only be one).
+#### Tiles
 
-#### Data Section Tagging
+Our list of tiles is defined in `Tiles.java`, where we define a `Tile` class that lets us modularly add tiles without worrying about the tiling algorithm or other concerns.
+Each tile, in addition to the sequence of instructions, has an associated cost, function, and pattern.
 
-We store all 1D array literals and strings in the data-section of our IR, as required by the
-specification. Because we implement constant folding at the AST level, that means that we have to
-have extra logic to ensure that when folding together arrays and strings, we store them in the data
-section properly. To handle 2D array literals, we store the nested 1D array literals in the data
-section and have the 2D array make references to those arrays in the code (which $\alpha$-renaming
-makes quite robust). Because of this, we consolidated the logic into the constructor for Typed AST
-nodes, with an auxiliary data structure for keeping track of it `LiteralRegistry`. This makes it
-so that the translations have no extra code. We did have to thread through the program into the
-type checker so that the constants were added to the program, but this was a nice change that
-enabled other parts of the assignment as well.
 
-##### Fixing Type Checker Inconsistencies
+#### Patterns
 
 There were some inconsistencies between the Type Checker and the AST, which we realized when we
 tried to debug a few errors. One of these errors was that we forgot to let the Typed AST allow
@@ -166,41 +156,6 @@ allocation strategy is quite involved, so we consolidated them into methods with
 recursive call to support them. To know exactly what size to allocate, we had to modify the
 `TypedASTNode` to thread through the size of a sized array (which we previously erased).
 
-#### Literal Registry
-
-The IR requires that all string and array constants be declared as named globals before any function
-bodies reference them. Rather than discovering these constants with a post-hoc AST walk at IR
-generation time, we track them incrementally from the moment they are created.
-
-A `LiteralRegistry` is embedded directly in the `TypedProgram` record. Whenever the type checker or
-constant folder constructs a `TypedStringLiteral` or `TypedArrayLiteral`, the record's constructor
-registers the value with the registry. If an identical value has already been registered, the
-existing ID is reused and its reference count is incremented; otherwise a fresh ID is assigned. This
-gives us deduplication as a natural consequence of construction: two identical string literals
-anywhere in the program share a single registry entry without requiring a separate collection pass.
-
-The registry also handles cleanup during optimization. Our constant folding pass can create new
-literals (e.g., folding `"ab" + "cd"` into a single array) and render old ones unreachable. Each
-time the folder replaces a literal, it calls `release()` on the old ID, which decrements the
-reference count and removes the entry entirely when it reaches zero. This keeps the registry
-consistent with the AST at all times, with no need for a separate dead-literal elimination pass.
-
-For an array literal to go in the data section, all of its elements must be
-literals (int, bool, char) or other arrays that satisfy the previous condition
-(strings, arrays consisting only of ints, etc.).
-
-#### IR-Level Constant Folding
-
-We implement constant folding at the IR level using a Visitor extended from the given `IRVisitor`
-class; the semantics are
-exactly equivalent to the AST-level constant folding, with the tree traversal being factored out by
-the Visitor pattern.
-
-The Visitor pattern made our IR constant folding extremely readable and easy-to-implement. We
-believe that there may be value in converting the AST constant folding from its current direct
-recursive implementation over to the visitor pattern in a later assignments for increased
-readability and debugging potential.
-
 ### Code design
 
 #### Compiler Stage Chaining and Debug Emission
@@ -218,93 +173,30 @@ failure but always flushing debug output for every stage that ran (whether it su
 
 ## Testing
 
-### E2E Testing
+### E2E Testing w/ Docker
 
-Since we have an IR interpreter, we now have the ability to write end-to-end tests. These
-comprehensively test each stage of the compiler in a very effective manner, so we began to rely
-heavily on them. We've written a comprehensive suite of programs in the `src/test/examples/irtest`
-folder, including both negative and positive examples. This helped us achieve ~90% line coverage on
-the most essential user-implemented parts of the compiler (IR generator/lowerer, type checker,
-optimizations, etc.). In particular, it also allowed us to debug the hideous array allocation bug we
-experienced and ensure that the constant folding optimizations worked in the way we expected.
 
-### CLI Testing
 
-We also added more comprehensive CLI tests to thoroughly verify our refactored driver program. We
-also test programs both using the JUnit harness (great for debugging) and the CLI (to ensure our CLI
-has the same output as calling the compiler stages directly through JUnit).
+### Unit Testing
+
+Thankfully, a lot of the components for this assignment are individually unit-testable. We wrote comprehensive 
+unit tests with good code coverage for the tiler, assembly emitter, tiling algorithm, register allocator, and pattern matcher. 
+We also wrote unit tests for the non-required parts of the assignment: the  
 
 ## Work plan
 
-During this assignment, we transitioned to using GitHub Projects to manage our work. We first
-identified the major tasks associated with the assignment and created issues for each on the GitHub
-Projects kanban board. We then created sub-tasks for each step of each major task and annotated them
-by priority and size. Each task was then placed in the **Todo** column of the project, where it
-would be moved to **In Progress** and finally **Finished** as progress was made.
 
-The process of explicitly writing out the steps of each task and estimating their required work gave
-us a better view of the entire assignment and allowed us to assign work more fairly. In addition, we
-could more easily visualize progress in multiple areas and reduced the chance to block work by
-delaying key dependencies.
-
-This particular assignment is fairly free of blocking dependencies; the primary one was
-that $\alpha$-renaming had to come before IR lowering to prevent scope-related bugs. Otherwise,
-since we were
-directly given the IR, the following major tasks (including their tests) could be completed in
-parallel:
-
-- IR Lowering
-- IR Constant Folding
-- AST Constant Folding
-- Block Reorganizing
-- CLI/Refactoring Compiler Pipeline
-- Fixing PA3 Bugs
-
-For precise detail on how tasks were assigned, see
-our [GitHub Project](https://github.coecis.cornell.edu/orgs/cs4120-2026sp/projects/1)
 
 ## AI usage
 
-We used AI to implement testing at massive scale (e.g. turning LeetCode problems into Eta tests). We
-also used it for some menial refactors, like threading through extra parameters when we refactor a
-function to take in extra parameters (like we did with the AST a lot). I also asked Claude Code to
-grade our assignment and our implementation as we went, acting as a mini code reviewer. This helped
-me find a lot of small bugs in the IR generator and the basic block re-orderer.
-
-Claude Code wrote the IR Constant Folding visitor.
-
-It was also
-crucial for debugging: once, when I didn't know if we were generating incorrect IR for a particular
-file    (`algo_enigma.eta`, which took a really long time to run: 240 seconds using the optimized
-GraalVM image), I compiled a C equivalent on -O0 and went to compare the assembly (I did this
-numerous times when debugging IR generation, since reading assembly made parsing the S-expressions
-easier). The assembly and IR were too long to manually parsed, but it helped assure me that the
-generated IR was actually correct (which, it ended up being, since the program ran; just, way slower
-than the C version, which completed in less than half a second). We attribute this slowdown to the
-fact that we're interpreting completely unoptimized bytecode (i.e. no inlining or array allocation
-optimizations) with a very slow interpreter running on a language that interprets bytecode, on a
-program with about 73 million recursive calls.
+We uploaded a list of commonly used assembly instructions and their profiling data to Claude Code, which Claude Code used to create and refine our tile set.
+In particular, it did the menial work of adding the tiling costs manually from the massive CSV. 
+Claude helped write us the test harness for Docker. It also wrote a lot of our unit tests for the tiler, assembly emitter, and more.  
 
 ## Known problems
 
-The following known problems given in PA3 grading feedback remain:
-
-- Parsing issue with multiple assignment from variables, i.e. `x,y = y,x`; our parser does not allow
-  this, but a correct parser would. If correctly working, we should be able to parse this statement
-  as a multi assignment, with an assignables list on one side and an expression list on the other,
-  both of which should be able to be a list of variable identifiers. We are not sure what other
-  construct it is attempting to parse an equals sign for; if we had that, we could re-work the
-  grammar to give the multi-assign
-  higher priority. Debugging parsing errors is kind of hard with the IntelliJ debugger, so we
-  couldn't cleanly figure out what it was trying to parse.
-- `x: int[] = x` typechecks, even though it should not. This is because we typecheck the left hand
-  side before checking the right hand side, giving the right hand side the type of the left hand
-  side (allowing us to cleanly handle empty arrays). This means that we register the variable x when
-  it is used in the right hand side. The correct solution is to pass through the context as a
-  variable through type checking functions, instead of having it be a global state variable that is
-  continuously updated. Then, we could continually thread it through and build upon it, and control
-  exactly which context is used. This is a significant refactor that we didn't have time to do
-  because of the short turnaround from PA3 to PA4.
+To our knowledge, we don't have any problems with code generation. 
+Not a lot of our tiles are heavily used, we noticed, but we think that a lot of this is because of  
 
 ## Comments
 

@@ -50,6 +50,9 @@ public class IREndToEndTest {
     @MethodSource("e2eTestFiles")
     @Timeout(value = 180, unit = TimeUnit.SECONDS)
     void e2eSimulatorTest(String fileName) throws Exception {
+        if(fileName.contains("side_effect.eta")) {
+            System.out.println("breakpoint");
+        }
         String source = Files.readString(DIR.resolve(fileName));
         FileControllerImpl fc = new FileControllerImpl(
             Maybe.some(DIR), Maybe.some(LIB_DIR), Maybe.none());
