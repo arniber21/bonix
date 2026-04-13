@@ -33,6 +33,7 @@ graalvmNative {
             resources.autodetect()
         }
     }
+    toolchainDetection.set(false)
 }
 
 // Configuration for JFlex and CUP tools
