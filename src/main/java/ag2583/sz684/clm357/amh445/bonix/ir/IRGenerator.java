@@ -474,20 +474,44 @@ public final class IRGenerator {
     }
 
     private IRExpr allocSizedArray(Type type) {
-        if (!(type instanceof Type.ArrayType(Type baseType, var size)))
-            return new IRConst(0);
-        if (!(size instanceof Maybes.Some<TypedExpression>(var sizeExpr)))
-            return new IRConst(0);
+        // Collect all sized dimension expressions in order (outermost first)
+        List<TypedExpression> sizeExprs = new ArrayList<>();
+        Type cur = type;
+        while (cur instanceof Type.ArrayType(Type base, var sz)) {
+            if (sz instanceof Maybes.Some<TypedExpression>(var sizeExpr)) {
+                sizeExprs.add(sizeExpr);
+                cur = base;
+            } else {
+                break;
+            }
+        }
 
-        String tSize = freshTemp();
+        if (sizeExprs.isEmpty()) return new IRConst(0);
+
+        // Evaluate ALL size expressions exactly once, before any allocation loop
+        List<IRStmt> allStmts = new ArrayList<>();
+        List<String> sizeTemps = new ArrayList<>();
+        for (TypedExpression expr : sizeExprs) {
+            String t = freshTemp();
+            allStmts.add(new IRMove(new IRTemp(t), translateExpr(expr)));
+            sizeTemps.add(t);
+        }
+
+        // Build nested allocation loops using the pre-computed size temps
+        String tResult = buildNestedAlloc(sizeTemps, 0, allStmts);
+
+        return new IRESeq(new IRSeq(allStmts), new IRTemp(tResult));
+    }
+
+    /// Appends IR statements for allocating a nested array at `level` to `stmts`.
+    /// All dimension sizes are already in `sizeTemps` (pre-evaluated).
+    /// Returns the temp holding the newly allocated array.
+    private String buildNestedAlloc(List<String> sizeTemps, int level, List<IRStmt> stmts) {
+        String tSize = sizeTemps.get(level);
         String tArr = freshTemp();
-        List<IRStmt> stmts = new ArrayList<>();
-
-        stmts.add(new IRMove(new IRTemp(tSize), translateExpr(sizeExpr)));
         stmts.add(new IRMove(new IRTemp(tArr), allocArray(new IRTemp(tSize))));
 
-        if (baseType instanceof Type.ArrayType(Type _, var innerSize)
-            && innerSize instanceof Maybes.Some<?>) {
+        if (level + 1 < sizeTemps.size()) {
             String tI = freshTemp();
             String lHead = freshLabel();
             String lBody = freshLabel();
@@ -499,17 +523,21 @@ public final class IRGenerator {
                 new IRBinOp(OpType.LT, new IRTemp(tI), new IRTemp(tSize)),
                 lBody, lEnd));
             stmts.add(new IRLabel(lBody));
+            // Recursively emit inner allocation into the same flat statement list;
+            // these statements appear between lBody and the loop-back, i.e. inside
+            // the loop body.
+            String tInner = buildNestedAlloc(sizeTemps, level + 1, stmts);
             stmts.add(new IRMove(
                 new IRMem(new IRBinOp(OpType.ADD, new IRTemp(tArr),
                     new IRBinOp(OpType.MUL, new IRTemp(tI), new IRConst(8)))),
-                allocSizedArray(baseType)));
+                new IRTemp(tInner)));
             stmts.add(new IRMove(new IRTemp(tI),
                 new IRBinOp(OpType.ADD, new IRTemp(tI), new IRConst(1))));
             stmts.add(new IRJump(new IRName(lHead)));
             stmts.add(new IRLabel(lEnd));
         }
 
-        return new IRESeq(new IRSeq(stmts), new IRTemp(tArr));
+        return tArr;
     }
 
     private IRExpr translateArrayConcat(TypedExpression left, TypedExpression right) {

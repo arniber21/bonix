@@ -418,7 +418,13 @@ public final class TypedASTRenamer {
             case TypedVariableDeclaration(
                 List<TypedVariableDeclarator> decls, var init, Type resultType,
                 int line, int column
-            ) -> new TypedVariableDeclaration(decls,
+            ) -> new TypedVariableDeclaration(
+                decls.stream()
+                    .map(d -> new TypedVariableDeclarator(
+                        d.name(),
+                        abiRenameType(d.type(), fnMap, globalMap, ctx),
+                        d.line(), d.column()))
+                    .toList(),
                 init.then(e -> abiRenameExpr(e, fnMap, globalMap, ctx)),
                 resultType, line, column);
             case TypedAssignment(
@@ -470,6 +476,16 @@ public final class TypedASTRenamer {
                 resultType, line, column);
             case TypedBreakStatement _ -> stmt;
         };
+    }
+
+    private static Type abiRenameType(Type type, Map<String, String> fnMap,
+        Map<String, String> globalMap, TypingContext ctx) {
+        if (type instanceof Type.ArrayType(Type baseType, var size)) {
+            Type renamedBase = abiRenameType(baseType, fnMap, globalMap, ctx);
+            var renamedSize = size.then(s -> abiRenameExpr(s, fnMap, globalMap, ctx));
+            return new Type.ArrayType(renamedBase, renamedSize);
+        }
+        return type;
     }
 
     private static TypedExpression abiRenameExpr(TypedExpression expr,
