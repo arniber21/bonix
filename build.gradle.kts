@@ -31,9 +31,9 @@ graalvmNative {
             buildArgs.add("-O3")
             buildArgs.add("--pgo=${layout.projectDirectory.file("default.iprof").asFile.absolutePath}")
             resources.autodetect()
+            toolchainDetection.set(false)
         }
     }
-    toolchainDetection.set(false)
 }
 
 // Configuration for JFlex and CUP tools
