@@ -31,12 +31,16 @@ public final class DPTiler implements Tiler {
 
     private final TileContext ctx = new TileContext();
     private final List<Tile> tiles = Tiles.all(ctx);
+    private final List<Tile> seqTiles = tiles.stream()
+        .filter(tile -> tile.pattern() instanceof Pattern.MatchSeq)
+        .toList();
 
     /// Memoized optimal tiling for each expression node.
     /// `Maybe.none()` means "tried all tiles, none matched."
     private final Map<IRExpr, Maybe<TilingChoice>> memo = new HashMap<>();
 
     private record TilingChoice(Tile tile, List<IRExpr> holes, int totalCost) {}
+    private record SeqChoice(Tile tile, IRSeq seq, List<IRExpr> holes, int consumed, int totalCost) {}
 
     @Override
     public Map<String, List<Instruction>> tile(IRCompUnit compUnit) {
@@ -83,8 +87,9 @@ public final class DPTiler implements Tiler {
 
     /// Computes the optimal tiling for `expr` and memoizes it.
     private Maybe<TilingChoice> dpExpr(IRExpr expr) {
-        var cached = memo.get(expr);
-        if (cached != null) return cached;
+        var cached = Maybe.from(memo.get(expr));
+        if(cached instanceof Maybes.Some(var val))
+            return val;
 
         Maybe<TilingChoice> best = Maybe.none();
 
@@ -148,9 +153,7 @@ public final class DPTiler implements Tiler {
 
     private void tileStmt(IRStmt stmt, List<Instruction> instrs) {
         switch (stmt) {
-            case IRSeq seq -> {
-                for (IRStmt s : seq.stmts()) tileStmt(s, instrs);
-            }
+            case IRSeq seq -> tileSeq(seq.stmts(), instrs);
             case IRMove move when move.target() instanceof IRMem mem -> tileMoveToMem(mem, move.source(), instrs);
             case IRCallStmt call -> tileCallStmt(call, instrs);
             case IRReturn ret -> tileReturn(ret, instrs);
@@ -159,6 +162,58 @@ public final class DPTiler implements Tiler {
                 instrs.addAll(result.instructions());
             }
         }
+    }
+
+    private void tileSeq(List<IRStmt> stmts, List<Instruction> instrs) {
+        int i = 0;
+        while (i < stmts.size()) {
+            var choice = bestSeqChoice(stmts, i);
+            if (choice.isPresent()) {
+                var match = choice.orElseThrow(IllegalStateException::new);
+                instrs.addAll(emitWithTile(match.tile(), match.seq(), match.holes()).instructions());
+                i += match.consumed();
+                continue;
+            }
+            tileStmt(stmts.get(i), instrs);
+            i++;
+        }
+    }
+
+    private Maybe<SeqChoice> bestSeqChoice(List<IRStmt> stmts, int start) {
+        Maybe<SeqChoice> best = Maybe.none();
+
+        for (Tile tile : seqTiles) {
+            var pattern = (Pattern.MatchSeq) tile.pattern();
+            int len = pattern.stmts().size();
+            if (start + len > stmts.size()) continue;
+
+            var seq = new IRSeq(stmts.subList(start, start + len));
+            var match = Pattern.match(tile.pattern(), seq);
+            if (!(match instanceof Maybes.Some<List<IRExpr>>(var holes))) continue;
+
+            int totalCost = tile.cost().applyAsInt(seq);
+            boolean valid = true;
+            for (IRExpr hole : holes) {
+                if (dpExpr(hole) instanceof Maybes.Some<TilingChoice>(var holeTiling)) {
+                    totalCost += holeTiling.totalCost;
+                } else {
+                    valid = false;
+                    break;
+                }
+            }
+            if (!valid) continue;
+
+            int finalCost = totalCost;
+            boolean better = switch (best) {
+                case Maybes.Some<SeqChoice>(var prev) -> finalCost < prev.totalCost();
+                case Maybes.None<SeqChoice> _ -> true;
+            };
+            if (better) {
+                best = Maybe.some(new SeqChoice(tile, seq, holes, len, finalCost));
+            }
+        }
+
+        return best;
     }
 
     private Pattern.TileResult tileMemLoad(IRMem mem) {

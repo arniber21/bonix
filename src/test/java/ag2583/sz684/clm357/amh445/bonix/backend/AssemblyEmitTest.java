@@ -3,6 +3,9 @@ package ag2583.sz684.clm357.amh445.bonix.backend;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline;
+import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.Stage;
+import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.StageListener;
+import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.StageResult;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRCompUnit;
 import ag2583.sz684.clm357.amh445.bonix.types.TypeChecker;
 import ag2583.sz684.clm357.amh445.util.FileControllerImpl;
@@ -11,9 +14,7 @@ import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
@@ -22,7 +23,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/// Compiles IR test programs through the full backend pipeline (tile → regalloc → emit)
+/// Compiles IR test programs through CompilerPipeline codegen
 /// and writes Intel-syntax `.s` files to build/asm-output/ for manual inspection or assembly.
 public class AssemblyEmitTest {
 
@@ -48,32 +49,24 @@ public class AssemblyEmitTest {
         String source = Files.readString(DIR.resolve(fileName));
         FileControllerImpl fc = new FileControllerImpl(
             Maybe.some(DIR), Maybe.some(LIB_DIR), Maybe.none());
-        TypeChecker typeChecker = new TypeChecker(fc);
-
-        // Only compile — don't execute (some programs like algo_enigma are too slow to interpret)
-        IRCompUnit compUnit = new CompilerPipeline(typeChecker, fc, true).compile(source);
-
-        // Tile → RegAlloc
-        Tiler tiler = new TrivialTiler();
-        Map<String, List<Instruction>> tiled = tiler.tile(compUnit);
-
-        RegAlloc regAlloc = new SpillAllRegAlloc();
-        Map<String, RegAlloc.AllocResult> allocated = new LinkedHashMap<>();
-        for (var entry : tiled.entrySet()) {
-            allocated.put(entry.getKey(), regAlloc.allocate(entry.getValue()));
-        }
+        IRCompUnit compUnit = new CompilerPipeline(new TypeChecker(fc), fc, true).compile(source);
+        String asm = switch (new CompilerPipeline(new TypeChecker(fc), fc, true)
+            .compileStaged(source, Stage.CODEGEN, StageListener.NOOP)) {
+            case StageResult.Success<String> s -> s.value();
+            case StageResult.Failed<String> f -> throw f.error();
+            case StageResult.Skipped<String> _ ->
+                throw new IllegalStateException("unreachable: CODEGEN == CODEGEN");
+        };
 
         Files.createDirectories(OUTPUT_DIR);
         String baseName = fileName.replace(".eta", "");
 
-        // Emit Intel syntax
-        String asm = new AssemblyEmitter().emit(compUnit, allocated);
         Files.writeString(OUTPUT_DIR.resolve(baseName + ".s"), asm);
 
         // Sanity checks
         assertThat(asm).contains(".intel_syntax noprefix");
         assertThat(asm).contains(".text");
-        for (String funcName : tiled.keySet()) {
+        for (String funcName : compUnit.functions().keySet()) {
             assertThat(asm).contains(".globl " + funcName);
             assertThat(asm).contains(funcName + ":");
         }

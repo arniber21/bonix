@@ -135,6 +135,59 @@ class SpillAllRegAllocTest {
         assertThat(hasLea).isTrue();
     }
 
+    @Test
+    void tempSourceToPhysicalRegisterLoadsFromStackOnly() {
+        var insns = List.<Instruction>of(new Instruction.Mov(reg(X86Register.RDX), temp("x")));
+        var result = alloc.allocate(insns);
+
+        assertNoTemps(result);
+        assertThat(result.instructions()).containsExactly(
+            new Instruction.Mov(reg(X86Register.RAX),
+                new Operand.Mem(reg(X86Register.RBP), -8)),
+            new Instruction.Mov(reg(X86Register.RDX), reg(X86Register.RAX))
+        );
+    }
+
+    @Test
+    void storeToMemoryWithLargeImmediateUsesScratchForAddressAndValue() {
+        var insns = List.<Instruction>of(
+            new Instruction.Mov(new Operand.Mem(temp("addr")), imm(Long.MAX_VALUE)));
+        var result = alloc.allocate(insns);
+
+        assertNoTemps(result);
+        assertThat(result.instructions()).containsExactly(
+            new Instruction.Mov(reg(X86Register.R10),
+                new Operand.Mem(reg(X86Register.RBP), -8)),
+            new Instruction.Mov(reg(X86Register.RAX), imm(Long.MAX_VALUE)),
+            new Instruction.Mov(new Operand.Mem(reg(X86Register.R10)), reg(X86Register.RAX))
+        );
+    }
+
+    @Test
+    void jumpThroughMemoryOperandLoadsBaseAndIndexTemps() {
+        var target = new Operand.Mem(
+            ag2583.sz684.clm357.amh445.util.maybe.Maybe.some(temp("base")),
+            ag2583.sz684.clm357.amh445.util.maybe.Maybe.some(temp("idx")),
+            Operand.Scale.X4, 8);
+        var insns = List.<Instruction>of(new Instruction.Jump(OpCode.JMP, target, List.of("L1")));
+        var result = alloc.allocate(insns);
+
+        assertNoTemps(result);
+        assertThat(result.instructions()).containsExactly(
+            new Instruction.Mov(reg(X86Register.RAX),
+                new Operand.Mem(reg(X86Register.RBP), -8)),
+            new Instruction.Mov(reg(X86Register.R11),
+                new Operand.Mem(reg(X86Register.RBP), -16)),
+            new Instruction.Jump(
+                OpCode.JMP,
+                new Operand.Mem(
+                    ag2583.sz684.clm357.amh445.util.maybe.Maybe.some(reg(X86Register.RAX)),
+                    ag2583.sz684.clm357.amh445.util.maybe.Maybe.some(reg(X86Register.R11)),
+                    Operand.Scale.X4, 8),
+                List.of("L1"))
+        );
+    }
+
     private static void assertNoTemps(RegAlloc.AllocResult result) {
         for (Instruction insn : result.instructions()) {
             switch (insn) {

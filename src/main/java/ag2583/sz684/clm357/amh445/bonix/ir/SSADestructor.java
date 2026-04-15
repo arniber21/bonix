@@ -74,7 +74,7 @@ public final class SSADestructor {
             block.terminal().thenDo(result::add);
         }
 
-        return List.copyOf(result);
+        return result.stream().map(this::deVersionStmt).toList();
     }
 
     /// Sequentialize parallel copies, breaking cycles with fresh temps.
@@ -82,61 +82,81 @@ public final class SSADestructor {
     /// Given a parallel copy set `{(d1, s1), (d2, s2), ...}`, produces a
     /// sequential list of moves with the same semantics.
     private List<IRStmt> sequentializeCopies(List<Copy> copies) {
-        if (copies.isEmpty()) return List.of();
-        if (copies.size() == 1) {
-            Copy c = copies.get(0);
-            if (c.dest.equals(c.src)) return List.of();
-            return List.of(f.IRMove(f.IRTemp(c.dest), f.IRTemp(c.src)));
-        }
-
-        Map<String, String> destToSrc = new LinkedHashMap<>();
-        for (Copy c : copies) destToSrc.put(c.dest, c.src);
-
-        var result = new ArrayList<IRStmt>();
-        var emitted = new LinkedHashSet<String>();
-
-        // Emit non-cycle copies in topological order
-        boolean progress = true;
-        while (progress) {
-            progress = false;
-            for (Copy c : copies) {
-                if (emitted.contains(c.dest)) continue;
-                if (c.dest.equals(c.src)) { emitted.add(c.dest); progress = true; continue; }
-                // Safe to emit if no un-emitted copy reads from c.dest
-                boolean safe = copies.stream()
-                    .noneMatch(other -> !other.dest.equals(c.dest) && other.src.equals(c.dest) && !emitted.contains(other.dest));
-                if (safe) {
-                    result.add(f.IRMove(f.IRTemp(c.dest), f.IRTemp(c.src)));
-                    emitted.add(c.dest);
-                    progress = true;
-                }
+        var pending = new ArrayList<Copy>();
+        for (Copy copy : copies) {
+            if (!copy.dest.equals(copy.src)) {
+                pending.add(copy);
             }
         }
+        if (pending.isEmpty()) return List.of();
 
-        // Remaining copies form cycles — break each with a fresh temp
-        for (Copy c : copies) {
-            if (emitted.contains(c.dest)) continue;
+        var result = new ArrayList<IRStmt>();
 
-            String tmp = freshTemp();
-            result.add(f.IRMove(f.IRTemp(tmp), f.IRTemp(c.src)));
-            result.add(f.IRMove(f.IRTemp(c.dest), f.IRTemp(c.src)));
-            emitted.add(c.dest);
-
-            // Walk the cycle
-            String cursor = c.src;
-            while (!emitted.contains(cursor) && destToSrc.containsKey(cursor)) {
-                String cursorSrc = destToSrc.get(cursor);
-                if (cursorSrc.equals(c.src)) {
-                    result.add(f.IRMove(f.IRTemp(cursor), f.IRTemp(tmp)));
-                } else {
-                    result.add(f.IRMove(f.IRTemp(cursor), f.IRTemp(cursorSrc)));
+        while (!pending.isEmpty()) {
+            boolean progress = false;
+            for (int i = 0; i < pending.size(); i++) {
+                Copy copy = pending.get(i);
+                boolean safe = pending.stream().noneMatch(other -> other.src.equals(copy.dest));
+                if (safe) {
+                    result.add(f.IRMove(f.IRTemp(copy.dest), f.IRTemp(copy.src)));
+                    pending.remove(i);
+                    progress = true;
+                    break;
                 }
-                emitted.add(cursor);
-                cursor = cursorSrc;
+            }
+            if (progress) continue;
+
+            Copy cycleStart = pending.getFirst();
+            String tmp = freshTemp();
+            result.add(f.IRMove(f.IRTemp(tmp), f.IRTemp(cycleStart.dest)));
+            for (int i = 0; i < pending.size(); i++) {
+                Copy copy = pending.get(i);
+                if (copy.src.equals(cycleStart.dest)) {
+                    pending.set(i, new Copy(copy.dest, tmp));
+                }
             }
         }
 
         return List.copyOf(result);
+    }
+
+    private IRStmt deVersionStmt(IRStmt stmt) {
+        return switch (stmt) {
+            case IRMove(var target, var source) -> f.IRMove(deVersionExpr(target), deVersionExpr(source));
+            case IRCJump(var cond, var trueLabel, var falseLabel) ->
+                f.IRCJump(deVersionExpr(cond), trueLabel, falseLabel);
+            case IRJump(var target) -> f.IRJump(deVersionExpr(target));
+            case IRReturn(var rets) -> f.IRReturn(rets.stream().map(this::deVersionExpr).toList());
+            case IRCallStmt(var target, var nReturns, var args) ->
+                f.IRCallStmt(deVersionExpr(target), nReturns, args.stream().map(this::deVersionExpr).toList());
+            case IRExp(var expr) -> f.IRExp(deVersionExpr(expr));
+            case IRLabel _, IRPhi _ -> stmt;
+            case IRSeq _ -> throw new IllegalStateException("IRSeq in lowered IR");
+        };
+    }
+
+    private IRExpr deVersionExpr(IRExpr expr) {
+        return switch (expr) {
+            case IRTemp(var name) -> f.IRTemp(stripVersion(name));
+            case IRBinOp(var op, var left, var right) ->
+                f.IRBinOp(op, deVersionExpr(left), deVersionExpr(right));
+            case IRMem(var inner, var memType) -> new IRMem(deVersionExpr(inner), memType);
+            case IRCall(var target, var args) ->
+                f.IRCall(deVersionExpr(target), args.stream().map(this::deVersionExpr).toList());
+            case IRESeq _ -> throw new IllegalStateException("IRESeq in lowered IR");
+            case IRConst _, IRName _ -> expr;
+        };
+    }
+
+    private String stripVersion(String name) {
+        int marker = name.lastIndexOf("_v");
+        if (marker < 0 || marker + 2 >= name.length()) return name;
+        for (int i = marker + 2; i < name.length(); i++) {
+            if (!Character.isDigit(name.charAt(i))) {
+                return name;
+            }
+        }
+        return name.substring(0, marker);
     }
 
     private record PhiInfo(String dest, Map<String, String> sources) {}

@@ -6,8 +6,11 @@ import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.*;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.LongPredicate;
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 /// Tree patterns for optimal instruction selection via bottom-up DP tiling.
@@ -24,10 +27,13 @@ public sealed interface Pattern permits
         Pattern.MatchConst,
         Pattern.MatchConstWhere,
         Pattern.MatchTemp,
+        Pattern.MatchTempBind,
+        Pattern.MatchTempRef,
         Pattern.MatchName,
         Pattern.MatchBinOp,
         Pattern.MatchMem,
         Pattern.MatchMove,
+        Pattern.MatchSeq,
         Pattern.MatchCJump,
         Pattern.MatchJump,
         Pattern.MatchCallStmt,
@@ -50,6 +56,12 @@ public sealed interface Pattern permits
     /// Matches any `TEMP(name)`.
     record MatchTemp() implements Pattern {}
 
+    /// Matches `TEMP(name)` and binds the name to `key`.
+    record MatchTempBind(String key, Predicate<String> predicate, String description) implements Pattern {}
+
+    /// Matches `TEMP(name)` iff `name` equals the temp previously bound to `key`.
+    record MatchTempRef(String key) implements Pattern {}
+
     /// Matches any `NAME(label)`.
     record MatchName() implements Pattern {}
 
@@ -61,6 +73,13 @@ public sealed interface Pattern permits
 
     /// Matches `MOVE(target, source)`.
     record MatchMove(Pattern target, Pattern source) implements Pattern {}
+
+    /// Matches `SEQ(stmt_1, ..., stmt_n)` with the given child statement patterns.
+    record MatchSeq(List<Pattern> stmts) implements Pattern {
+        public MatchSeq {
+            stmts = List.copyOf(stmts);
+        }
+    }
 
     /// Matches `CJUMP(cond, trueLabel, falseLabel)`.
     record MatchCJump(Pattern cond) implements Pattern {}
@@ -86,13 +105,14 @@ public sealed interface Pattern permits
     /// apply at each IR node.
     static Maybe<List<IRExpr>> match(Pattern pattern, IRNode node) {
         var holes = new ArrayList<IRExpr>();
-        if (matchRec(pattern, node, holes)) {
+        if (matchRec(pattern, node, holes, new HashMap<>())) {
             return Maybe.some(List.copyOf(holes));
         }
         return Maybe.none();
     }
 
-    private static boolean matchRec(Pattern pattern, IRNode node, List<IRExpr> holes) {
+    private static boolean matchRec(Pattern pattern, IRNode node, List<IRExpr> holes,
+        Map<String, String> tempBindings) {
         return switch (pattern) {
             case Any() -> {
                 if (node instanceof IRExpr e) {
@@ -105,27 +125,53 @@ public sealed interface Pattern permits
             case MatchConstWhere(var pred, var _desc) ->
                 node instanceof IRConst c && pred.test(c.value());
             case MatchTemp() -> node instanceof IRTemp;
+            case MatchTempBind(var key, var pred, var _desc) -> {
+                if (!(node instanceof IRTemp t) || !pred.test(t.name())) {
+                    yield false;
+                }
+                var existing = tempBindings.get(key);
+                if (existing == null) {
+                    tempBindings.put(key, t.name());
+                    yield true;
+                }
+                yield existing.equals(t.name());
+            }
+            case MatchTempRef(var key) ->
+                node instanceof IRTemp t && t.name().equals(tempBindings.get(key));
             case MatchName() -> node instanceof IRName;
             case MatchBinOp(var op, var left, var right) ->
                 node instanceof IRBinOp b && b.opType() == op
-                    && matchRec(left, b.left(), holes)
-                    && matchRec(right, b.right(), holes);
+                    && matchRec(left, b.left(), holes, tempBindings)
+                    && matchRec(right, b.right(), holes, tempBindings);
             case MatchMem(var addr) ->
-                node instanceof IRMem m && matchRec(addr, m.expr(), holes);
+                node instanceof IRMem m && matchRec(addr, m.expr(), holes, tempBindings);
             case MatchMove(var target, var source) ->
                 node instanceof IRMove m
-                    && matchRec(target, m.target(), holes)
-                    && matchRec(source, m.source(), holes);
+                    && matchRec(target, m.target(), holes, tempBindings)
+                    && matchRec(source, m.source(), holes, tempBindings);
+            case MatchSeq(var stmts) -> {
+                if (!(node instanceof IRSeq seq) || seq.stmts().size() != stmts.size()) {
+                    yield false;
+                }
+                boolean matched = true;
+                for (int i = 0; i < stmts.size(); i++) {
+                    if (!matchRec(stmts.get(i), seq.stmts().get(i), holes, tempBindings)) {
+                        matched = false;
+                        break;
+                    }
+                }
+                yield matched;
+            }
             case MatchCJump(var cond) ->
-                node instanceof IRCJump cj && matchRec(cond, cj.cond(), holes);
+                node instanceof IRCJump cj && matchRec(cond, cj.cond(), holes, tempBindings);
             case MatchJump(var target) ->
-                node instanceof IRJump j && matchRec(target, j.target(), holes);
+                node instanceof IRJump j && matchRec(target, j.target(), holes, tempBindings);
             case MatchCallStmt(var target) ->
-                node instanceof IRCallStmt c && matchRec(target, c.target(), holes);
+                node instanceof IRCallStmt c && matchRec(target, c.target(), holes, tempBindings);
             case MatchReturn() -> node instanceof IRReturn;
             case MatchLabel() -> node instanceof IRLabel;
             case MatchExp(var expr) ->
-                node instanceof IRExp e && matchRec(expr, e.expr(), holes);
+                node instanceof IRExp e && matchRec(expr, e.expr(), holes, tempBindings);
         };
     }
 
