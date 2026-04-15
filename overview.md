@@ -69,6 +69,7 @@ These do not affect code generation at the moment.
   will use static layouts.
 - We are not considering strength reduction tiles as optimizations, per Prof.
   Myers
+- a[f()] = g() evaluates f() first, then g()
 
 ### Previous Assignment Bugs
 
@@ -156,7 +157,7 @@ tiler.
 #### ABI / Calling Convention
 
 We conform to the System V ABI and calling convention, which primarily
-concerns function invocation. We target Linux. 
+concerns function invocation. We target Linux.
 
 Function-call lowering is handled in the tiler. The first six logical arguments
 are moved into `rdi`, `rsi`, `rdx`, `rcx`, `r8`, and `r9`, and any remaining
@@ -207,7 +208,7 @@ that the final instruction stream contains only legal x86-64 operands.
 This allocator is intentionally inefficient, but it is straightforward to reason
 about: every compiler temporary has a stable home on the stack, and scratch
 registers are used only transiently while executing one rewritten instruction at
-a time. Unfortunately, it makes the generated assembly ridiculously unreadable. 
+a time. Unfortunately, it makes the generated assembly ridiculously unreadable.
 
 #### Assembly Emitter
 
@@ -274,8 +275,8 @@ We approached the assignment in parallel around the main PA5 subsystems and then
 iterated once they were integrated:
 
 - First, we got end-to-end assembly emission working at all by connecting
-  tiling, register allocation, and final emission inside the compiler 
-  pipeline. We used a basic tiler before implementing a DP tiler. 
+  tiling, register allocation, and final emission inside the compiler
+  pipeline. We used a basic tiler before implementing a DP tiler.
 - In parallel, we built out the tile catalogue and the pattern abstraction so
   that new instruction-selection cases could be added modularly.
 - Once the backend could emit runnable programs, we strengthened the spill-all
