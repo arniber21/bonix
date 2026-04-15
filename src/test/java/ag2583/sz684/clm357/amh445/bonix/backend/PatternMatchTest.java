@@ -134,6 +134,72 @@ class PatternMatchTest {
         assertThat(unwrap(result)).containsExactly(new IRConst(7));
     }
 
+    @Test
+    void matchSeqAcceptsBoundSwapPattern() {
+        var pat = new Pattern.MatchSeq(List.of(
+            new Pattern.MatchMove(
+                new Pattern.MatchTempBind("tmp0", name -> name.startsWith("_t"), "generated"),
+                new Pattern.MatchTempBind("src0", _ -> true, "source")),
+            new Pattern.MatchMove(
+                new Pattern.MatchTempBind("tmp1", name -> name.startsWith("_t"), "generated"),
+                new Pattern.MatchTempBind("src1", _ -> true, "source")),
+            new Pattern.MatchMove(new Pattern.MatchTempRef("src1"), new Pattern.MatchTempRef("tmp0")),
+            new Pattern.MatchMove(new Pattern.MatchTempRef("src0"), new Pattern.MatchTempRef("tmp1"))
+        ));
+        var node = new IRSeq(List.of(
+            new IRMove(new IRTemp("_t0"), new IRTemp("y")),
+            new IRMove(new IRTemp("_t1"), new IRTemp("x")),
+            new IRMove(new IRTemp("x"), new IRTemp("_t0")),
+            new IRMove(new IRTemp("y"), new IRTemp("_t1"))
+        ));
+        var result = Pattern.match(pat, node);
+        assertThat(result.isPresent()).isTrue();
+        assertThat(unwrap(result)).isEmpty();
+    }
+
+    @Test
+    void matchSeqRejectsWhenTempReferencesDoNotLineUp() {
+        var pat = new Pattern.MatchSeq(List.of(
+            new Pattern.MatchMove(
+                new Pattern.MatchTempBind("tmp0", name -> name.startsWith("_t"), "generated"),
+                new Pattern.MatchTempBind("src0", _ -> true, "source")),
+            new Pattern.MatchMove(
+                new Pattern.MatchTempBind("tmp1", name -> name.startsWith("_t"), "generated"),
+                new Pattern.MatchTempBind("src1", _ -> true, "source")),
+            new Pattern.MatchMove(new Pattern.MatchTempRef("src1"), new Pattern.MatchTempRef("tmp0")),
+            new Pattern.MatchMove(new Pattern.MatchTempRef("src0"), new Pattern.MatchTempRef("tmp1"))
+        ));
+        var node = new IRSeq(List.of(
+            new IRMove(new IRTemp("_t0"), new IRTemp("y")),
+            new IRMove(new IRTemp("_t1"), new IRTemp("x")),
+            new IRMove(new IRTemp("x"), new IRTemp("_t1")),
+            new IRMove(new IRTemp("y"), new IRTemp("_t0"))
+        ));
+        var result = Pattern.match(pat, node);
+        assertThat(result.isPresent()).isFalse();
+    }
+
+    @Test
+    void matchSeqAcceptsSwapCyclePattern() {
+        var pat = new Pattern.MatchSeq(List.of(
+            new Pattern.MatchMove(
+                new Pattern.MatchTempBind("tmp", name -> name.startsWith("_ssa_tmp"), "generated"),
+                new Pattern.MatchTempBind("left", _ -> true, "left")),
+            new Pattern.MatchMove(
+                new Pattern.MatchTempRef("left"),
+                new Pattern.MatchTempBind("right", _ -> true, "right")),
+            new Pattern.MatchMove(new Pattern.MatchTempRef("right"), new Pattern.MatchTempRef("tmp"))
+        ));
+        var node = new IRSeq(List.of(
+            new IRMove(new IRTemp("_ssa_tmp0"), new IRTemp("x")),
+            new IRMove(new IRTemp("x"), new IRTemp("y")),
+            new IRMove(new IRTemp("y"), new IRTemp("_ssa_tmp0"))
+        ));
+        var result = Pattern.match(pat, node);
+        assertThat(result.isPresent()).isTrue();
+        assertThat(unwrap(result)).isEmpty();
+    }
+
     // ── MatchCJump ──────────────────────────────────────────────────
 
     @Test

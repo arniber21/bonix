@@ -20,6 +20,9 @@ public final class TrivialTiler implements Tiler {
     private static final String MULTI_RET_PTR = "__tile_retptr";
 
     private final TileContext ctx = new TileContext();
+    private final List<Tile> seqTiles = Tiles.all(ctx).stream()
+        .filter(tile -> tile.pattern() instanceof Pattern.MatchSeq)
+        .toList();
 
     private final Tile constSmallTile = Tiles.constSmall(ctx);
     private final Tile constLargeTile = Tiles.constLarge(ctx);
@@ -147,9 +150,7 @@ public final class TrivialTiler implements Tiler {
 
     private void tileStmt(IRStmt stmt, List<Instruction> instrs) {
         switch (stmt) {
-            case IRSeq seq -> {
-                for (IRStmt s : seq.stmts()) tileStmt(s, instrs);
-            }
+            case IRSeq seq -> tileSeq(seq.stmts(), instrs);
             case IRLabel lbl -> {
                 var result = labelTile.emit().emit(lbl, List.of());
                 instrs.addAll(result.instructions());
@@ -173,6 +174,50 @@ public final class TrivialTiler implements Tiler {
             }
             case IRPhi _ -> {} // φ nodes only exist in SSA form; no-op in trivial tiler
         }
+    }
+
+    private void tileSeq(List<IRStmt> stmts, List<Instruction> instrs) {
+        int i = 0;
+        while (i < stmts.size()) {
+            var match = applySeqTile(stmts, i);
+            if (match.isPresent()) {
+                var tileResult = match.orElseThrow(IllegalStateException::new);
+                instrs.addAll(tileResult.instructions());
+                i += tileResult.consumed();
+                continue;
+            }
+            tileStmt(stmts.get(i), instrs);
+            i++;
+        }
+    }
+
+    private record SeqTileResult(int consumed, List<Instruction> instructions) {}
+
+    private Maybe<SeqTileResult> applySeqTile(List<IRStmt> stmts, int start) {
+        for (Tile tile : seqTiles) {
+            var pattern = (Pattern.MatchSeq) tile.pattern();
+            int len = pattern.stmts().size();
+            if (start + len > stmts.size()) continue;
+
+            var seq = new IRSeq(stmts.subList(start, start + len));
+            var match = Pattern.match(tile.pattern(), seq);
+            if (match.isPresent()) {
+                var preInstrs = new ArrayList<Instruction>();
+                var holeOperands = new ArrayList<Operand>();
+                for (IRExpr hole : match.orElseThrow(IllegalStateException::new)) {
+                    var result = tileExpr(hole);
+                    preInstrs.addAll(result.instructions());
+                    holeOperands.add(result.result().orElseThrow(
+                        () -> new IllegalStateException("Expression tile returned no operand")));
+                }
+                var emitted = tile.emit().emit(seq, holeOperands);
+                var combined = new ArrayList<Instruction>(preInstrs.size() + emitted.instructions().size());
+                combined.addAll(preInstrs);
+                combined.addAll(emitted.instructions());
+                return Maybe.some(new SeqTileResult(len, List.copyOf(combined)));
+            }
+        }
+        return Maybe.none();
     }
 
     private void tileCJump(IRCJump cj, List<Instruction> instrs) {

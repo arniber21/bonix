@@ -275,6 +275,37 @@ class TilesTest {
         assertThat(hasMov(result.instructions())).isTrue();
     }
 
+    @Test
+    void xchgSwapEmitsSingleXchg() {
+        var tile = Tiles.xchgSwap(ctx);
+        var node = new IRSeq(List.of(
+            new IRMove(new IRTemp("_t0"), new IRTemp("y")),
+            new IRMove(new IRTemp("_t1"), new IRTemp("x")),
+            new IRMove(new IRTemp("x"), new IRTemp("_t0")),
+            new IRMove(new IRTemp("y"), new IRTemp("_t1"))
+        ));
+        var result = tile.emit().emit(node, List.of());
+        assertThat(result.instructions()).hasSize(1);
+        var op = (Instruction.Op) result.instructions().get(0);
+        assertThat(op.opcode()).isEqualTo(OpCode.XCHG);
+        assertThat(op.operands()).containsExactly(temp("x"), temp("y"));
+    }
+
+    @Test
+    void xchgSwapCycleEmitsSingleXchg() {
+        var tile = Tiles.xchgSwapCycle(ctx);
+        var node = new IRSeq(List.of(
+            new IRMove(new IRTemp("_ssa_tmp0"), new IRTemp("x")),
+            new IRMove(new IRTemp("x"), new IRTemp("y")),
+            new IRMove(new IRTemp("y"), new IRTemp("_ssa_tmp0"))
+        ));
+        var result = tile.emit().emit(node, List.of());
+        assertThat(result.instructions()).hasSize(1);
+        var op = (Instruction.Op) result.instructions().get(0);
+        assertThat(op.opcode()).isEqualTo(OpCode.XCHG);
+        assertThat(op.operands()).containsExactly(temp("x"), temp("y"));
+    }
+
     // ── jumpName ────────────────────────────────────────────────────
 
     @Test

@@ -178,6 +178,33 @@ class TrivialTilerTest {
         assertThat(hasOpcode(instrs, OpCode.CALL)).isTrue();
     }
 
+    @Test
+    void collapsesCanonicalSwapMovesIntoXchg() {
+        var body = new IRSeq(List.of(
+                new IRMove(new IRTemp("_t0"), new IRTemp("y")),
+                new IRMove(new IRTemp("_t1"), new IRTemp("x")),
+                new IRMove(new IRTemp("x"), new IRTemp("_t0")),
+                new IRMove(new IRTemp("y"), new IRTemp("_t1")),
+                new IRReturn(List.of())));
+        var instrs = tileFunc(body);
+
+        assertThat(hasOpcode(instrs, OpCode.XCHG)).isTrue();
+        assertThat(hasMov(instrs)).isFalse();
+    }
+
+    @Test
+    void collapsesSsaSwapCycleIntoXchg() {
+        var body = new IRSeq(List.of(
+                new IRMove(new IRTemp("_ssa_tmp0"), new IRTemp("x")),
+                new IRMove(new IRTemp("x"), new IRTemp("y")),
+                new IRMove(new IRTemp("y"), new IRTemp("_ssa_tmp0")),
+                new IRReturn(List.of())));
+        var instrs = tileFunc(body);
+
+        assertThat(hasOpcode(instrs, OpCode.XCHG)).isTrue();
+        assertThat(hasMov(instrs)).isFalse();
+    }
+
     // ── Full pipeline sanity ────────────────────────────────────────
 
     @Test

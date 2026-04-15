@@ -6,6 +6,7 @@ import ag2583.sz684.clm357.amh445.bonix.backend.Instruction.OpCode;
 import ag2583.sz684.clm357.amh445.bonix.backend.Operand.X86Register;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRCompUnit;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRData;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +20,7 @@ class AssemblyEmitterTest {
 
     private static Operand.Reg reg(X86Register r) { return new Operand.Reg(r); }
     private static Operand.Imm imm(long v) { return new Operand.Imm(v); }
+    private static Operand.Temp temp(String n) { return new Operand.Temp(n); }
 
     private IRCompUnit emptyCompUnit() {
         return new IRCompUnit("test", Map.of(), List.of(), Map.of());
@@ -91,6 +93,14 @@ class AssemblyEmitterTest {
     }
 
     @Test
+    void emitsCallInstructionMnemonic() {
+        var instrs = List.<Instruction>of(
+            new Instruction.Jump(OpCode.CALL, new Operand.Label("_callee"), List.of()));
+        var asm = emitSingle("_f", instrs, 0);
+        assertThat(asm).contains("call _callee");
+    }
+
+    @Test
     void emitsMemOperand() {
         var mem = new Operand.Mem(reg(X86Register.RBP), -8);
         var instrs = List.<Instruction>of(new Instruction.Mov(reg(X86Register.RAX), mem));
@@ -107,6 +117,14 @@ class AssemblyEmitterTest {
         var instrs = List.<Instruction>of(new Instruction.Mov(reg(X86Register.RDX), mem));
         var asm = emitSingle("_f", instrs, 0);
         assertThat(asm).contains("qword ptr [rax + rcx*8 + 16]");
+    }
+
+    @Test
+    void emitsMemOperandWithIndexOnlyAndNegativeDisplacement() {
+        var mem = new Operand.Mem(Maybe.none(), Maybe.some(reg(X86Register.RCX)), Operand.Scale.X4, -16);
+        var instrs = List.<Instruction>of(new Instruction.Mov(reg(X86Register.RDX), mem));
+        var asm = emitSingle("_f", instrs, 0);
+        assertThat(asm).contains("qword ptr [rcx*4 - 16]");
     }
 
     @Test
@@ -129,6 +147,18 @@ class AssemblyEmitterTest {
                         List.of(), List.of()));
         var asm = emitSingle("_f", instrs, 0);
         assertThat(asm).contains("lea rax, [rip + _data]");
+    }
+
+    @Test
+    void emitsDirectiveVerbatim() {
+        var asm = emitSingle("_f", List.of(new Instruction.Directive(".p2align 4")), 0);
+        assertThat(asm).contains(".p2align 4");
+    }
+
+    @Test
+    void rendersAbstractTempsExplicitlyWhenPresent() {
+        var asm = emitSingle("_f", List.of(new Instruction.Mov(reg(X86Register.RAX), temp("x"))), 0);
+        assertThat(asm).contains("mov rax, <TEMP:x>");
     }
 
     @Test

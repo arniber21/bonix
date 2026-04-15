@@ -31,6 +31,7 @@ public final class Tiles {
 
     // Data movement
     static final int TP_MOV_RR = 17;   // MOV (R64, R64)  — reg-to-reg
+    static final int TP_XCHG_RR = 17;   // XCHG (R64, R64)
     static final int TP_MOV_RI64 = 18;   // MOV (R64, I64)  — MOVABS large immediate
     static final int TP_MOV_RM = 33;   // MOV (R64, M64)  — load from memory
     static final int TP_MOV_MR = 50;   // MOV (M64, R64)  — store to memory
@@ -236,6 +237,10 @@ public final class Tiles {
         return new AddressMode(expr);
     }
 
+    private static boolean isGeneratedSwapTemp(String name) {
+        return name.startsWith("_t") || name.startsWith("_ssa_tmp");
+    }
+
     /// All tiles available for instruction selection.
     public static List<Tile> all(TileContext ctx) {
         var tiles = new ArrayList<Tile>();
@@ -334,6 +339,8 @@ public final class Tiles {
         tiles.add(label(ctx));
         tiles.add(jumpName(ctx));
         tiles.add(jumpAny(ctx));
+        tiles.add(xchgSwap(ctx));
+        tiles.add(xchgSwapCycle(ctx));
         tiles.add(moveToTemp(ctx));
         tiles.add(moveToMemDisp(ctx));
         tiles.add(moveToMemSubDisp(ctx));
@@ -771,6 +778,59 @@ public final class Tiles {
                 var dst = ((IRTemp) ((IRMove) node).target()).name();
                 return new Pattern.TileResult(List.of(
                     new Instruction.Mov(new Operand.Temp(dst), holes.get(0))
+                ));
+            });
+    }
+
+    /// SEQ(_t0 = y, _t1 = x, x = _t0, y = _t1) → xchg x, y
+    public static Tile xchgSwap(TileContext ctx) {
+        return new Tile("xchgSwap",
+            new Pattern.MatchSeq(List.of(
+                new Pattern.MatchMove(
+                    new Pattern.MatchTempBind("tmp0", Tiles::isGeneratedSwapTemp, "generated swap temp"),
+                    new Pattern.MatchTempBind("src0", _ -> true, "source temp")),
+                new Pattern.MatchMove(
+                    new Pattern.MatchTempBind("tmp1", Tiles::isGeneratedSwapTemp, "generated swap temp"),
+                    new Pattern.MatchTempBind("src1", _ -> true, "source temp")),
+                new Pattern.MatchMove(new Pattern.MatchTempRef("src1"), new Pattern.MatchTempRef("tmp0")),
+                new Pattern.MatchMove(new Pattern.MatchTempRef("src0"), new Pattern.MatchTempRef("tmp1"))
+            )),
+            _n -> TP_XCHG_RR,
+            (node, holes) -> {
+                var seq = (IRSeq) node;
+                var dst0 = ((IRTemp) ((IRMove) seq.stmts().get(2)).target()).name();
+                var dst1 = ((IRTemp) ((IRMove) seq.stmts().get(3)).target()).name();
+                var left = new Operand.Temp(dst0);
+                var right = new Operand.Temp(dst1);
+                return new Pattern.TileResult(List.of(
+                    new Instruction.Op(
+                        OpCode.XCHG, List.of(left, right),
+                        List.of(left, right), List.of(left, right))
+                ));
+            });
+    }
+
+    /// SEQ(_t = x, x = y, y = _t) → xchg x, y
+    public static Tile xchgSwapCycle(TileContext ctx) {
+        return new Tile("xchgSwapCycle",
+            new Pattern.MatchSeq(List.of(
+                new Pattern.MatchMove(
+                    new Pattern.MatchTempBind("tmp", Tiles::isGeneratedSwapTemp, "generated swap temp"),
+                    new Pattern.MatchTempBind("left", _ -> true, "left temp")),
+                new Pattern.MatchMove(
+                    new Pattern.MatchTempRef("left"),
+                    new Pattern.MatchTempBind("right", _ -> true, "right temp")),
+                new Pattern.MatchMove(new Pattern.MatchTempRef("right"), new Pattern.MatchTempRef("tmp"))
+            )),
+            _n -> TP_XCHG_RR,
+            (node, holes) -> {
+                var seq = (IRSeq) node;
+                var left = new Operand.Temp(((IRTemp) ((IRMove) seq.stmts().get(1)).target()).name());
+                var right = new Operand.Temp(((IRTemp) ((IRMove) seq.stmts().get(2)).target()).name());
+                return new Pattern.TileResult(List.of(
+                    new Instruction.Op(
+                        OpCode.XCHG, List.of(left, right),
+                        List.of(left, right), List.of(left, right))
                 ));
             });
     }
@@ -1244,8 +1304,6 @@ public final class Tiles {
             });
     }
 
-    // ─── Day 2: CJump-with-immediate tiles (fused CMP imm + Jcc) ──────
-
     public static Tile cjumpEqImm(TileContext ctx) {
         return cjumpImmTile(ctx, OpType.EQ,  OpCode.JE,  TP_CMP + TP_JE);
     }
@@ -1296,8 +1354,6 @@ public final class Tiles {
             });
     }
 
-    // ─── Day 2: Comparison-with-zero expression tiles (expanded TEST) ──
-
     /// LT(any, CONST(0)) → test a, a; sets al; movzx t, al
     public static Tile ltZero(TileContext ctx) {
         return cmpZeroTile(ctx, "ltZero", OpType.LT, OpCode.SETS, false);
@@ -1318,8 +1374,6 @@ public final class Tiles {
         return cmpZeroTile(ctx, "leqZeroLeft", OpType.LEQ, OpCode.SETNS, true);
     }
 
-    // ─── Day 2: Memory store with immediate ────────────────────────────
-
     /// MOVE(MEM(addr), CONST(i32)) → mov qword ptr [addr], imm
     public static Tile moveImmToMem(TileContext ctx) {
         return new Tile("moveImmToMem",
@@ -1336,8 +1390,6 @@ public final class Tiles {
                 return new Pattern.TileResult(List.copyOf(instrs));
             });
     }
-
-    // ─── Day 3: INC / DEC / NEG ─────────────────────────────────────────
 
     /// ADD(any, CONST(1)) → mov t, a; inc t
     public static Tile incTile(TileContext ctx) {
@@ -1401,8 +1453,6 @@ public final class Tiles {
             });
     }
 
-    // ─── Day 3: Power-of-2 division via shift ───────────────────────────
-
     /// DIV(any, CONST(2^k)) → signed division by power of 2 via shift
     /// For negative dividends, rounds toward zero (matching IDIV semantics):
     ///   t = a; t2 = t >> 63; t2 >>> (64-k); t += t2; t >>= k
@@ -1438,8 +1488,6 @@ public final class Tiles {
                 return new Pattern.TileResult(List.copyOf(instrs), Maybe.some(t));
             });
     }
-
-    // ─── Day 3: Memory load with displacement (specialized) ─────────────
 
     /// MEM(ADD(any, CONST(i32))) → mov t, [base + disp]
     public static Tile memLoadDisp(TileContext ctx) {

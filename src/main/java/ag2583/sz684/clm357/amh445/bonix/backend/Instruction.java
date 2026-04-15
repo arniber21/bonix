@@ -21,7 +21,7 @@ public sealed interface Instruction permits Instruction.Op, Instruction.Mov, Ins
 
     enum OpCode {
         // Data movement
-        MOV, LEA, PUSH, POP, // Zero-extend byte to qword (used after setcc)
+        MOV, XCHG, LEA, PUSH, POP, // Zero-extend byte to qword (used after setcc)
         MOVZX,
 
         // Arithmetic
