@@ -54,7 +54,7 @@ These do not affect code generation at the moment.
 
 ### Changes
 
-- We are only going to target Linux as a platform
+- We are only going to target Linux as a platform.
 - Since we have a spill-all allocator, we don't actually touch any of the
   callee-saved registers. That means that we don't do any saving or restoring
   for callee-saved registers,
@@ -68,10 +68,11 @@ These do not affect code generation at the moment.
   register allocator, we
   will use static layouts.
 - We are not considering strength reduction tiles as optimizations, per Prof.
-  Myers
-- arr[f()] = g() evaluates f() first, then g()
-- a, a = 2, 3 (assuming a declared before) is valid, since there's nothing against it
-- i, arr[i] = f(), g() uses the original value of i in arr[i]
+  Myers.
+- `arr[f()] = g()` evaluates `f()` first, then `g()`
+- `a, a = 2, 3` (assuming a declared before) is valid, since there's nothing against it.
+  `a` is assigned `3` at the end of this statement.
+- `i, arr[i] = f(), g()` uses the original value of `i` in `arr[i]`
 
 ### Previous Assignment Bugs
 
