@@ -69,7 +69,9 @@ These do not affect code generation at the moment.
   will use static layouts.
 - We are not considering strength reduction tiles as optimizations, per Prof.
   Myers
-- a[f()] = g() evaluates f() first, then g()
+- arr[f()] = g() evaluates f() first, then g()
+- a, a = 2, 3 (assuming a declared before) is valid, since there's nothing against it
+- i, arr[i] = f(), g() uses the original value of i in arr[i]
 
 ### Previous Assignment Bugs
 
@@ -271,7 +273,8 @@ constructs such as `lea`, `setcc`, and indexed memory references.
 
 ## Work plan
 
-We approached the assignment in parallel around the main PA5 subsystems and then
+We approached the assignment (using pair programming) in parallel around the main PA5 subsystems and
+then
 iterated once they were integrated:
 
 - First, we got end-to-end assembly emission working at all by connecting
