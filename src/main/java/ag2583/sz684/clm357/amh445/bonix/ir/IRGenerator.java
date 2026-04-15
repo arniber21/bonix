@@ -228,8 +228,14 @@ public final class IRGenerator {
                 )) {
                     yield translateMultiAssign(targets, name, args);
                 }
-                // Evaluate all RHS into temporaries first to avoid aliasing (e.g. x, y = y, x)
+                // 1. Pre-compute all LHS target addresses (locks array indices to current values)
+                // 2. Evaluate all RHS into temporaries (captures values before any assignment)
+                // 3. Assign in order
                 List<IRStmt> assigns = new ArrayList<>();
+                List<IRExpr> lhsExprs = new ArrayList<>();
+                for (TypedAssignmentTarget t : targets) {
+                    lhsExprs.add(t instanceof TypedUnderscoreTarget ? null : lockTarget(t, assigns));
+                }
                 List<String> temps = new ArrayList<>();
                 for (TypedExpression v : values) {
                     String t = freshTemp();
@@ -237,9 +243,8 @@ public final class IRGenerator {
                     assigns.add(new IRMove(new IRTemp(t), translateExpr(v)));
                 }
                 for (int i = 0; i < targets.size(); i++) {
-                    TypedAssignmentTarget t = targets.get(i);
-                    if (!(t instanceof TypedUnderscoreTarget)) {
-                        assigns.add(new IRMove(translateTarget(t), new IRTemp(temps.get(i))));
+                    if (lhsExprs.get(i) != null) {
+                        assigns.add(new IRMove(lhsExprs.get(i), new IRTemp(temps.get(i))));
                     }
                 }
                 yield new IRSeq(assigns);
@@ -396,6 +401,38 @@ public final class IRGenerator {
             case TypedLengthExpression(TypedExpression array, var _, int _, int _) ->
                 new IRMem(new IRBinOp(OpType.SUB, translateExpr(array), new IRConst(8)));
         };
+    }
+
+    /**
+     * Pre-computes the LHS address for a target, emitting any side-effectful computations
+     * (index evaluation, bounds checks) into stmts immediately. For simple variable targets
+     * there is nothing to pre-compute; for array accesses the address is locked into a fresh
+     * temp so that later assignments to other targets cannot shift the index.
+     */
+    private IRExpr lockTarget(TypedAssignmentTarget target, List<IRStmt> stmts) {
+        if (target instanceof TypedArrayAccessTarget(
+            TypedExpression array, TypedExpression index, var _, int _, int _
+        )) {
+            String tArr = freshTemp();
+            String tIdx = freshTemp();
+            String tAddr = freshTemp();
+            String lOk = freshLabel();
+            String lOob = freshLabel();
+            stmts.add(new IRMove(new IRTemp(tArr), translateExpr(array)));
+            stmts.add(new IRMove(new IRTemp(tIdx), translateExpr(index)));
+            stmts.add(new IRCJump(
+                new IRBinOp(OpType.ULT, new IRTemp(tIdx),
+                    new IRMem(new IRBinOp(OpType.SUB, new IRTemp(tArr), new IRConst(8)))),
+                lOk, lOob));
+            stmts.add(new IRLabel(lOob));
+            stmts.add(new IRCallStmt(new IRName("_eta_out_of_bounds"), 0, List.of()));
+            stmts.add(new IRLabel(lOk));
+            stmts.add(new IRMove(new IRTemp(tAddr),
+                new IRBinOp(OpType.ADD, new IRTemp(tArr),
+                    new IRBinOp(OpType.MUL, new IRTemp(tIdx), new IRConst(8)))));
+            return new IRMem(new IRTemp(tAddr));
+        }
+        return translateTarget(target);
     }
 
     private IRExpr translateTarget(TypedAssignmentTarget target) {
