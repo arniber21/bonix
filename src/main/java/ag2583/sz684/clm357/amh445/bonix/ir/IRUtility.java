@@ -141,6 +141,10 @@ public class IRUtility {
 //        }
 //    }
 
+    public static String renameGlobalToABI(String name) {
+        return "_V" + name;
+    }
+
     // --- Typed overloads for ABI name mangling ---
 
     public static String renameFunctionToABI(String name,

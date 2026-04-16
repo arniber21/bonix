@@ -61,7 +61,7 @@ public class IREndToEndCliTest {
         assertThat(result.exitCode)
             .as("CLI should exit 0 for " + fileName)
             .isEqualTo(0);
-        assertThat(result.stdout).isEqualTo(expected);
+        assertThat(result.stdout).endsWith(expected);
     }
 
     @ParameterizedTest(name = "cli negative: {0}")

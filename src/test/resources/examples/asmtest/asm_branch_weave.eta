@@ -1,0 +1,23 @@
+use io
+use conv
+
+score(x: int): int {
+    if x < 0 {
+        return -1
+    } else if x == 0 {
+        return 0
+    } else if x < 10 {
+        return x + 100
+    } else if x < 20 {
+        return x + 200
+    }
+    return x + 300
+}
+
+main(args: int[][]) {
+    println(unparseInt(score(-5)))
+    println(unparseInt(score(0)))
+    println(unparseInt(score(7)))
+    println(unparseInt(score(14)))
+    println(unparseInt(score(22)))
+}

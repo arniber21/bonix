@@ -1,0 +1,63 @@
+use io
+
+test(target:int[], inputs:int[][]) {
+    m1:int[26]
+    
+    j:int = 0
+    while j < length(m1) {
+        m1[j] = 0
+        j = j + 1
+    }
+    
+    j = 0
+    while j < length(target) {
+        m1[target[j] - 'a'] = m1[target[j] - 'a'] + 1; 
+        j = j + 1
+    }
+    
+    i:int = 0
+    while i < length(inputs) {
+        if length(target) != length(inputs[i]) {
+            println("False")
+        } else {
+            m2:int[26]
+            
+            j = 0
+            while j < length(m2) {
+                m2[j] = 0
+                j = j + 1
+            }
+            
+            j = 0
+            while j < length(inputs[i]) {
+                m2[inputs[i][j] - 'a'] = m2[inputs[i][j] - 'a'] + 1; 
+                j = j + 1
+            }
+            
+            same:bool = true
+            j = 0
+            while j < length(m1) {
+                if m1[j] != m2[j] {
+                    same = false
+                }
+                j = j + 1
+            }
+            
+            if same {
+                println("True")
+            } else {
+                println("False")
+            }
+        }
+    
+        i = i + 1
+    }
+}
+
+main(args:int[][]) {
+    s:int[] = "racecar"
+    
+    tests:int[][] = {"carrace", "pancake", "", "zzzzzzz", "racecar", "wronglength"}
+    
+    test(s, tests)
+}

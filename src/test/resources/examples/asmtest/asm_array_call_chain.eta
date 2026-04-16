@@ -1,0 +1,15 @@
+use io
+use conv
+
+triple(x: int): int {
+    return x + x + x
+}
+
+accumulate(xs: int[], base: int): int {
+    return triple(xs[0] + base) + triple(xs[1] + base) + triple(xs[2] + base)
+}
+
+main(args: int[][]) {
+    xs: int[] = {3, 5, 8}
+    println(unparseInt(accumulate(xs, 4)))
+}

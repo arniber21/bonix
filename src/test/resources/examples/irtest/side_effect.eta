@@ -1,0 +1,16 @@
+use io
+use conv
+
+i:int = 2
+
+inc():int {
+    i = i + 1
+    return 0
+}
+
+main(args: int[][]) {
+    _ = inc()
+    _, _ = inc(), 3
+    
+    println(unparseInt(i))
+}

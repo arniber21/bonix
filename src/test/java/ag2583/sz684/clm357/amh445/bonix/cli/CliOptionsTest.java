@@ -237,6 +237,48 @@ class CliOptionsTest {
     }
 
     @Test
+    void testAssemblyDirFlag(@TempDir Path tempDir) {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple_program.eta");
+        Path asmDir = tempDir.resolve("asmout");
+
+        CliOptions options = new CliOptions();
+        CommandLine cmd = new CommandLine(options);
+
+        int exitCode = cmd.execute("-d", asmDir.toString(), sourceFile.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals(asmDir, options.getAssemblyDir(),
+            "Assembly dir should match");
+    }
+
+    @Test
+    void testTargetFlag() {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple_program.eta");
+
+        CliOptions options = new CliOptions();
+        CommandLine cmd = new CommandLine(options);
+
+        int exitCode = cmd.execute("-target", "linux", sourceFile.toString());
+
+        assertEquals(0, exitCode);
+        assertEquals("linux", options.getTarget(),
+            "Target should be linux");
+    }
+
+    @Test
+    void testDefaultTarget() {
+        Path sourceFile = TestResources.EXAMPLES.resolve("simple_program.eta");
+
+        CliOptions options = new CliOptions();
+        CommandLine cmd = new CommandLine(options);
+
+        cmd.execute(sourceFile.toString());
+
+        assertEquals("linux", options.getTarget(),
+            "Default target should be linux");
+    }
+
+    @Test
     void testLexSuccessParseFailPropagatesErrorToTyped(@TempDir Path tempDir)
         throws Exception {
         Path badSource = tempDir.resolve("bad_parse.eta");

@@ -15,6 +15,7 @@ import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRLabel;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRMem;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRMove;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRName;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRPhi;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRReturn;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRSeq;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRStmt;
@@ -81,6 +82,26 @@ public final class IRLowerer {
         return sThenE.E().orElseThrow(
             () -> new IllegalStateException("Expression did not return expression " + sThenE)
         );
+    }
+
+    private static boolean isCommutative(OpType opType) {
+        return switch (opType) {
+            case ADD, MUL, AND, OR, XOR, EQ, NEQ -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isPureAtom(IRExpr expr) {
+        return expr instanceof IRConst || expr instanceof IRTemp || expr instanceof IRName;
+    }
+
+    private static IRBinOp canonicalizeBinOp(IRBinOp binOp) {
+        if (isCommutative(binOp.opType())
+            && binOp.left() instanceof IRConst
+            && !(binOp.right() instanceof IRConst)) {
+            return new IRBinOp(binOp.opType(), binOp.right(), binOp.left());
+        }
+        return binOp;
     }
 
     private SThenE lowerInternal(IRNode node) {
@@ -175,15 +196,23 @@ public final class IRLowerer {
                 yield new SThenE(nodes, Maybe.none());
             }
             case IRBinOp(OpType opType, IRExpr left, IRExpr right) -> {
+                IRBinOp canonical = canonicalizeBinOp(new IRBinOp(opType, left, right));
                 SThenE sThenEL = lowerInternal(left);
                 SThenE sThenER = lowerInternal(right);
+                if (canonical != left) {
+                    sThenEL = lowerInternal(canonical.left());
+                    sThenER = lowerInternal(canonical.right());
+                }
                 nodes.addAll(sThenEL.S());
-                String name = makeNewTempName();
-                nodes.add(IRNodeFactory.IRMove(IRNodeFactory.IRTemp(name),
-                    expectAndGetENotEmpty(sThenEL)));
+                IRExpr loweredLeft = expectAndGetENotEmpty(sThenEL);
+                if (!isPureAtom(loweredLeft)) {
+                    String name = makeNewTempName();
+                    nodes.add(IRNodeFactory.IRMove(IRNodeFactory.IRTemp(name), loweredLeft));
+                    loweredLeft = IRNodeFactory.IRTemp(name);
+                }
                 nodes.addAll(sThenER.S());
                 yield new SThenE(nodes, Maybe.some(IRNodeFactory.IRBinOp(
-                    opType, IRNodeFactory.IRTemp(name), expectAndGetENotEmpty(sThenER))));
+                    canonical.opType(), loweredLeft, expectAndGetENotEmpty(sThenER))));
             }
             case IRMem(IRExpr expr, MemType memType) -> {
                 SThenE sThenE = lowerInternal(expr);
@@ -230,6 +259,11 @@ public final class IRLowerer {
                     nodes.addAll(sThenE.S());
                     expectEEmpty(sThenE);
                 }
+                yield new SThenE(nodes, Maybe.none());
+            }
+            case IRPhi phi -> {
+                // φ nodes only exist in SSA form; pass through unchanged during lowering.
+                nodes.add(phi);
                 yield new SThenE(nodes, Maybe.none());
             }
             case IRCompUnit irCompUnit -> {

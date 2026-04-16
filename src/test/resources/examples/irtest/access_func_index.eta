@@ -1,0 +1,11 @@
+use io
+use conv
+
+f(i:int):int {
+    return i
+}
+
+main(args:int[][]) {
+    arr:int[] = {1, 2, 3, 4}
+    println(unparseInt(arr[f(3)]))
+}

@@ -1,0 +1,21 @@
+use io
+use conv
+
+x:int = 0
+
+f():int {
+    x = x + 1
+    return x
+}
+
+main(args: int[][]) {
+  a: int[] = {-1, -1, -1}
+  x, a[x] = f(), f()
+  
+  println(unparseInt(x))
+  i:int = 0
+  while i < length(a) {
+    println(unparseInt(a[i]))
+    i = i + 1
+  }
+}

@@ -1,0 +1,99 @@
+use io
+use conv
+
+print_bool(b:bool) {
+    if b {
+        println("True");
+    } else {
+        println("False");
+    }
+}
+
+check(a1:int[][], a2:int[][]):bool {
+    l1:int = length(a1)
+    l2:int = length(a2)
+    
+    if l1 != l2 {
+        return false
+    }
+    
+    i:int = 0
+    while i < l1 {
+        if length(a1[i]) != length(a2[i]) {
+            return false
+        }
+        
+        j:int = 0
+        while j < length(a1[i]) {
+            if a1[i][j] != a2[i][j] {
+                return false
+            }
+            j = j + 1
+        }
+        i = i + 1
+    }
+    
+    return true
+}
+
+encode(arr:int[][]):int[], int {
+    s:int[] = ""
+    i:int = 0
+    l:int = length(arr)
+    
+    while i < l {
+        s = s + unparseInt(length(arr[i])) + " " + arr[i]
+        i = i + 1
+    }
+    
+    return s, l
+}
+
+decode(str:int[], l:int):int[][] {
+    ans:int[l][]
+    
+    i:int = 0
+    j:int = 0
+    
+    str_length:int = length(str)
+    while j < l {
+        // get length
+        cur_length:int = 0
+        while i < str_length & str[i] != ' ' {
+            cur_length = cur_length * 10 + str[i] - '0'
+            i = i + 1
+        }
+        
+        // skip space
+        if i < str_length {
+            i = i + 1
+        }
+        
+        cur:int[cur_length]
+        k:int = 0
+        while k < cur_length {
+            cur[k] = str[i]
+            i = i + 1
+            k = k + 1 
+        }
+        
+        ans[j] = cur
+        j = j + 1
+    }
+    
+    return ans
+}
+
+main(args:int[][]) {
+    original:int[][] = {"one", "two", "buckle my shoe", "..."}
+    
+    encoded:int[], original_length:int = encode(original)
+    
+    decoded:int[][] = decode(encoded, original_length)
+    
+    print_bool(check(original, decoded));
+    print_bool(check(original, {}));
+    print_bool(check(original, {"one", "two", "buckle my shoe", "..."}));
+    print_bool(check(original, {"three", "four", "open the door", "..."}));
+    print_bool(check(original, {"six seven"}));
+}

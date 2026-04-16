@@ -636,32 +636,86 @@ public class TypeChecker {
         if (targets.size() != values.size()) {
             throw semanticError("Assignment arity mismatch: " + targets.size() + " targets but " + values.size() + " values", values.getFirst());
         }
+        boolean hasDecl = targets.stream().anyMatch(t -> t instanceof DeclarationTarget);
         List<TypedAssignmentTarget> typedTargets = new ArrayList<>();
         List<TypedExpression> typedValues = new ArrayList<>();
-        for (int i = 0; i < targets.size(); i++) {
-            AssignmentTarget target = targets.get(i);
-            Expression valueExpr = values.get(i);
-            if (target instanceof DeclarationTarget(
-                String _name, ASTNode.Type declType, boolean global, int _line, int _column
-            ) && global) {
-                Type expected = resolveType(declType, program);
-                if (!isAllowedGlobalInitializer(expected, valueExpr)) {
-                    throw semanticError("Global initializer must be a literal compatible with " + expected, valueExpr);
+        if (hasDecl) {
+            // Two-pass: resolve all target types and check all values BEFORE binding any
+            // declared names, so that initializers cannot reference co-declared variables.
+            Type[] expectedTypes = new Type[targets.size()];
+            TypedAssignmentTarget[] typedTargetArr = new TypedAssignmentTarget[targets.size()];
+
+            // Pass 1: resolve types; bind nothing for DeclarationTargets yet.
+            Set<String> declaredInThisStmt = new HashSet<>();
+            for (int i = 0; i < targets.size(); i++) {
+                AssignmentTarget target = targets.get(i);
+                if (target instanceof UnderscoreTarget) {
+                    // type filled in during pass 2
+                } else if (target instanceof DeclarationTarget(
+                    String declName, ASTNode.Type declType, boolean global, int tl, int tc
+                )) {
+                    if (global) {
+                        Type expected = resolveType(declType, program);
+                        if (!isAllowedGlobalInitializer(expected, values.get(i))) {
+                            throw semanticError("Global initializer must be a literal compatible with " + expected, values.get(i));
+                        }
+                    }
+                    if (ctx.isDefined(declName) || !declaredInThisStmt.add(declName)) {
+                        throw semanticError("Duplicate variable: " + declName, target);
+                    }
+                    Type resolved = resolveType(declType, program);
+                    expectedTypes[i] = resolved;
+                    typedTargetArr[i] = new TypedDeclarationTarget(declName, resolved, tl, tc);
+                } else {
+                    TypedAssignmentTarget tt = checkAssignTarget(target, program);
+                    expectedTypes[i] = tt.type();
+                    typedTargetArr[i] = tt;
                 }
             }
-            if (target instanceof UnderscoreTarget) {
-                TypedExpression trhs = checkExpr(valueExpr, program);
+
+            // Pass 2: check all value expressions (no co-declared names in scope yet).
+            for (int i = 0; i < values.size(); i++) {
+                Expression valueExpr = values.get(i);
+                AssignmentTarget target = targets.get(i);
+                if (target instanceof UnderscoreTarget ut) {
+                    TypedExpression trhs = checkExpr(valueExpr, program);
+                    typedTargetArr[i] = new TypedUnderscoreTarget(trhs.type(), ut.line(), ut.column());
+                    typedValues.add(trhs);
+                } else {
+                    TypedExpression trhs = checkExpr(valueExpr, expectedTypes[i], program);
+                    if (!expectedTypes[i].equals(trhs.type())) {
+                        throw semanticError("Assignment type mismatch at position " + i + ": expected " + expectedTypes[i] + " but got " + trhs.type(), trhs);
+                    }
+                    typedValues.add(trhs);
+                }
+            }
+
+            // Pass 3: now bind all declaration targets.
+            for (int i = 0; i < targets.size(); i++) {
+                if (targets.get(i) instanceof DeclarationTarget(String declName, var _, var _, var _, var _)) {
+                    ctx.bind(declName, new Type.VarType(expectedTypes[i]));
+                }
+            }
+
+            typedTargets.addAll(java.util.Arrays.asList(typedTargetArr));
+        } else {
+            for (int i = 0; i < targets.size(); i++) {
+                AssignmentTarget target = targets.get(i);
+                Expression valueExpr = values.get(i);
+                if (target instanceof UnderscoreTarget) {
+                    TypedExpression trhs = checkExpr(valueExpr, program);
+                    typedValues.add(trhs);
+                    typedTargets.add(new TypedUnderscoreTarget(trhs.type(), target.line(), target.column()));
+                    continue;
+                }
+                TypedAssignmentTarget tt = checkAssignTarget(target, program);
+                TypedExpression trhs = checkExpr(valueExpr, tt.type(), program);
+                if (!tt.type().equals(trhs.type())) {
+                    throw semanticError("Assignment type mismatch at position " + i + ": expected " + tt.type() + " but got " + trhs.type(), trhs);
+                }
+                typedTargets.add(tt);
                 typedValues.add(trhs);
-                typedTargets.add(new TypedUnderscoreTarget(trhs.type(), target.line(), target.column()));
-                continue;
             }
-            TypedAssignmentTarget tt = checkAssignTarget(target, program);
-            TypedExpression trhs = checkExpr(valueExpr, tt.type(), program);
-            if (!tt.type().equals(trhs.type())) {
-                throw semanticError("Assignment type mismatch at position " + i + ": expected " + tt.type() + " but got " + trhs.type(), trhs);
-            }
-            typedTargets.add(tt);
-            typedValues.add(trhs);
         }
         return new TypedAssignment(typedTargets, typedValues, Type.UNIT, typedTargets.getFirst().line(), typedTargets.getFirst().column());
     }

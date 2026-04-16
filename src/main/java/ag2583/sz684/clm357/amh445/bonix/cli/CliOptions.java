@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -67,6 +68,14 @@ public class CliOptions implements Callable<Integer> {
         "-libpath"}, description = "Specify where to find library interface files")
     private Path libPath;
 
+    /// Directory for generated assembly output files
+    @Option(names = {"-d"}, description = "Directory for generated assembly output files")
+    private Path assemblyDir;
+
+    /// Target operating system for code generation
+    @Option(names = {"-target"}, description = "Specify the target operating system (default: linux)")
+    private String target = "linux";
+
     /// Disable optimizations (constant folding, etc.).
     @Option(names = {"-O", "--optimize"}, description = "Disable optimizations")
     private boolean disableOptimizations;
@@ -88,6 +97,14 @@ public class CliOptions implements Callable<Integer> {
             return 1;
         }
         if (!validateDiagnosticDirOption(diagnosticDir)) {
+            return 1;
+        }
+        if (!validateDiagnosticDirOption(assemblyDir)) {
+            return 1;
+        }
+        if (!Set.of("linux", "windows", "macos").contains(target)) {
+            System.err.println("Error: unsupported target: " + target
+                + ". Supported targets: linux, windows, macos");
             return 1;
         }
         Path effectiveSourceRoot =
@@ -144,6 +161,14 @@ public class CliOptions implements Callable<Integer> {
 
     public Path getLibPath() {
         return libPath;
+    }
+
+    public Path getAssemblyDir() {
+        return assemblyDir;
+    }
+
+    public String getTarget() {
+        return target;
     }
 
     private boolean validateDirectoryOption(String optionName, Path path,

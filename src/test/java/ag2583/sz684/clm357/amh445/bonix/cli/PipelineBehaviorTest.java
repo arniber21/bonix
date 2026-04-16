@@ -547,4 +547,86 @@ class PipelineBehaviorTest {
         assertTrue(typed.contains("error:"),
             "missing libpath should cause typecheck error");
     }
+
+    // ── Assembly generation tests ────────────────────────────────────────
+
+    @Test
+    void noFlagsProducesAssemblyFile(@TempDir Path dir) throws Exception {
+        Path src = dir.resolve("prog.eta");
+        Files.writeString(src, VALID_PROGRAM);
+        Path asmDir = dir.resolve("asm");
+
+        assertEquals(0, run(dir, src, "-d", asmDir.toString()));
+
+        Path asmFile = asmDir.resolve("prog.s");
+        assertTrue(Files.exists(asmFile),
+            "no flags + -d should produce .s assembly file");
+        String asm = Files.readString(asmFile);
+        assertTrue(asm.contains(".intel_syntax noprefix"),
+            "assembly should use Intel syntax");
+        assertFalse(asm.contains("<TEMP:"),
+            "assembly should not contain unresolved temporaries");
+    }
+
+    @Test
+    void lexFlagDoesNotProduceAssembly(@TempDir Path dir) throws Exception {
+        Path src = dir.resolve("prog.eta");
+        Files.writeString(src, VALID_PROGRAM);
+        Path asmDir = dir.resolve("asm");
+
+        assertEquals(0, run(dir, src, "--lex", "-d", asmDir.toString()));
+
+        assertFalse(Files.exists(asmDir.resolve("prog.s")),
+            "--lex should not produce .s file");
+    }
+
+    @Test
+    void irgenFlagDoesNotProduceAssembly(@TempDir Path dir) throws Exception {
+        Path src = dir.resolve("prog.eta");
+        Files.writeString(src, VALID_PROGRAM);
+        Path asmDir = dir.resolve("asm");
+
+        assertEquals(0, run(dir, src, "--irgen", "-d", asmDir.toString()));
+
+        assertTrue(Files.exists(out(dir, "prog", "ir")),
+            "--irgen should produce .ir file");
+        assertFalse(Files.exists(asmDir.resolve("prog.s")),
+            "--irgen should not produce .s file");
+    }
+
+    @Test
+    void irrunFlagDoesNotProduceAssembly(@TempDir Path dir) throws Exception {
+        Path src = dir.resolve("prog.eta");
+        Files.writeString(src, VALID_PROGRAM);
+        Path asmDir = dir.resolve("asm");
+
+        assertEquals(0, run(dir, src, "--irrun", "-d", asmDir.toString()));
+
+        assertFalse(Files.exists(asmDir.resolve("prog.s")),
+            "--irrun should not produce .s file");
+    }
+
+    @Test
+    void assemblyDirFlagWritesToSpecifiedDir(@TempDir Path dir) throws Exception {
+        Path src = dir.resolve("prog.eta");
+        Files.writeString(src, VALID_PROGRAM);
+        Path asmDir = dir.resolve("outdir");
+
+        assertEquals(0, run(dir, src, "-d", asmDir.toString()));
+
+        assertTrue(Files.exists(asmDir.resolve("prog.s")),
+            "-d should write .s to the specified directory");
+    }
+
+    @Test
+    void frontendErrorDoesNotProduceAssembly(@TempDir Path dir) throws Exception {
+        Path src = dir.resolve("bad.eta");
+        Files.writeString(src, PARSE_ERROR_SOURCE);
+        Path asmDir = dir.resolve("asm");
+
+        run(dir, src, "-d", asmDir.toString());
+
+        assertFalse(Files.exists(asmDir.resolve("bad.s")),
+            "frontend error should not produce .s file");
+    }
 }
