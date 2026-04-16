@@ -69,10 +69,13 @@ These do not affect code generation at the moment.
   will use static layouts.
 - We are not considering strength reduction tiles as optimizations, per Prof.
   Myers.
+
 - `arr[f()] = g()` evaluates `f()` first, then `g()`
 - `a, a = 2, 3` (assuming a declared before) is valid, since there's nothing against it.
   `a` is assigned `3` at the end of this statement.
 - `i, arr[i] = f(), g()` uses the original value of `i` in `arr[i]`
+- `a:int[], b:int[] = {1, 2, 3}, length(a)` is not allowed, since `a` is not defined
+- `a:int[] = {1, 2, 3}; a, b:int = {1, 0}, length(a)` results in `b` getting `3` at the end
 
 ### Previous Assignment Bugs
 
