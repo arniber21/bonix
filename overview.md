@@ -65,11 +65,14 @@ These do not affect code generation at the moment.
 - We are not considering strength reduction tiles as optimizations, per Prof.
   Myers.
 - `arr[f()] = g()` evaluates `f()` first, then `g()`
-- `a, a = 2, 3` (assuming a declared before) is valid, since there's nothing against it.
+- `a, a = 2, 3` (assuming a declared before) is valid, since there's nothing
+  against it.
   `a` is assigned `3` at the end of this statement.
 - `i, arr[i] = f(), g()` uses the original value of `i` in `arr[i]`
-- `a:int[], b:int[] = {1, 2, 3}, length(a)` is not allowed, since `a` is not defined
-- `a:int[] = {1, 2, 3}; a, b:int = {1, 0}, length(a)` results in `b` getting `3` at the end
+- `a:int[], b:int[] = {1, 2, 3}, length(a)` is not allowed, since `a` is not
+  defined
+- `a:int[] = {1, 2, 3}; a, b:int = {1, 0}, length(a)` results in `b` getting `3`
+  at the end
 
 ### Previous Assignment Bugs
 
@@ -134,6 +137,16 @@ recursively tiled holes. We also extended our pattern language to support
 sequence matching for multi-statement idioms. We added empirical
 binding/reference patterns, so complex cases remain in the same abstraction and
 avoid ad hoc checks.
+
+### Tiling Algorithm
+
+Our `Tiler` takes in a canonicalized `IRCompUnit` and turns it into a map from
+function names to a `List<Instruction>` (the assembly output). It directly
+performs the dynamic programming algorithm described in lecture to pick the most
+optimal tiling of the functions. This ensures that the lowest cost tiling
+arrangement is selected while keeping the tiling process algorithmically
+efficient. When a pattern returns a match, we extract the returned holes and
+recursively tile them.
 
 ### ABI / Calling Convention
 
