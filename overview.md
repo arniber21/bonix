@@ -5,6 +5,8 @@
 Authors: Arnab Ghosh (ag2583), Adam Hoskin (amh445), Cam Mazzacane (clm357),
 Shawn Zou (sz684).
 
+### Tech Stack:
+
 - Language: Java 25 (Java is a general-purpose programming language)
 - Build Tool: Gradle (Gradle is a build automation tool for software projects)
 - Containerization: Docker (Docker is a tool that packages software for
@@ -16,7 +18,7 @@ Shawn Zou (sz684).
 
 ### Running the Program:
 
-Using Gradle (preferred)
+#### Using Gradle (preferred)
 
 On your local machine, ensure Java 25 is installed. In our directory, run the
 ./etac-build script. This script runs ./gradlew installDist. Afterward, you can
@@ -86,22 +88,22 @@ We fixed a few problems from PA4:
 
 ### Architecture
 
-Full Compiler Pipeline
+#### Full Compiler Pipeline
 
 The full compiler pipeline is as follows:
 
 - We run the Lexer to generate a list of tokens. We run the Parser on the Lexer
-  output and generate an AAST. We run the TypeChecker on the AST to generate a
+  output and generate an AST. We run the TypeChecker on the AST to generate a
   Typed AST. Optionally, run the following optimizations:
     - Constant-folding (AST-level), expression simplification
     - Statement simplification
-- We run the IR Generator to produce canonicalized IIR. At the IR level, we can
+- We run the IR Generator to produce canonicalized IR. At the IR level, we can
   optionally perform constant folding. We perform a round-trip between SSA and
-  non-SSA canonicalized IIR. We tile the canonicalized IR into a map from
+  non-SSA canonicalized IR. We tile the canonicalized IR into a map from
   functions to lists of Instructions.
 - The ASM emitter takes the map and generates working Intel assembly.
 
-Tiles
+### Tiles
 
 Our tiles are defined in Tiles.java. We use a Tile class that lets us add tiles
 modularly, without needing to handle the tiling algorithm or other concerns.
@@ -118,7 +120,7 @@ tiles; and sequence tiles for multi-statement patterns (such as swaps).
 - Call / return tiles
 - Sequence tiles for multi-statement patterns such as swaps
 
-Patterns
+### Patterns
 
 We developed a 'Pattern' abstraction to help the Tiler match code shapes to
 tiles. This abstraction separates matching IR nodes from the generation of
@@ -133,7 +135,7 @@ sequence matching for multi-statement idioms. We added empirical
 binding/reference patterns, so complex cases remain in the same abstraction and
 avoid ad hoc checks.
 
-ABI / Calling Convention
+### ABI / Calling Convention
 
 We follow the System V Application Binary Interface (ABI) and its calling
 convention. This set of rules determines how functions are called, how arguments
@@ -159,7 +161,7 @@ other ABI-defined registers are only used at call or return boundaries. They are
 used as required by the calling convention. As a result, we do not need
 callee-saved save/restore logic in this assignment.
 
-Register Allocation
+### Register Allocation
 
 The Spill-All Register Allocator assigns registers in the most conservative way
 possible: whenever a new location for a temporary variable is needed, it pushes
@@ -187,7 +189,7 @@ compiler temporary has a stable stack location. Scratch registers are used only
 for single-instruction execution. This makes the generated assembly harder to
 read.
 
-Assembly Emitter
+### Assembly Emitter
 
 First, our emitter tells the assembler to use Intel syntax. We use the .text
 modifier to enter the code section. Each function emitted by the emitter
@@ -198,8 +200,6 @@ the emitter adds a .data section for IR data blocks. Each block is aligned to 8
 bytes. Each payload entry is emitted with .quad. This separation lets the tiler
 and allocator focus on instructions. The emitter handles the final assembly
 syntax.
-
-Compiler Pipeline
 
 We added code generation to the CompilerPipeline by writing a function that took
 in the IRCompUnit and generated a String of the produced assembly. First, we
@@ -257,6 +257,8 @@ iterated once they were integrated:
 - Finally, we spent a large amount of time on testing, especially the targeted
   unit tests for instruction selection and Docker-backed end-to-end tests for
   assembled binaries.
+
+Work was done through pair-programming, so everyone contributed to the project!
 
 ## AI usage
 
