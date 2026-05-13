@@ -1,0 +1,11 @@
+// EXPECTED: Duplicate record definition
+record Dup {
+    a: int
+}
+
+record Dup {
+    b: bool
+}
+
+main(args: int[][]) {
+}

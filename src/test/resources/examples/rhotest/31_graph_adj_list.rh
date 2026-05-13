@@ -1,0 +1,44 @@
+use io
+use conv
+
+record AdjNode {
+    to: int
+    next: AdjNode
+}
+
+record Graph {
+    n: int
+    adj: AdjNode[]
+}
+
+newGraph(n: int): Graph {
+    a: AdjNode[n]
+    return Graph(n, a)
+}
+
+addEdge(g: Graph, u: int, v: int) {
+    g.adj[u] = AdjNode(v, g.adj[u])
+}
+
+degree(g: Graph, u: int): int {
+    d: int = 0
+    a: AdjNode = g.adj[u]
+    while (a != null) {
+        d = d + 1
+        a = a.next
+    }
+    return d
+}
+
+main(args: int[][]) {
+    g: Graph = newGraph(4)
+    addEdge(g, 0, 1)
+    addEdge(g, 0, 2)
+    addEdge(g, 0, 3)
+    addEdge(g, 1, 2)
+    addEdge(g, 2, 3)
+    println(unparseInt(degree(g, 0)))
+    println(unparseInt(degree(g, 1)))
+    println(unparseInt(degree(g, 2)))
+    println(unparseInt(degree(g, 3)))
+}

@@ -1,0 +1,33 @@
+use io
+use conv
+
+record Either {
+    isLeft: bool
+    leftVal: int
+    rightStr: int[]
+}
+
+leftOf(x: int): Either {
+    return Either(true, x, "")
+}
+
+rightOf(s: int[]): Either {
+    return Either(false, 0, s)
+}
+
+show(e: Either) {
+    if (e.isLeft) {
+        print("L:")
+        println(unparseInt(e.leftVal))
+    } else {
+        print("R:")
+        println(e.rightStr)
+    }
+}
+
+main(args: int[][]) {
+    show(leftOf(7))
+    show(rightOf("hi"))
+    show(leftOf(-3))
+    show(rightOf("done"))
+}

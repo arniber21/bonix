@@ -1,0 +1,21 @@
+use io
+use conv
+
+// Five-level dead pyramid: d1..d4 each compute multiplications and
+// `junk` aggregates them, but nothing reads any of it. dce removes
+// the whole pyramid; ~15 muls per iter saved.
+main(args: int[][]) {
+    n: int = 75000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        d1: int = i * i * i * i
+        d2: int = d1 * d1 + d1 * 7
+        d3: int = d2 * d1 - d1 * d2 + d2 * d2
+        d4: int = d3 * d2 + d1 * d3 - d2 * d1
+        junk: int = d4 + d3 + d2 + d1
+        sum = sum + i
+        i = i + 1
+    }
+    if sum != 2812499962500000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

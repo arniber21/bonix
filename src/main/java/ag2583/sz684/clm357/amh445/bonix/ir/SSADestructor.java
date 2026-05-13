@@ -130,6 +130,7 @@ public final class SSADestructor {
             case IRCallStmt(var target, var nReturns, var args) ->
                 f.IRCallStmt(deVersionExpr(target), nReturns, args.stream().map(this::deVersionExpr).toList());
             case IRExp(var expr) -> f.IRExp(deVersionExpr(expr));
+            case IRSet(var shadowVar, var value) -> f.IRSet(shadowVar, deVersionExpr(value));
             case IRLabel _, IRPhi _ -> stmt;
             case IRSeq _ -> throw new IllegalStateException("IRSeq in lowered IR");
         };
@@ -144,7 +145,8 @@ public final class SSADestructor {
             case IRCall(var target, var args) ->
                 f.IRCall(deVersionExpr(target), args.stream().map(this::deVersionExpr).toList());
             case IRESeq _ -> throw new IllegalStateException("IRESeq in lowered IR");
-            case IRConst _, IRName _ -> expr;
+            case IRGet(var shadowVar) -> f.IRGet(shadowVar);
+            case IRConst _, IRName _, IRUndef _ -> expr;
         };
     }
 

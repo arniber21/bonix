@@ -1,0 +1,20 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 10000000
+    sum: int = 0
+    product: int = 1
+    i: int = 1
+    while i <= n {
+        // Mix of arithmetic, division, comparison, branch.
+        if ((i / 4) * 4 == i) {
+            sum = sum + i * 8
+        } else {
+            sum = sum + i / 2
+        }
+        product = (product + i) % 1000000007
+        i = i + 1
+    }
+    println(unparseInt(sum + product))
+}

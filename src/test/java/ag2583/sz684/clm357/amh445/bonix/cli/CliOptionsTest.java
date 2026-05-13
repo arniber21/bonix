@@ -91,13 +91,15 @@ class CliOptionsTest {
         Path sourceFile = TestResources.EXAMPLES.resolve("hello.eta");
 
         CliOptions options = new CliOptions();
-        CommandLine cmd = new CommandLine(options);
+        CommandLine cmd = CliOptions.buildCommandLine(options);
 
         int exitCode = cmd.execute("--lex", "-O",
             sourceFile.toString());
 
         assertEquals(0, exitCode);
-        assertTrue(options.isOptimizationDisabled(),
+        assertEquals(
+            ag2583.sz684.clm357.amh445.bonix.optimization.OptimizationConfig.disabled(),
+            options.getOptimizationConfig(),
             "Optimizations should be disabled when -O is passed");
     }
 
@@ -106,11 +108,13 @@ class CliOptionsTest {
         Path sourceFile = TestResources.EXAMPLES.resolve("hello.eta");
 
         CliOptions options = new CliOptions();
-        CommandLine cmd = new CommandLine(options);
+        CommandLine cmd = CliOptions.buildCommandLine(options);
 
         cmd.execute(sourceFile.toString());
 
-        assertFalse(options.isOptimizationDisabled(),
+        assertEquals(
+            ag2583.sz684.clm357.amh445.bonix.optimization.OptimizationConfig.allEnabled(),
+            options.getOptimizationConfig(),
             "Optimizations should be enabled by default");
     }
 
@@ -134,7 +138,7 @@ class CliOptionsTest {
         Path diagnosticDir = tempDir.resolve("out");
 
         CliOptions options = new CliOptions();
-        CommandLine cmd = new CommandLine(options);
+        CommandLine cmd = CliOptions.buildCommandLine(options);
 
         int exitCode = cmd.execute(
             "--lex",
@@ -147,7 +151,9 @@ class CliOptionsTest {
         assertEquals(0, exitCode);
         assertTrue(options.writeLexedFile(), "Lex-only should be set");
         assertTrue(options.isVerbose(), "Verbose should be set");
-        assertTrue(options.isOptimizationDisabled(),
+        assertEquals(
+            ag2583.sz684.clm357.amh445.bonix.optimization.OptimizationConfig.disabled(),
+            options.getOptimizationConfig(),
             "Optimizations should be disabled");
         assertEquals(diagnosticDir, options.getDiagnosticDir());
     }

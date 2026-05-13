@@ -1,0 +1,16 @@
+use io
+use conv
+
+arr: int[]
+
+getArr(): int[] {
+    return arr
+}
+
+main(args: int[][]) {
+    arr = {10, 20, 30, 40, 50}
+    getArr()[1] = 99
+    println(unparseInt(arr[1]))
+    getArr()[0] = 42
+    println(unparseInt(arr[0]))
+}

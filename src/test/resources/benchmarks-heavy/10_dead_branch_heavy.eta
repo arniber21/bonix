@@ -1,0 +1,18 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 2200000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        if true {
+            sum = sum + i
+        } else {
+            sum = sum - i
+            sum = sum * 0
+        }
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

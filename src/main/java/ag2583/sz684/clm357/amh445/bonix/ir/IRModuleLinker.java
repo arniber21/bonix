@@ -7,6 +7,7 @@ import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTRenamer;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRCompUnit;
 import ag2583.sz684.clm357.amh445.bonix.ir.visit.IRConstFoldVisitor;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
+import ag2583.sz684.clm357.amh445.bonix.optimization.OptimizationConfig;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
 import ag2583.sz684.clm357.amh445.bonix.types.TypeChecker;
 import ag2583.sz684.clm357.amh445.util.FileController;
@@ -33,11 +34,15 @@ import java.util.Set;
 public final class IRModuleLinker {
 
     private final FileController fileController;
-    private final boolean optimize;
+    private final OptimizationConfig optimizationConfig;
 
     public IRModuleLinker(FileController fileController, boolean optimize) {
+        this(fileController, optimize ? OptimizationConfig.allEnabled() : OptimizationConfig.disabled());
+    }
+
+    public IRModuleLinker(FileController fileController, OptimizationConfig optimizationConfig) {
         this.fileController = fileController;
-        this.optimize = optimize;
+        this.optimizationConfig = optimizationConfig;
     }
 
     /**
@@ -53,6 +58,13 @@ public final class IRModuleLinker {
     public IRCompUnit link(IRCompUnit base, List<String> importedModules,
                            Map<String, String> funcOrigin) throws Exception {
         return merge(base, importedModules, funcOrigin, new HashSet<>());
+    }
+
+    public IRCompUnit link(IRCompUnit base, List<String> importedModules,
+                           Map<String, String> funcOrigin, String selfModule) throws Exception {
+        Set<String> visited = new HashSet<>();
+        if (selfModule != null) visited.add(selfModule);
+        return merge(base, importedModules, funcOrigin, visited);
     }
 
     private IRCompUnit merge(IRCompUnit base, List<String> modules,
@@ -74,19 +86,27 @@ public final class IRModuleLinker {
 
             Lexer lexer = new Lexer(new StringReader(src));
             Parser parser = new Parser(lexer);
-            ASTNode.Program prog = (ASTNode.Program) parser.parse().value;
+            ASTNode.Program prog = parseAsProgram(parser, moduleName);
 
             TypeChecker checker = new TypeChecker(fileController);
+            checker.setSelfModuleName(moduleName);
             TypedProgram typed = checker.check(prog);
+            checker.validateAgainstRhoInterface(moduleName, typed);
             typed = TypedASTRenamer.abiRename(
                 TypedASTRenamer.alphaRename(typed), checker.getContext(), moduleName);
-            if (optimize) {
+            if (optimizationConfig.frontendAstPhaseEnabled()) {
                 typed = TypedASTOptimizer.runAllOptimizationPasses(typed);
             }
 
-            IRCompUnit ir = new IRGenerator(moduleName).generate(typed);
+            IRGenerator gen = new IRGenerator(moduleName);
+            IRCompUnit ir = gen.generate(typed);
+            for (Map.Entry<String, Integer> e :
+                    checker.getInterfacePrefixRecords(moduleName, typed).entrySet()) {
+                ir = IRCompUnitBuilder.withFunction(
+                    ir, gen.generateBridgeConstructor(e.getKey(), e.getValue()));
+            }
             IRCompUnit lowered = new IRLowerer().lowerCompUnit(ir);
-            if (optimize) {
+            if (optimizationConfig.loweredIrCleanupEnabled()) {
                 lowered = (IRCompUnit) new IRConstFoldVisitor(
                     new IRNodeFactory_c()).visit(lowered);
             }
@@ -96,5 +116,26 @@ public final class IRModuleLinker {
             base = merge(base, typed.importedModules(), funcOrigin, visited);
         }
         return base;
+    }
+
+    /**
+     * Parses the next compilation unit from {@code parser} as a {@link ASTNode.Program}.
+     * If the file contains only record definitions (no function bodies) the parser
+     * may produce an {@link ASTNode.Interface} node instead; in that case the record
+     * definitions are wrapped in a synthetic {@code Program} with no use-statements.
+     */
+    private static ASTNode.Program parseAsProgram(Parser parser, String moduleName)
+            throws Exception {
+        Object value = parser.parse().value;
+        if (value instanceof ASTNode.Program p) {
+            return p;
+        }
+        if (value instanceof ASTNode.Interface iface) {
+            return new ASTNode.Program(
+                List.of(),
+                iface.recordDefinitions().stream().map(r -> (ASTNode) r).toList());
+        }
+        throw new IllegalStateException(
+            "Unexpected parse result for module '" + moduleName + "': " + value);
     }
 }

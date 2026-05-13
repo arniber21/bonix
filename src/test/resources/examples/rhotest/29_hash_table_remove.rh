@@ -1,0 +1,74 @@
+use io
+use conv
+
+record Entry {
+    key: int
+    value: int
+    next: Entry
+}
+
+record Map {
+    buckets: Entry[]
+}
+
+newMap(n: int): Map {
+    arr: Entry[n]
+    return Map(arr)
+}
+
+idx(m: Map, k: int): int {
+    h: int = k
+    if (h < 0) {
+        h = -h
+    }
+    return h % length(m.buckets)
+}
+
+put(m: Map, k: int, v: int) {
+    i: int = idx(m, k)
+    m.buckets[i] = Entry(k, v, m.buckets[i])
+}
+
+remove(m: Map, k: int): bool {
+    i: int = idx(m, k)
+    e: Entry = m.buckets[i]
+    if (e == null) {
+        return false
+    }
+    if (e.key == k) {
+        m.buckets[i] = e.next
+        return true
+    }
+    while (e.next != null) {
+        if (e.next.key == k) {
+            e.next = e.next.next
+            return true
+        }
+        e = e.next
+    }
+    return false
+}
+
+contains(m: Map, k: int): bool {
+    i: int = idx(m, k)
+    e: Entry = m.buckets[i]
+    while (e != null) {
+        if (e.key == k) {
+            return true
+        }
+        e = e.next
+    }
+    return false
+}
+
+main(args: int[][]) {
+    m: Map = newMap(3)
+    put(m, 1, 10)
+    put(m, 4, 40)
+    put(m, 7, 70)
+    if (contains(m, 4)) { println("has 4") }
+    if (remove(m, 4)) { println("removed 4") }
+    if (!contains(m, 4)) { println("gone 4") }
+    if (!remove(m, 99)) { println("no 99") }
+    if (contains(m, 1)) { println("has 1") }
+}

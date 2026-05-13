@@ -1,0 +1,49 @@
+use io
+use conv
+
+record Node {
+    priority: int
+    value: int
+    next: Node
+}
+
+record PQ {
+    head: Node
+    size: int
+}
+
+push(pq: PQ, p: int, v: int) {
+    n: Node = Node(p, v, null)
+    if ((pq.head == null) | (pq.head.priority > p)) {
+        n.next = pq.head
+        pq.head = n
+        pq.size = pq.size + 1
+        return
+    }
+    cur: Node = pq.head
+    while ((cur.next != null) & (cur.next.priority <= p)) {
+        cur = cur.next
+    }
+    n.next = cur.next
+    cur.next = n
+    pq.size = pq.size + 1
+}
+
+pop(pq: PQ): int {
+    v: int = pq.head.value
+    pq.head = pq.head.next
+    pq.size = pq.size - 1
+    return v
+}
+
+main(args: int[][]) {
+    pq: PQ = PQ(null, 0)
+    push(pq, 3, 30)
+    push(pq, 1, 10)
+    push(pq, 4, 40)
+    push(pq, 1, 11)
+    push(pq, 2, 20)
+    while (pq.size > 0) {
+        println(unparseInt(pop(pq)))
+    }
+}

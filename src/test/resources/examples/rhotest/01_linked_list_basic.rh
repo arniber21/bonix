@@ -1,0 +1,16 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+main(args: int[][]) {
+    head: Node = Node(10, Node(20, Node(30, Node(40, null))))
+    n: Node = head
+    while (n != null) {
+        println(unparseInt(n.value))
+        n = n.next
+    }
+}

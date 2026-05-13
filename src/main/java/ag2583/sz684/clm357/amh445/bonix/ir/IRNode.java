@@ -49,7 +49,7 @@ public sealed interface IRNode permits IRNode.IRExpr, IRNode.IRStmt,
     }
 
     sealed interface IRExpr extends IRNode permits IRConst, IRTemp, IRName, IRMem,
-            IRBinOp, IRCall, IRESeq {
+            IRBinOp, IRCall, IRESeq, IRGet, IRUndef {
 
         default boolean isConstant() { return false; }
 
@@ -82,7 +82,7 @@ public sealed interface IRNode permits IRNode.IRExpr, IRNode.IRStmt,
     }
 
     sealed interface IRStmt extends IRNode permits IRExp, IRMove, IRReturn, IRSeq,
-            IRLabel, IRJump, IRCJump, IRCallStmt, IRPhi {
+            IRLabel, IRJump, IRCJump, IRCallStmt, IRPhi, IRSet {
 
         @Override
         default CheckCanonicalIRVisitor checkCanonicalEnter(CheckCanonicalIRVisitor v) { return v; }
@@ -170,6 +170,31 @@ public sealed interface IRNode permits IRNode.IRExpr, IRNode.IRStmt,
             p.printAtom("NAME");
             p.printAtom(name);
             p.endList();
+        }
+    }
+
+    /** A shadow-variable lookup used by the release SSA form. GET(var) */
+    record IRGet(String var) implements IRExpr {
+        @Override
+        public String label() { return "GET(" + var + ")"; }
+
+        @Override
+        public void printSExp(SExpPrinter p) {
+            p.startList();
+            p.printAtom("GET");
+            p.printAtom(var);
+            p.endList();
+        }
+    }
+
+    /** An undefined value used by the release SSA form. UNDEF */
+    record IRUndef() implements IRExpr {
+        @Override
+        public String label() { return "UNDEF"; }
+
+        @Override
+        public void printSExp(SExpPrinter p) {
+            p.printAtom("UNDEF");
         }
     }
 
@@ -649,6 +674,35 @@ public sealed interface IRNode permits IRNode.IRExpr, IRNode.IRStmt,
             p.printAtom(Long.toString(nReturns));
             target.printSExp(p);
             for (IRExpr arg : args) arg.printSExp(p);
+            p.endList();
+        }
+    }
+
+    /** A shadow-variable assignment used by the release SSA form. SET(var, value) */
+    record IRSet(String var, IRExpr value) implements IRStmt {
+        @Override
+        public String label() { return "SET"; }
+
+        @Override
+        public IRNode visitChildren(IRVisitor v) {
+            IRExpr newValue = (IRExpr) v.visit(this, this.value);
+            if (newValue != this.value) return v.nodeFactory().IRSet(var, newValue);
+            return this;
+        }
+
+        @Override
+        public <T> T aggregateChildren(AggregateVisitor<T> v) {
+            T result = v.unit();
+            result = v.bind(result, v.visit(value));
+            return result;
+        }
+
+        @Override
+        public void printSExp(SExpPrinter p) {
+            p.startList();
+            p.printAtom("SET");
+            p.printAtom(var);
+            value.printSExp(p);
             p.endList();
         }
     }

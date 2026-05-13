@@ -1,0 +1,17 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 40000
+    total: int = 0
+    i: int = 0
+    while i < n {
+        j: int = 0
+        while j < n {
+            total = total + 1
+            j = j + 1
+        }
+        i = i + 1
+    }
+    println(unparseInt(total))
+}

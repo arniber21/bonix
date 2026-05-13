@@ -1,0 +1,40 @@
+use io
+use conv
+
+record Fraction {
+    num: int
+    den: int
+}
+
+gcd(a: int, b: int): int {
+    if (a < 0) { a = -a }
+    if (b < 0) { b = -b }
+    while (b != 0) {
+        t: int = a % b
+        a = b
+        b = t
+    }
+    return a
+}
+
+simplify(f: Fraction): Fraction {
+    g: int = gcd(f.num, f.den)
+    return Fraction(f.num / g, f.den / g)
+}
+
+addF(a: Fraction, b: Fraction): Fraction {
+    return simplify(Fraction(a.num * b.den + b.num * a.den, a.den * b.den))
+}
+
+show(f: Fraction) {
+    print(unparseInt(f.num))
+    print("/")
+    println(unparseInt(f.den))
+}
+
+main(args: int[][]) {
+    a: Fraction = Fraction(1, 2)
+    b: Fraction = Fraction(1, 3)
+    show(addF(a, b))
+    show(simplify(Fraction(8, 12)))
+}

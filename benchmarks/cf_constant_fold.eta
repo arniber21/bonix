@@ -1,0 +1,19 @@
+use io
+use conv
+
+// Two big sum/product constant chains plus a quadratic-style combiner.
+// cf folds the whole nested expression to one int; without cf it's
+// ~30 ops per iter.
+main(args: int[][]) {
+    n: int = 45000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        k: int = (1+2+3+4+5+6+7+8+9+10) * (11+12+13+14+15)
+        m: int = (16-17+18-19+20-21+22-23+24) * (25+26+27+28+29)
+        p: int = k*m + (k+m)*(k-m) + k*k - m*m + 31*37
+        sum = sum + i + p
+        i = i + 1
+    }
+    if sum != 1941070342500000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

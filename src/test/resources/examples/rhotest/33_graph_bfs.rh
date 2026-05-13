@@ -1,0 +1,82 @@
+use io
+use conv
+
+record AdjNode {
+    to: int
+    next: AdjNode
+}
+
+record Graph {
+    n: int
+    adj: AdjNode[]
+}
+
+record QNode {
+    value: int
+    next: QNode
+}
+
+record Queue {
+    head: QNode
+    tail: QNode
+}
+
+enqueue(q: Queue, v: int) {
+    n: QNode = QNode(v, null)
+    if (q.tail == null) {
+        q.head = n
+        q.tail = n
+        return
+    }
+    q.tail.next = n
+    q.tail = n
+}
+
+dequeue(q: Queue): int {
+    v: int = q.head.value
+    q.head = q.head.next
+    if (q.head == null) {
+        q.tail = null
+    }
+    return v
+}
+
+isEmpty(q: Queue): bool {
+    return q.head == null
+}
+
+addEdge(g: Graph, u: int, v: int) {
+    g.adj[u] = AdjNode(v, g.adj[u])
+}
+
+bfs(g: Graph, src: int) {
+    visited: bool[g.n]
+    q: Queue = Queue(null, null)
+    enqueue(q, src)
+    visited[src] = true
+    while (!isEmpty(q)) {
+        u: int = dequeue(q)
+        print(unparseInt(u))
+        print(" ")
+        a: AdjNode = g.adj[u]
+        while (a != null) {
+            if (!visited[a.to]) {
+                visited[a.to] = true
+                enqueue(q, a.to)
+            }
+            a = a.next
+        }
+    }
+    println("")
+}
+
+main(args: int[][]) {
+    arr: AdjNode[6]
+    g: Graph = Graph(6, arr)
+    addEdge(g, 0, 1)
+    addEdge(g, 0, 2)
+    addEdge(g, 1, 3)
+    addEdge(g, 2, 4)
+    addEdge(g, 3, 5)
+    bfs(g, 0)
+}

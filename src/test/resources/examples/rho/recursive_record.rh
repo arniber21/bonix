@@ -1,0 +1,20 @@
+record Node {
+    value: int
+    next: Node
+}
+
+isEmpty(n: Node): bool {
+    return n == null
+}
+
+next(n: Node): Node {
+    return n.next
+}
+
+setNext(n: Node, m: Node) {
+    n.next = m
+}
+
+main(args: int[][]) {
+    n: Node = null
+}

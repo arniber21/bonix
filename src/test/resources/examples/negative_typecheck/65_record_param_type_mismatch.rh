@@ -1,0 +1,19 @@
+// EXPECTED: expected RecordType[name=A] but got RecordType[name=B]
+record A {
+    x: int
+}
+
+record B {
+    y: int
+}
+
+takesA(a: A): int {
+    return a.x
+}
+
+bad(b: B): int {
+    return takesA(b)
+}
+
+main(args: int[][]) {
+}

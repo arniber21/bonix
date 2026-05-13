@@ -42,6 +42,7 @@ import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.MethodSignature;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.Parameter;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ProcedureCall;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.Program;
+import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.RecordDefinition;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ReturnStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.Statement;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.StringLiteral;
@@ -156,10 +157,13 @@ public class ParserFuzzTest {
                     }).toList();
                 yield new Program(uses, mutatedDefs);
             }
-            case Interface(List<MethodSignature> sigs, int line, int column) -> {
+            case Interface(
+                List<MethodSignature> sigs, List<RecordDefinition> records, int line,
+                int column
+            ) -> {
                 List<MethodSignature> mutatedSigs = sigs.stream()
                     .map(s -> (MethodSignature) mutateAST(s, rng, depth - 1)).toList();
-                yield new Interface(mutatedSigs);
+                yield new Interface(mutatedSigs, records);
             }
             case UseStatement us -> us;
             case MethodSignature(
@@ -448,6 +452,12 @@ public class ParserFuzzTest {
                 }
                 yield new ArrayType(mutatedBase, size);
             }
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.RecordType _ -> node;
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.RecordDefinition _ -> node;
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.FieldDeclaration _ -> node;
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.NullLiteral _ -> node;
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.FieldAccess _ -> node;
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.FieldAccessTarget _ -> node;
         };
     }
 
@@ -495,9 +505,14 @@ public class ParserFuzzTest {
                 uses.forEach(this::checkInvariants);
                 defs.forEach(this::checkInvariants);
             }
-            case Interface(List<MethodSignature> sigs, int line1, int column1) -> {
+            case Interface(
+                List<MethodSignature> sigs, List<RecordDefinition> records, int line1,
+                int column1
+            ) -> {
                 assertNotNull(sigs, "Interface.methodSignatures must not be null");
+                assertNotNull(records, "Interface.records must not be null");
                 sigs.forEach(this::checkInvariants);
+                records.forEach(this::checkInvariants);
             }
             case UseStatement(String name, int line, int column) -> {
                 assertNotNull(name, "UseStatement.moduleName must not be null");
@@ -683,6 +698,18 @@ public class ParserFuzzTest {
                 assertNotNull(size, "ArrayType.size must not be null");
                 checkInvariants(base);
                 size.thenDo(this::checkInvariants);
+            }
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.RecordType _ -> {
+            }
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.RecordDefinition _ -> {
+            }
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.FieldDeclaration _ -> {
+            }
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.NullLiteral _ -> {
+            }
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.FieldAccess _ -> {
+            }
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.FieldAccessTarget _ -> {
             }
         }
     }

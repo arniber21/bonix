@@ -1,0 +1,24 @@
+use io
+use conv
+
+// Constant propagation: (n/2)*2 == n is the parity test. SCCP can
+// recognize n/2 is reused on the true branch, threading the value.
+steps(n: int): int {
+    count: int = 0
+    while n > 1 {
+        if ((n / 2) * 2 == n) { n = n / 2 }
+        else { n = 3 * n + 1 }
+        count = count + 1
+    }
+    return count
+}
+
+main(args: int[][]) {
+    upper: int = 500000
+    sum: int = 0
+    i: int = 1
+    while i <= upper { sum = sum + steps(i); i = i + 1 }
+    expected: int = 62134795
+    if sum != expected { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

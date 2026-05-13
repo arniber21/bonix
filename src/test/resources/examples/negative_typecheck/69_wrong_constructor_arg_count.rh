@@ -1,0 +1,9 @@
+// EXPECTED: Argument count mismatch
+record Point {
+    x: int
+    y: int
+}
+
+main(args: int[][]) {
+    p: Point = Point(1)
+}

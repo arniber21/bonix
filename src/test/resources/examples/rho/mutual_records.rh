@@ -1,0 +1,20 @@
+record A {
+    bRef: B
+}
+
+record B {
+    aRef: A
+}
+
+backToA(b: B): A {
+    return b.aRef
+}
+
+backToB(a: A): B {
+    return a.bRef
+}
+
+main(args: int[][]) {
+    a: A = null
+    b: B = null
+}

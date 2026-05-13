@@ -1,0 +1,21 @@
+use io
+use conv
+
+record Wrapper {
+    name: int[]
+    inner: Wrapper
+}
+
+main(args: int[][]) {
+    w: Wrapper = Wrapper("alpha", null)
+    if (w.inner == null) {
+        println("inner is null")
+    }
+    w.inner = Wrapper("beta", null)
+    if (w.inner != null) {
+        println(w.inner.name)
+    }
+    if (w.inner.inner == null) {
+        println("grand is null")
+    }
+}

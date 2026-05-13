@@ -49,6 +49,11 @@ public final class SpillAllRegAlloc implements RegAlloc {
         List<Operand> operands = switch (insn) {
             case Instruction.Op op -> op.operands();
             case Instruction.Mov mov -> List.of(mov.dst(), mov.src());
+            case Instruction.ParCopy pc -> {
+                var all = new ArrayList<Operand>();
+                for (var p : pc.pairs()) { all.add(p.dst()); all.add(p.src()); }
+                yield all;
+            }
             case Instruction.Jump jmp -> List.of(jmp.target());
             case Instruction.Label _, Instruction.Directive _ -> List.of();
         };
@@ -71,6 +76,18 @@ public final class SpillAllRegAlloc implements RegAlloc {
             case Instruction.Mov mov -> rewriteMov(mov, slotMap, out);
             case Instruction.Op op -> rewriteOp(op, slotMap, out);
             case Instruction.Jump jmp -> rewriteJump(jmp, slotMap, out);
+            case Instruction.ParCopy pc -> {
+                // Spill-all routes every operand through the stack, so the
+                // parallel-copy semantics is preserved by emitting each
+                // pair as an independent Mov: each pair loads its source
+                // slot before storing to its destination slot, and no
+                // pair's destination overlaps another pair's source in a
+                // way that would matter (every read precedes every write
+                // for that pair, and slots are addressed independently).
+                for (var p : pc.pairs()) {
+                    rewriteMov(new Instruction.Mov(p.dst(), p.src()), slotMap, out);
+                }
+            }
         }
     }
 

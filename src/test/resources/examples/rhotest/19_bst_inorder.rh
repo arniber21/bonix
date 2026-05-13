@@ -1,0 +1,45 @@
+use io
+use conv
+
+record Tree {
+    value: int
+    left: Tree
+    right: Tree
+}
+
+insert(t: Tree, v: int): Tree {
+    if (t == null) {
+        return Tree(v, null, null)
+    }
+    if (v < t.value) {
+        t.left = insert(t.left, v)
+    } else {
+        t.right = insert(t.right, v)
+    }
+    return t
+}
+
+inorder(t: Tree) {
+    if (t == null) {
+        return
+    }
+    inorder(t.left)
+    print(unparseInt(t.value))
+    print(" ")
+    inorder(t.right)
+}
+
+main(args: int[][]) {
+    t: Tree = null
+    t = insert(t, 8)
+    t = insert(t, 3)
+    t = insert(t, 10)
+    t = insert(t, 1)
+    t = insert(t, 6)
+    t = insert(t, 14)
+    t = insert(t, 4)
+    t = insert(t, 7)
+    t = insert(t, 13)
+    inorder(t)
+    println("")
+}

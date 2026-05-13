@@ -1,0 +1,44 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+record Queue {
+    head: Node
+    tail: Node
+}
+
+enqueue(q: Queue, v: int) {
+    n: Node = Node(v, null)
+    if (q.tail == null) {
+        q.head = n
+        q.tail = n
+        return
+    }
+    q.tail.next = n
+    q.tail = n
+}
+
+dequeue(q: Queue): int {
+    v: int = q.head.value
+    q.head = q.head.next
+    if (q.head == null) {
+        q.tail = null
+    }
+    return v
+}
+
+main(args: int[][]) {
+    q: Queue = Queue(null, null)
+    enqueue(q, 1)
+    enqueue(q, 2)
+    enqueue(q, 3)
+    println(unparseInt(dequeue(q)))
+    enqueue(q, 4)
+    println(unparseInt(dequeue(q)))
+    println(unparseInt(dequeue(q)))
+    println(unparseInt(dequeue(q)))
+}

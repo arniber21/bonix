@@ -1,0 +1,4 @@
+// EXPECTED: Undeclared identifier
+main(args: int[][]) {
+    x = null
+}

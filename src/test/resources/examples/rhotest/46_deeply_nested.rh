@@ -1,0 +1,25 @@
+use io
+use conv
+
+record A {
+    val: int
+    next: B
+}
+
+record B {
+    val: int
+    next: C
+}
+
+record C {
+    val: int
+}
+
+main(args: int[][]) {
+    chain: A = A(1, B(2, C(3)))
+    println(unparseInt(chain.val))
+    println(unparseInt(chain.next.val))
+    println(unparseInt(chain.next.next.val))
+    chain.next.next.val = 99
+    println(unparseInt(chain.next.next.val))
+}

@@ -1,0 +1,9 @@
+counter: int
+
+initB() {
+    counter = 20
+}
+
+getB(): int {
+    return counter
+}

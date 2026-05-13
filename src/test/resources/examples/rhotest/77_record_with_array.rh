@@ -1,0 +1,33 @@
+use io
+use conv
+
+record Histogram {
+    counts: int[]
+    n: int
+}
+
+newHist(buckets: int): Histogram {
+    arr: int[buckets]
+    return Histogram(arr, 0)
+}
+
+bump(h: Histogram, b: int) {
+    h.counts[b] = h.counts[b] + 1
+    h.n = h.n + 1
+}
+
+main(args: int[][]) {
+    h: Histogram = newHist(5)
+    samples: int[] = { 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4 }
+    i: int = 0
+    while (i < length(samples)) {
+        bump(h, samples[i])
+        i = i + 1
+    }
+    j: int = 0
+    while (j < length(h.counts)) {
+        println(unparseInt(h.counts[j]))
+        j = j + 1
+    }
+    println(unparseInt(h.n))
+}

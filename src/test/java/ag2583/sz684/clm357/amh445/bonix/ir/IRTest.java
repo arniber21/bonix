@@ -47,6 +47,12 @@ public class IRTest {
         }
     }
 
+    private void assertUniqueBlockLabels(CFG cfg) {
+        List<String> labels = cfg.blocks().stream().map(CFG.BasicBlock::label).toList();
+        assertThat(labels).doesNotContain("_entry");
+        assertThat(labels).doesNotHaveDuplicates();
+    }
+
     @Test
     void linearCodeUnchanged() {
         List<IRStmt> result = reorderDirect(
@@ -223,5 +229,66 @@ public class IRTest {
         assertThat(canonical)
             .as("Reordered IR should be canonical; offender: " + checker.noncanonical())
             .isTrue();
+    }
+
+    @Test
+    void cfgBuildAssignsUniqueSyntheticLabelsToUnlabeledBlocks() {
+        CFG cfg = CFG.build(List.of(
+            f.IRLabel("_start"),
+            f.IRCJump(f.IRConst(1), "_true"),
+            f.IRJump(f.IRName("_false")),
+            f.IRLabel("_true"),
+            f.IRReturn(),
+            f.IRLabel("_false"),
+            f.IRReturn()
+        ));
+
+        assertUniqueBlockLabels(cfg);
+        assertThat(cfg.blocks()).hasSize(4);
+
+        CFG.BasicBlock jumpOnlyBlock = cfg.blocks().get(1);
+        assertThat(jumpOnlyBlock.label()).startsWith("_cfg_bb");
+        assertThat(jumpOnlyBlock.body()).isEmpty();
+        assertThat(jumpOnlyBlock.terminal()
+            .then(stmt -> stmt instanceof IRJump jump
+                && jump.target() instanceof IRName name
+                && name.name().equals("_false"))
+            .orElse(false)).isTrue();
+    }
+
+    @Test
+    void cfgRebuildPreservesUniqueLabelsAfterCanonicalCJumpRoundTrip() {
+        List<IRStmt> reordered = reorderDirect(
+            f.IRLabel("_start"),
+            f.IRJump(f.IRName("_true")),
+            f.IRLabel("_false"),
+            f.IRReturn(),
+            f.IRLabel("_branch"),
+            f.IRCJump(f.IRConst(1), "_true", "_false"),
+            f.IRLabel("_true"),
+            f.IRReturn()
+        );
+
+        int cjumpIndex = -1;
+        for (int i = 0; i < reordered.size(); i++) {
+            if (reordered.get(i) instanceof IRCJump) {
+                cjumpIndex = i;
+                break;
+            }
+        }
+        assertThat(cjumpIndex).isNotNegative();
+        assertThat(reordered.get(cjumpIndex + 1)).isInstanceOf(IRJump.class);
+
+        CFG cfg = CFG.build(reordered);
+        assertUniqueBlockLabels(cfg);
+        assertThat(cfg.blocks().stream().map(CFG.BasicBlock::label))
+            .anyMatch(label -> label.startsWith("_cfg_bb"));
+
+        CFG rebuilt = CFG.build(cfg.flatten());
+        assertUniqueBlockLabels(rebuilt);
+        assertThat(rebuilt.blocks().stream()
+            .filter(block -> block.body().isEmpty())
+            .filter(block -> block.terminal().isPresent())
+            .count()).isGreaterThanOrEqualTo(1);
     }
 }

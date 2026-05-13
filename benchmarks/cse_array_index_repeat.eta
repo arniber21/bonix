@@ -1,0 +1,19 @@
+use io
+use conv
+
+// a[idx] computed 10 times per iter (5 muls each using two loads).
+// GVN+CSE on the load merges to one load per iter; without, 10 loads
+// + 5 muls.
+main(args: int[][]) {
+    a: int[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+    n: int = 65000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        idx: int = i - (i / 10) * 10
+        sum = sum + a[idx]*a[idx] + a[idx]*a[idx] + a[idx]*a[idx]
+                  + a[idx]*a[idx] + a[idx]*a[idx]
+        i = i + 1
+    }
+    if sum != 12512500000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

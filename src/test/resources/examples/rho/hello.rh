@@ -1,0 +1,26 @@
+// Simple hello world program
+use io
+use conv
+
+record Point {
+    x, y: int
+}
+
+getX(p: Point): int {
+    return p.x
+}
+
+getY(p: Point): int {
+    return p.y
+}
+
+setX(p: Point, v: int) {
+    p.x = v
+}
+
+main(args: int[][]) {
+    p: Point = Point(1, 2)
+    println("Hello, Bo Nix!")
+    println(unparseInt(p.x))
+    println(unparseInt(p.y))
+}

@@ -1,0 +1,22 @@
+use io
+use conv
+
+record Pair {
+    a: int
+    b: int
+}
+
+swap(p: Pair) {
+    t: int = p.a
+    p.a = p.b
+    p.b = t
+}
+
+main(args: int[][]) {
+    p: Pair = Pair(7, 3)
+    println(unparseInt(p.a))
+    println(unparseInt(p.b))
+    swap(p)
+    println(unparseInt(p.a))
+    println(unparseInt(p.b))
+}

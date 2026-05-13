@@ -1,0 +1,24 @@
+use io
+use conv
+                                                                                                                                                                       
+main(args: int[][]) {
+  i:int = 0
+  while i < 5 {
+    println("iteration " + unparseInt(i))
+    j:int = 0
+    while j < 4 {
+        println("subiteration " + unparseInt(j))
+        if j == 3 {
+            break
+        }
+        println("subiteration end " + unparseInt(j))
+        j = j + 1
+    }
+    if i > 3 {
+      break
+    }
+    println("after break " + unparseInt(j))
+    println("iteration end " + unparseInt(i))
+    i = i + 1
+  }
+}     

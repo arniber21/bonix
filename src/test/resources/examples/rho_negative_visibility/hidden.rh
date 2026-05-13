@@ -1,0 +1,7 @@
+secretFn(x: int): int {
+    return x * 2
+}
+
+publicFn(x: int): int {
+    return x + 1
+}

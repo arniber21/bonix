@@ -8,6 +8,7 @@ import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ComparisonOperationType;
 import ag2583.sz684.clm357.amh445.bonix.types.Type;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
+import org.graalvm.collections.Pair;
 
 public sealed interface TypedASTNode {
 
@@ -17,7 +18,8 @@ public sealed interface TypedASTNode {
 
     sealed interface TypedDefinition extends TypedASTNode permits
         TypedFunctionDefinition,
-        TypedGlobalVariableDeclaration {
+        TypedGlobalVariableDeclaration,
+        TypedRecordDefinition {
 
     }
 
@@ -37,14 +39,16 @@ public sealed interface TypedASTNode {
         TypedBooleanBinaryOperation, TypedComparisonOperation,
         TypedArithmeticUnaryOperation,
         TypedBooleanUnaryOperation, TypedFunctionCall, TypedLengthExpression,
-        TypedVariableIdentifier, TypedArrayAccess {
+        TypedVariableIdentifier, TypedArrayAccess,
+        TypedNullLiteral, TypedFieldAccess {
 
         Type type();
     }
 
     sealed interface TypedAssignmentTarget extends TypedASTNode permits
         TypedIdentifierTarget,
-        TypedArrayAccessTarget, TypedUnderscoreTarget, TypedDeclarationTarget {
+        TypedArrayAccessTarget, TypedUnderscoreTarget, TypedDeclarationTarget,
+        TypedFieldAccessTarget {
 
         Type type();
     }
@@ -385,5 +389,57 @@ public sealed interface TypedASTNode {
                                    int column) implements
         TypedASTNode {
 
+    }
+
+    /// Rho: typed `null`. Type is supplied by checking-mode context.
+    record TypedNullLiteral(Type type, int line, int column) implements
+        TypedExpression {
+
+        TypedNullLiteral(Type type) {
+            this(type, 0, 0);
+        }
+    }
+
+    /// Rho: typed field access `e.f`.
+    record TypedFieldAccess(TypedExpression object, String field, Type type,
+                            int line, int column) implements TypedExpression {
+
+        TypedFieldAccess(TypedExpression object, String field, Type type) {
+            this(object, field, type, 0, 0);
+        }
+    }
+
+    /// Rho: typed field access lvalue.
+    record TypedFieldAccessTarget(TypedExpression object, String field,
+                                  Type type, int line,
+                                  int column) implements TypedAssignmentTarget {
+
+        TypedFieldAccessTarget(TypedExpression object, String field, Type type) {
+            this(object, field, type, 0, 0);
+        }
+    }
+
+    record TypedFieldDeclaration(String name, Type type, int line,
+                                 int column) implements TypedASTNode {
+
+        TypedFieldDeclaration(String name, Type type) {
+            this(name, type, 0, 0);
+        }
+    }
+
+    /// Rho: schema declaration `record C { f1: τ1, ..., fn: τn }`.
+    record TypedRecordDefinition(String name, List<TypedFieldDeclaration> fields,
+                                 int line, int column) implements
+        TypedDefinition {
+
+        TypedRecordDefinition(String name, List<TypedFieldDeclaration> fields) {
+            this(name, fields, 0, 0);
+        }
+
+        public List<Pair<String, Type>> schema() {
+            return fields.stream()
+                .map(fd -> Pair.create(fd.name(), fd.type()))
+                .toList();
+        }
     }
 }

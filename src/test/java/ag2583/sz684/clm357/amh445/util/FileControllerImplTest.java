@@ -1,6 +1,7 @@
 package ag2583.sz684.clm357.amh445.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.nio.file.Path;
@@ -25,5 +26,11 @@ class FileControllerImplTest {
         FileControllerImpl fileController = new FileControllerImpl();
         Path output = fileController.createOutputPath(Path.of("a/r/se.eta"), "typed");
         assertEquals(Path.of("a/r/se.typed"), output);
+    }
+
+    @Test
+    void defaultInterfaceRootsIncludeBundledRuntime() {
+        FileControllerImpl fileController = new FileControllerImpl();
+        assertTrue(fileController.resolveInterfaceFile("io").isPresent());
     }
 }

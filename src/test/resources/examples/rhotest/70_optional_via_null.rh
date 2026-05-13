@@ -1,0 +1,29 @@
+use io
+use conv
+
+record OptInt {
+    has: bool
+    val: int
+}
+
+some(x: int): OptInt {
+    return OptInt(true, x)
+}
+
+none(): OptInt {
+    return null
+}
+
+unwrapOr(o: OptInt, dflt: int): int {
+    if (o == null) { return dflt }
+    if (!o.has) { return dflt }
+    return o.val
+}
+
+main(args: int[][]) {
+    a: OptInt = some(42)
+    b: OptInt = none()
+    println(unparseInt(unwrapOr(a, -1)))
+    println(unparseInt(unwrapOr(b, -1)))
+    println(unparseInt(unwrapOr(null, 0)))
+}

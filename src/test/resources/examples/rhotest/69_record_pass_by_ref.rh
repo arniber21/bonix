@@ -1,0 +1,22 @@
+use io
+use conv
+
+record Acc {
+    total: int
+}
+
+addAll(a: Acc, arr: int[]) {
+    i: int = 0
+    while (i < length(arr)) {
+        a.total = a.total + arr[i]
+        i = i + 1
+    }
+}
+
+main(args: int[][]) {
+    a: Acc = Acc(0)
+    addAll(a, { 1, 2, 3, 4, 5 })
+    println(unparseInt(a.total))
+    addAll(a, { 100, 200 })
+    println(unparseInt(a.total))
+}

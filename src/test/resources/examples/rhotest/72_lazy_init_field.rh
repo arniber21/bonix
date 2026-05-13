@@ -1,0 +1,24 @@
+use io
+use conv
+
+record Cache {
+    cached: bool
+    value: int
+}
+
+ensure(c: Cache) {
+    if (!c.cached) {
+        c.value = 99
+        c.cached = true
+    }
+}
+
+main(args: int[][]) {
+    c: Cache = Cache(false, 0)
+    if (!c.cached) { println("cold") }
+    ensure(c)
+    if (c.cached) { println("warm") }
+    println(unparseInt(c.value))
+    ensure(c)
+    println(unparseInt(c.value))
+}

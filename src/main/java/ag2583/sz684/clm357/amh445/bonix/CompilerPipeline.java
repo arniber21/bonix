@@ -9,6 +9,7 @@ import ag2583.sz684.clm357.amh445.bonix.backend.AssemblyEmitter;
 import ag2583.sz684.clm357.amh445.bonix.backend.DPTiler;
 import ag2583.sz684.clm357.amh445.bonix.backend.Instruction;
 import ag2583.sz684.clm357.amh445.bonix.backend.RegAlloc;
+import ag2583.sz684.clm357.amh445.bonix.backend.RegisterAllocators;
 import ag2583.sz684.clm357.amh445.bonix.backend.SpillAllRegAlloc;
 import ag2583.sz684.clm357.amh445.bonix.backend.Tiler;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.CodegenException;
@@ -19,17 +20,10 @@ import ag2583.sz684.clm357.amh445.bonix.exceptions.LexingException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.ParsingException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.SemanticException;
 import ag2583.sz684.clm357.amh445.bonix.ir.BasicBlockOrderer;
-import ag2583.sz684.clm357.amh445.bonix.ir.CFG;
-import ag2583.sz684.clm357.amh445.bonix.ir.DominatorTree;
-import ag2583.sz684.clm357.amh445.bonix.ir.SSAConstructor;
-import ag2583.sz684.clm357.amh445.bonix.ir.SSADestructor;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRGenerator;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRLowerer;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRModuleLinker;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRCompUnit;
-import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRFuncDecl;
-import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRSeq;
-import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRStmt;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNodeFactory_c;
 import ag2583.sz684.clm357.amh445.bonix.ir.interpret.IRSimulator;
 import ag2583.sz684.clm357.amh445.bonix.ir.visit.IRConstFoldVisitor;
@@ -37,6 +31,8 @@ import ag2583.sz684.clm357.amh445.bonix.lexer.BufferedScanner;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer;
 import ag2583.sz684.clm357.amh445.bonix.lexer.Lexer.Token.LexError;
 import ag2583.sz684.clm357.amh445.bonix.parser.Parser;
+import ag2583.sz684.clm357.amh445.bonix.optimization.OptimizationConfig;
+import ag2583.sz684.clm357.amh445.bonix.optimization.OptimizationPipeline;
 import ag2583.sz684.clm357.amh445.bonix.types.TypeChecker;
 import ag2583.sz684.clm357.amh445.util.FileController;
 import ag2583.sz684.clm357.amh445.util.Result;
@@ -60,14 +56,22 @@ public final class CompilerPipeline {
 
     private final TypeChecker typeChecker;
     private final FileController fileController;
-    private final boolean optimize;
-    private final SSAConstructor ssaConstructor = new SSAConstructor();
-    private final SSADestructor ssaDestructor = new SSADestructor();
+    private final OptimizationConfig optimizationConfig;
+    private final OptimizationPipeline optimizationPipeline;
 
     public CompilerPipeline(TypeChecker typeChecker, FileController fileController, boolean optimize) {
+        this(typeChecker, fileController, optimize ? OptimizationConfig.allEnabled() : OptimizationConfig.disabled());
+    }
+
+    public CompilerPipeline(
+        TypeChecker typeChecker,
+        FileController fileController,
+        OptimizationConfig optimizationConfig
+    ) {
         this.typeChecker = typeChecker;
         this.fileController = fileController;
-        this.optimize = optimize;
+        this.optimizationConfig = optimizationConfig;
+        this.optimizationPipeline = new OptimizationPipeline(optimizationConfig);
     }
 
     /// Executes an IR compilation unit by finding the main function and simulating it. Captures all stdout/stderr output produced during simulation.
@@ -117,7 +121,7 @@ public final class CompilerPipeline {
             .flatMap(Stage.LEX, targetStage, this::lex, this::lexDebugRepr, listener)
             .flatMap(Stage.PARSE, targetStage, this::parse, this::parseDebugRepr, listener)
             .flatMap(Stage.TYPECHECK, targetStage, this::typecheck, this::typecheckDebugRepr, listener)
-            .flatMap(Stage.IRGEN, targetStage, this::irgen, this::irgenDebugRepr, listener);
+            .flatMap(Stage.IRGEN, targetStage, typed -> irgen(typed, listener), this::irgenDebugRepr, listener);
     }
 
     /// Compiles source through the full pipeline including backend codegen (lex → parse →
@@ -212,16 +216,18 @@ public final class CompilerPipeline {
         }
     }
 
-    private Result<IRCompUnit, EtaCompilerException> irgen(TypedProgram typed) {
+    private Result<IRCompUnit, EtaCompilerException> irgen(TypedProgram typed, StageListener listener) {
         try {
             typed = TypedASTRenamer.abiRename(TypedASTRenamer.alphaRename(typed), typeChecker.getContext());
-            if (optimize) {
+            if (optimizationConfig.frontendAstPhaseEnabled()) {
                 typed = TypedASTOptimizer.runAllOptimizationPasses(typed);
             }
 
-            IRCompUnit ir = new IRGenerator().generate(typed);
+            IRGenerator gen = new IRGenerator();
+            gen.addExtraRecordSchemas(typeChecker.getImportedRecordSchemas());
+            IRCompUnit ir = gen.generate(typed);
             IRCompUnit lowered = new IRLowerer().lowerCompUnit(ir);
-            if (optimize) {
+            if (optimizationConfig.loweredIrCleanupEnabled()) {
                 lowered = (IRCompUnit) new IRConstFoldVisitor(new IRNodeFactory_c()).visit(lowered);
             }
             IRCompUnit reordered = new BasicBlockOrderer().reorder(lowered);
@@ -229,7 +235,13 @@ public final class CompilerPipeline {
             Map<String, String> funcOrigin = new HashMap<>();
             reordered.functions().keySet().forEach(n -> funcOrigin.put(n, ""));
 
-            reordered = new IRModuleLinker(fileController, optimize).link(reordered, typed.importedModules(), funcOrigin);
+            reordered = new IRModuleLinker(fileController, optimizationConfig).link(
+                reordered,
+                typed.importedModules(),
+                funcOrigin,
+                typeChecker.getSelfModuleName()
+            );
+            reordered = optimizationPipeline.optimizeIr(reordered, adaptPhaseListener(listener));
             return Result.ok(reordered);
         } catch (EtaFrontendException e) {
             return Result.err(e);
@@ -241,42 +253,62 @@ public final class CompilerPipeline {
         }
     }
 
+    /// Bridge a [StageListener] to an [OptimizationPipeline.PhaseListener] so
+    /// the optimization pipeline can notify the CLI / tests at each phase
+    /// boundary without depending on the CompilerPipeline-level listener type.
+    private static OptimizationPipeline.PhaseListener adaptPhaseListener(StageListener listener) {
+        return new OptimizationPipeline.PhaseListener() {
+            @Override
+            public void onPhase(String phaseName, IRCompUnit ir) {
+                listener.onOptimizationPhase(phaseName, ir);
+            }
+
+            @Override
+            public boolean wantsPhase(String phaseName) {
+                return listener.wantsOptimizationPhase(phaseName);
+            }
+        };
+    }
+
     private Result<String, EtaCompilerException> codegen(IRCompUnit compUnit) {
         try {
-            if (optimize) {
-                compUnit = ssaRoundTrip(compUnit);
-            }
             Tiler tiler = new DPTiler();
-            Map<String, List<Instruction>> tiled = tiler.tile(compUnit);
-            RegAlloc regAlloc = new SpillAllRegAlloc();
+            Map<String, List<Instruction>> tiled =
+                optimizationPipeline.optimizePreRegisterAllocation(tiler.tile(compUnit));
+            RegAlloc regAlloc = selectRegAlloc(optimizationConfig);
             Map<String, RegAlloc.AllocResult> allocated = new LinkedHashMap<>();
             for (var entry : tiled.entrySet()) {
                 allocated.put(entry.getKey(), regAlloc.allocate(entry.getValue()));
             }
+            allocated = optimizationPipeline.optimizePostRegisterAllocation(allocated);
             return Result.ok(new AssemblyEmitter().emit(compUnit, allocated));
         } catch (EtaBackendException e) {
             return Result.err(e);
         } catch (Exception e) {
+            // Print the full stacktrace for debugging diagnostic loops; the
+            // wrapped exception only carries the message.
+            if (Boolean.getBoolean("bonix.debug")) e.printStackTrace();
             return Result.err(new CodegenException("Code generation failed: " + e.getMessage(), e));
         }
     }
 
-    /// SSA round-trip: construct → (future optimization passes) → destruct.
-    /// Currently an identity transform; optimization passes will be inserted
-    /// between construction and destruction.
-    private IRCompUnit ssaRoundTrip(IRCompUnit compUnit) {
-        var newFunctions = new LinkedHashMap<String, IRFuncDecl>();
-        var factory = new IRNodeFactory_c();
-        for (var entry : compUnit.functions().entrySet()) {
-            IRFuncDecl func = entry.getValue();
-            List<IRStmt> stmts = func.body() instanceof IRSeq(var s) ? s : List.of(func.body());
-            CFG cfg = CFG.build(stmts);
-            DominatorTree dom = DominatorTree.compute(cfg);
-            CFG ssaCfg = ssaConstructor.construct(cfg, dom);
-            List<IRStmt> destructed = ssaDestructor.destruct(ssaCfg);
-            newFunctions.put(entry.getKey(), factory.IRFuncDecl(func.name(), factory.IRSeq(destructed)));
+    /// Pick a register allocator. With `-Oreg`/`-Omc` on we use the
+    /// graph-coloring allocator (with move coalescing); without, we
+    /// fall back to [SpillAllRegAlloc], the naive baseline that spills
+    /// every temp to a stack slot.
+    ///
+    /// The `bonix.regalloc` system property still overrides this
+    /// selection (used by A/B tests that want to force one allocator
+    /// regardless of CLI flags).
+    private static RegAlloc selectRegAlloc(OptimizationConfig cfg) {
+        String prop = System.getProperty(RegisterAllocators.SYSTEM_PROPERTY);
+        if (prop != null) {
+            return RegisterAllocators.byNameOrDefault(prop).create();
         }
-        return new IRCompUnit(compUnit.name(), newFunctions, compUnit.ctors(), compUnit.dataMap());
+        String name = cfg.regAllocEnabled()
+            ? RegisterAllocators.DEFAULT_NAME
+            : "spillall";
+        return RegisterAllocators.byNameOrDefault(name).create();
     }
 
     String lexDebugRepr(List<Symbol> tokens) {
@@ -310,7 +342,16 @@ public final class CompilerPipeline {
 
     public enum Stage {LEX, PARSE, TYPECHECK, IRGEN, CODEGEN}
 
-    /// Observer for pipeline stage events. The CLI provides a listener that writes debug files; tests and the programmatic API use {@link StageListener#NOOP}.
+    /// Observer for pipeline stage events. The CLI provides a listener that
+    /// writes debug files; tests and the programmatic API use
+    /// {@link StageListener#NOOP}.
+    ///
+    /// `onOptimizationPhase` fires zero or more times during the IRGEN stage
+    /// (between {@link #onSuccess onSuccess(IRGEN, ...)} firing and IR being
+    /// returned), once per optimization phase boundary. Listeners that don't
+    /// care about phase snapshots can leave the default no-op in place; the
+    /// pipeline asks via [#wantsOptimizationPhase] before assembling each
+    /// snapshot, so unused listeners pay no cost.
     public interface StageListener {
 
         StageListener NOOP = new StageListener() {
@@ -321,11 +362,23 @@ public final class CompilerPipeline {
             @Override
             public void onError(Stage stage, EtaCompilerException error) {
             }
+
+            @Override
+            public boolean wantsOptimizationPhase(String phase) { return false; }
         };
 
         void onSuccess(Stage stage, String debugRepr);
 
         void onError(Stage stage, EtaCompilerException error);
+
+        /// Notification of an IR snapshot at an optimization phase boundary.
+        /// Default no-op.
+        default void onOptimizationPhase(String phase, IRCompUnit ir) {}
+
+        /// Whether this listener wants snapshots for the given phase. Default
+        /// `true` — override to `false` to skip the cost of snapshot
+        /// reassembly when not needed.
+        default boolean wantsOptimizationPhase(String phase) { return true; }
     }
 
     /// Monadic result of a single pipeline stage. {@code flatMap} chains stages together, propagating {@link Failed} and {@link Skipped} automatically.

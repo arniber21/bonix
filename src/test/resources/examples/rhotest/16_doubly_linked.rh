@@ -1,0 +1,53 @@
+use io
+use conv
+
+record DNode {
+    value: int
+    prev: DNode
+    next: DNode
+}
+
+build(arr: int[]): DNode {
+    head: DNode = null
+    last: DNode = null
+    i: int = 0
+    while (i < length(arr)) {
+        n: DNode = DNode(arr[i], last, null)
+        if (head == null) {
+            head = n
+        }
+        if (last != null) {
+            last.next = n
+        }
+        last = n
+        i = i + 1
+    }
+    return head
+}
+
+forward(n: DNode) {
+    while (n != null) {
+        print(unparseInt(n.value))
+        print(" ")
+        if (n.next == null) {
+            print("|")
+            backward(n)
+            return
+        }
+        n = n.next
+    }
+}
+
+backward(n: DNode) {
+    while (n != null) {
+        print(" ")
+        print(unparseInt(n.value))
+        n = n.prev
+    }
+    println("")
+}
+
+main(args: int[][]) {
+    arr: int[] = { 1, 2, 3, 4 }
+    forward(build(arr))
+}

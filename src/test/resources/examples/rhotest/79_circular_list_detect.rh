@@ -1,0 +1,31 @@
+use io
+use conv
+
+record Node {
+    v: int
+    next: Node
+}
+
+hasCycle(head: Node): bool {
+    slow: Node = head
+    fast: Node = head
+    while (fast != null) {
+        if (fast.next == null) { return false }
+        slow = slow.next
+        fast = fast.next.next
+        if (slow == fast) { return true }
+    }
+    return false
+}
+
+main(args: int[][]) {
+    a: Node = Node(1, null)
+    b: Node = Node(2, null)
+    c: Node = Node(3, null)
+    a.next = b
+    b.next = c
+    if (!hasCycle(a)) { println("no cycle") }
+    c.next = a
+    if (hasCycle(a)) { println("cycle") }
+    if (!hasCycle(null)) { println("empty no cycle") }
+}

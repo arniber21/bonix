@@ -1,0 +1,23 @@
+use io
+use conv
+
+// Three rolling live ranges (a, b, c). A coalescing allocator keeps them
+// all in registers; a naive one spills the carried values each iteration.
+main(args: int[][]) {
+    n: int = 250000000
+    a: int = 0
+    b: int = 1
+    i: int = 0
+    while i < n {
+        c: int = a + b
+        a = b
+        b = c
+        i = i + 1
+    }
+    expected: int = 1315145076279370555
+    if a != expected {
+        bad: int[1]
+        oops: int = bad[5]
+    }
+    println("OK")
+}

@@ -1,0 +1,23 @@
+use io
+use conv
+
+cube(x: int): int {
+    return x * x * x
+}
+
+triangle(x: int): int {
+    return (x * (x + 1)) / 2
+}
+
+main(args: int[][]) {
+    n: int = 700000000
+    modulus: int = 1000000007
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        x: int = i % 1000
+        sum = (sum + cube(x) + triangle(x)) % modulus
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

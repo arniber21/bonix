@@ -1,0 +1,14 @@
+use io
+use conv
+
+main(args: int[][]) {
+    x, y: int
+    x = 10
+    y = 20
+    println(unparseInt(x))
+    println(unparseInt(y))
+    a, b: bool
+    if (a) { println("a true") } else { println("a false") }
+    b = true
+    if (b) { println("b true") } else { println("b false") }
+}

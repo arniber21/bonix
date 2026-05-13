@@ -1,0 +1,22 @@
+use io
+use conv
+
+// Five-deep copy chain per iteration. Coalescing collapses t1..t5 to
+// a single register; naive backends emit four redundant movs each iter.
+main(args: int[][]) {
+    n: int = 300000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        t1: int = sum + i
+        t2: int = t1
+        t3: int = t2
+        t4: int = t3
+        t5: int = t4
+        sum = t5
+        i = i + 1
+    }
+    expected: int = 44999999850000000
+    if sum != expected { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

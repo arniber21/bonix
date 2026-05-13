@@ -1,0 +1,36 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+record Stack {
+    top: Node
+    size: int
+}
+
+push(s: Stack, v: int) {
+    s.top = Node(v, s.top)
+    s.size = s.size + 1
+}
+
+pop(s: Stack): int {
+    v: int = s.top.value
+    s.top = s.top.next
+    s.size = s.size - 1
+    return v
+}
+
+main(args: int[][]) {
+    s: Stack = Stack(null, 0)
+    push(s, 10)
+    push(s, 20)
+    push(s, 30)
+    println(unparseInt(s.size))
+    println(unparseInt(pop(s)))
+    println(unparseInt(pop(s)))
+    println(unparseInt(pop(s)))
+    println(unparseInt(s.size))
+}

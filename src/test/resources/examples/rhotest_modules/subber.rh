@@ -1,0 +1,5 @@
+use numutils
+
+diffDoubled(x: int, y: int): int {
+    return double_val(x) - double_val(y)
+}

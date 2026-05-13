@@ -1,0 +1,10 @@
+// Diamond dependency: adder and subber both import numutils — should link once.
+use io
+use conv
+use adder
+use subber
+
+main(args: int[][]) {
+    println(unparseInt(sumDoubled(3, 4)))
+    println(unparseInt(diffDoubled(10, 3)))
+}

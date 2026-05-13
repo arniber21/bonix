@@ -1,0 +1,18 @@
+use io
+use conv
+
+// 7 chained assignments where each value is derivable as a constant via
+// SCCP. The 7-way product becomes a single constant; without cp, every
+// iter computes 6 multiplications.
+main(args: int[][]) {
+    n: int = 100000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        a: int = 3; b: int = a; c: int = b + 2; d: int = c * 2
+        e: int = d - 1; f: int = e + a; g: int = f * b
+        sum = sum + i + a*b*c*d*e*f*g
+        i = i + 1
+    }
+    if sum != 5174959950000000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

@@ -1,0 +1,16 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 5000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        // 3i^3 + 2i^2 - 5i + 7 — polynomial evaluation.
+        // Should compress under Horner-style algebraic simplification
+        // and CSE: compute i once, reuse i*i.
+        sum = sum + 3 * i * i * i + 2 * i * i - 5 * i + 7
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

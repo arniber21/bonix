@@ -1,0 +1,24 @@
+use io
+use conv
+
+record Box {
+    v: int
+    next: Box
+}
+
+countNonNull(b: Box): int {
+    c: int = 0
+    while (b != null) {
+        c = c + 1
+        b = b.next
+    }
+    return c
+}
+
+main(args: int[][]) {
+    println(unparseInt(countNonNull(null)))
+    a: Box = Box(1, null)
+    println(unparseInt(countNonNull(a)))
+    a.next = Box(2, Box(3, null))
+    println(unparseInt(countNonNull(a)))
+}

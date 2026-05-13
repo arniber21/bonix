@@ -6,24 +6,32 @@ import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.StageListener;
 import ag2583.sz684.clm357.amh445.bonix.CompilerPipeline.StageResult;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaCompilerException;
 import ag2583.sz684.clm357.amh445.bonix.exceptions.EtaFrontendException;
+import ag2583.sz684.clm357.amh445.bonix.ir.CFG;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRCompUnit;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRFuncDecl;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRSeq;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRStmt;
 import ag2583.sz684.clm357.amh445.bonix.ir.interpret.IRSimulator;
+import ag2583.sz684.clm357.amh445.bonix.optimization.OptimizationConfig;
 import ag2583.sz684.clm357.amh445.bonix.types.TypeChecker;
 import ag2583.sz684.clm357.amh445.util.FileController;
 import java.nio.file.Path;
 import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /// Business logic for the CLI. Runs the compiler pipeline up to a target stage, writing debug
 /// files as requested. Compilation logic is delegated to {@link CompilerPipeline}; this class
 /// handles CLI-specific concerns: file I/O, debug file writing, and console output.
 public class CliController {
 
-    private final TypeChecker typeChecker;
+    private final Supplier<TypeChecker> typeCheckerFactory;
     private final FileController fileController;
 
-    public CliController(TypeChecker typeChecker, FileController fileController) {
-        this.typeChecker = typeChecker;
+    public CliController(Supplier<TypeChecker> typeCheckerFactory, FileController fileController) {
+        this.typeCheckerFactory = typeCheckerFactory;
         this.fileController = fileController;
     }
 
@@ -45,8 +53,10 @@ public class CliController {
     public int run(CliOptions options) {
         Stage targetStage = determineTargetStage(options);
         Set<Stage> debugStages = determineDebugStages(options);
-        boolean optimize = !options.isOptimizationDisabled();
+        OptimizationConfig optConfig = options.getOptimizationConfig();
         Path assemblyDir = options.getAssemblyDir();
+        Set<String> optIrPhases = new HashSet<>(options.getOptIrPhases());
+        Set<String> optCfgPhases = new HashSet<>(options.getOptCfgPhases());
         boolean success = true;
 
         for (Path sourceFile : options.getSourceFiles()) {
@@ -56,7 +66,8 @@ public class CliController {
             Path resolved = fileController.resolveSourceFile(sourceFile);
             Path outputRelative = sourceFile.isAbsolute() ? sourceFile.getFileName() : sourceFile;
             success &= runPipeline(outputRelative, resolved, targetStage, debugStages,
-                options.isVerbose(), optimize, options.runIR(), assemblyDir);
+                options.isVerbose(), optConfig, options.runIR(), assemblyDir,
+                optIrPhases, optCfgPhases);
         }
 
         // return success ? 0 : 1;
@@ -66,8 +77,9 @@ public class CliController {
 
     /// Runs the full compiler pipeline for a single source file.
     private boolean runPipeline(Path relativeSourceFile, Path resolvedSourceFile,
-        Stage targetStage, Set<Stage> debugStages, boolean verbose, boolean optimize,
-        boolean runIR, Path assemblyDir) {
+        Stage targetStage, Set<Stage> debugStages, boolean verbose,
+        OptimizationConfig optConfig, boolean runIR, Path assemblyDir,
+        Set<String> optIrPhases, Set<String> optCfgPhases) {
 
         String fileName = relativeSourceFile.getFileName().toString();
 
@@ -84,9 +96,15 @@ public class CliController {
         String source = maybeSource.orElse("");
 
         // Create pipeline instance and stage listener
-        CompilerPipeline pipeline = new CompilerPipeline(typeChecker, fileController, optimize);
+        TypeChecker typeChecker = typeCheckerFactory.get();
+        String baseName = fileName.contains(".")
+            ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
+        typeChecker.setSelfModuleName(baseName);
+        CompilerPipeline pipeline = new CompilerPipeline(
+            typeChecker, fileController, optConfig);
         CliStageListener listener = new CliStageListener(
-            relativeSourceFile, debugStages, targetStage, verbose);
+            relativeSourceFile, debugStages, targetStage, verbose,
+            optIrPhases, optCfgPhases);
 
         // --irrun: use compileFrontend to get the IRCompUnit for execution
         if (runIR) {
@@ -140,11 +158,6 @@ public class CliController {
 
         if (assemblyDir != null) {
             fileController.ensureDirectoryExists(assemblyDir);
-            if (sourceParent != null) {
-                Path outputDir = assemblyDir.resolve(sourceParent);
-                fileController.ensureDirectoryExists(outputDir);
-                return outputDir.resolve(outputFileName);
-            }
             return assemblyDir.resolve(outputFileName);
         }
 
@@ -172,6 +185,10 @@ public class CliController {
         if (options.writeLexedFile()) {
             return Stage.LEX;
         }
+        // --optir / --optcfg dump intermediate IR snapshots; if no later
+        // stage was requested, run all the way through CODEGEN so the full
+        // optimization pipeline executes (and emits all phases the user
+        // asked for).
         return Stage.CODEGEN;
     }
 
@@ -207,7 +224,8 @@ public class CliController {
         }
     }
 
-    /// Listener that writes debug files for requested stages and eagerly propagates
+    /// Listener that writes debug files for requested stages, dumps IR/CFG
+    /// snapshots at requested optimization phases, and eagerly propagates
     /// errors to all remaining debug stages on failure.
     private class CliStageListener implements StageListener {
 
@@ -217,15 +235,20 @@ public class CliController {
         private final Stage targetStage;
         private final boolean verbose;
         private final Set<Stage> writtenStages;
+        private final Set<String> optIrPhases;
+        private final Set<String> optCfgPhases;
 
         CliStageListener(Path relativeSourceFile, Set<Stage> debugStages,
-                         Stage targetStage, boolean verbose) {
+                         Stage targetStage, boolean verbose,
+                         Set<String> optIrPhases, Set<String> optCfgPhases) {
             this.relativeSourceFile = relativeSourceFile;
             this.fileName = relativeSourceFile.getFileName().toString();
             this.debugStages = debugStages;
             this.targetStage = targetStage;
             this.verbose = verbose;
             this.writtenStages = EnumSet.noneOf(Stage.class);
+            this.optIrPhases = optIrPhases;
+            this.optCfgPhases = optCfgPhases;
         }
 
         @Override
@@ -255,5 +278,64 @@ public class CliController {
                 }
             }
         }
+
+        @Override
+        public boolean wantsOptimizationPhase(String phase) {
+            return optIrPhases.contains(phase) || optCfgPhases.contains(phase);
+        }
+
+        @Override
+        public void onOptimizationPhase(String phase, IRCompUnit ir) {
+            // Per pa6.pdf §11 the filenames use underscore as the separator
+            // before the phase tag (e.g. `foo_initial.ir`, `foo_main_final.dot`).
+            // [FileController#createOutputPath] only takes a single extension
+            // and always splices a dot, so we use [#optPhasePath] which
+            // pre-bakes the underscore-separated suffix into the basename.
+            if (optIrPhases.contains(phase)) {
+                Path out = optPhasePath(relativeSourceFile, phase, "ir");
+                writeAtPath(out, ir.toSExp() + System.lineSeparator());
+            }
+            if (optCfgPhases.contains(phase)) {
+                for (IRFuncDecl func : ir.functions().values()) {
+                    String suffix = func.name() + "_" + phase;
+                    Path out = optPhasePath(relativeSourceFile, suffix, "dot");
+                    writeAtPath(out, buildFunctionCfg(func).toDot()
+                        + System.lineSeparator());
+                }
+            }
+        }
+
+        private void writeAtPath(Path outputFile, String content) {
+            if (!fileController.writeString(outputFile, content)) {
+                System.err.println("Error writing diagnostic file: " + outputFile);
+            } else if (verbose) {
+                System.out.println("Output written to: " + outputFile);
+            }
+        }
+    }
+
+    /// Compute the output path for an `--optir` / `--optcfg` artifact.
+    /// Spec §11 wants `path/to/file_<suffix>.<ext>` (underscore separator),
+    /// so we synthesize a sibling source path whose stem already includes
+    /// the suffix and let the file controller's normal placement logic do
+    /// the rest. This keeps diagnostic-dir resolution consistent across all
+    /// debug outputs.
+    private Path optPhasePath(Path relativeSourceFile, String suffix, String extension) {
+        String fileName = relativeSourceFile.getFileName().toString();
+        int dot = fileName.lastIndexOf('.');
+        String baseName = dot > 0 ? fileName.substring(0, dot) : fileName;
+        String originalExt = dot > 0 ? fileName.substring(dot) : "";
+        Path synthetic = relativeSourceFile.resolveSibling(
+            baseName + "_" + suffix + originalExt);
+        return fileController.createOutputPath(synthetic, extension);
+    }
+
+    /// Reconstructs a per-function [CFG] from its lowered, basic-block-ordered
+    /// body. Mirrors the synthetic-label prefix used by [OptimizationPipeline]
+    /// so re-built CFGs match the ones the optimizer worked on.
+    private static CFG buildFunctionCfg(IRFuncDecl func) {
+        IRStmt body = func.body();
+        List<IRStmt> stmts = body instanceof IRSeq seq ? seq.stmts() : List.of(body);
+        return CFG.build(stmts, func.name() + "_cfg_bb");
     }
 }

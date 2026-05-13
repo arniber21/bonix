@@ -65,6 +65,17 @@ class PipelineBehaviorTest {
         return new CommandLine(new CliOptions()).execute(args);
     }
 
+    private int run(Path tempDir, Path[] sourceFiles, String... flags) {
+        String[] args = new String[flags.length + sourceFiles.length + 2];
+        System.arraycopy(flags, 0, args, 0, flags.length);
+        args[flags.length] = "-D";
+        args[flags.length + 1] = tempDir.toString();
+        for (int i = 0; i < sourceFiles.length; i++) {
+            args[flags.length + 2 + i] = sourceFiles[i].toString();
+        }
+        return new CommandLine(new CliOptions()).execute(args);
+    }
+
     private Path out(Path tempDir, String baseName, String ext) {
         return tempDir.resolve(baseName + "." + ext);
     }
@@ -179,6 +190,33 @@ class PipelineBehaviorTest {
         assertTrue(Files.exists(out(dir, "prog", "parsed")));
         assertTrue(Files.exists(out(dir, "prog", "typed")));
         assertTrue(Files.exists(out(dir, "prog", "ir")));
+    }
+
+    @Test
+    void multiFileTypecheckUsesFreshCheckerPerFile(@TempDir Path dir) throws Exception {
+        Path first = dir.resolve("first.eta");
+        Path second = dir.resolve("second.eta");
+        Files.writeString(first, """
+            g: int = 1
+            main(args: int[][]) {
+            }
+            """);
+        Files.writeString(second, """
+            g: int = 2
+            bump() {
+                g = g + 1
+            }
+            main(args: int[][]) {
+                bump()
+            }
+            """);
+
+        assertEquals(0, run(dir, new Path[]{first, second}, "--typecheck"));
+
+        assertEquals("Valid Eta Program",
+            Files.readString(out(dir, "first", "typed")).strip());
+        assertEquals("Valid Eta Program",
+            Files.readString(out(dir, "second", "typed")).strip());
     }
 
     @Test
@@ -535,17 +573,16 @@ class PipelineBehaviorTest {
     }
 
     @Test
-    void missingLibpathCausesTypecheckError(@TempDir Path dir) throws Exception {
+    void missingLibpathUsesBundledRuntimeInterfaces(@TempDir Path dir) throws Exception {
         Path src = dir.resolve("hello.eta");
         Files.writeString(src, VALID_PROGRAM_WITH_IO);
 
-        // No -libpath: typechecker can't find io.eti → error
         assertEquals(0, run(dir, src, "--typecheck"));
 
         assertTrue(Files.exists(out(dir, "hello", "typed")));
         String typed = Files.readString(out(dir, "hello", "typed"));
-        assertTrue(typed.contains("error:"),
-            "missing libpath should cause typecheck error");
+        assertEquals("Valid Eta Program", typed.strip(),
+            "missing libpath should fall back to the bundled runtime interfaces");
     }
 
     // ── Assembly generation tests ────────────────────────────────────────

@@ -1,0 +1,33 @@
+use io
+use conv
+
+record User {
+    id: int
+    profile: Profile
+}
+
+record Profile {
+    name: int[]
+    addr: Address
+}
+
+record Address {
+    city: int[]
+}
+
+cityOf(u: User): int[] {
+    if (u == null) { return "?" }
+    if (u.profile == null) { return "?" }
+    if (u.profile.addr == null) { return "?" }
+    return u.profile.addr.city
+}
+
+main(args: int[][]) {
+    a: User = User(1, Profile("Alice", Address("Ithaca")))
+    b: User = User(2, Profile("Bob", null))
+    c: User = User(3, null)
+    println(cityOf(a))
+    println(cityOf(b))
+    println(cityOf(c))
+    println(cityOf(null))
+}

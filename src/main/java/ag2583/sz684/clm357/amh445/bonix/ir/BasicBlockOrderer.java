@@ -185,7 +185,7 @@ public final class BasicBlockOrderer {
 
         if (falseFollows) {
             out.add(f.IRCJump(cj.cond(), cj.trueLabel()));
-        } else if (trueFollows) {
+        } else if (trueFollows && cj.hasFalseLabel()) {
             out.add(f.IRCJump(f.IRBinOp(OpType.XOR, cj.cond(), f.IRConst(1)), cj.falseLabel()));
         } else {
             out.add(f.IRCJump(cj.cond(), cj.trueLabel()));

@@ -1,0 +1,21 @@
+use io
+use conv
+
+// Five-arg non-recursive call per iter. Move coalescing folds the
+// argument setup into the ABI parameter regs (rdi..r8); naive
+// backends emit five explicit movs per call.
+combine(a: int, b: int, c: int, d: int, e: int): int {
+    return a + b + c + d + e
+}
+
+main(args: int[][]) {
+    n: int = 225000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        sum = sum + combine(i, i + 1, i + 2, i + 3, i + 4)
+        i = i + 1
+    }
+    expected: int = 126562501687500000
+    if sum != expected { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

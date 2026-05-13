@@ -1,0 +1,22 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 1000000000
+    modulus: int = 1000000007
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        if (i / 2) * 2 == i {
+            sum = (sum + i) % modulus
+        } else {
+            if (i / 3) * 3 == i {
+                sum = (sum + 2 * i + 1) % modulus
+            } else {
+                sum = (sum + 3 * i + 7) % modulus
+            }
+        }
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

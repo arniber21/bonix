@@ -1,0 +1,54 @@
+use io
+use conv
+
+record Tree {
+    value: int
+    left: Tree
+    right: Tree
+}
+
+insert(t: Tree, v: int): Tree {
+    if (t == null) {
+        return Tree(v, null, null)
+    }
+    if (v < t.value) {
+        t.left = insert(t.left, v)
+    } else {
+        t.right = insert(t.right, v)
+    }
+    return t
+}
+
+contains(t: Tree, v: int): bool {
+    if (t == null) {
+        return false
+    }
+    if (v == t.value) {
+        return true
+    }
+    if (v < t.value) {
+        return contains(t.left, v)
+    }
+    return contains(t.right, v)
+}
+
+main(args: int[][]) {
+    t: Tree = null
+    t = insert(t, 50)
+    t = insert(t, 25)
+    t = insert(t, 75)
+    t = insert(t, 10)
+    t = insert(t, 30)
+    if (contains(t, 30)) {
+        println("yes 30")
+    }
+    if (!contains(t, 31)) {
+        println("no 31")
+    }
+    if (contains(t, 50)) {
+        println("yes 50")
+    }
+    if (!contains(null, 1)) {
+        println("empty has none")
+    }
+}

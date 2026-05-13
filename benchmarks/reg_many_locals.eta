@@ -1,0 +1,20 @@
+use io
+use conv
+
+// Eight simultaneously live accumulators. A coalescing allocator fits
+// them all in callee-saved regs; a naive one spills several per iter.
+main(args: int[][]) {
+    n: int = 200000000
+    a: int = 0; b: int = 0; c: int = 0; d: int = 0
+    e: int = 0; f: int = 0; g: int = 0; h: int = 0
+    i: int = 0
+    while i < n {
+        a = a + i; b = b + i; c = c + i; d = d + i
+        e = e + i; f = f + i; g = g + i; h = h + i
+        i = i + 1
+    }
+    sum: int = a + b + c + d + e + f + g + h
+    expected: int = 159999999200000000
+    if sum != expected { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

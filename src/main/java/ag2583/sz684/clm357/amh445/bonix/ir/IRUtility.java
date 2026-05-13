@@ -235,6 +235,9 @@ public class IRUtility {
                 Maybe<Expression> _,
                 int _, int _
             ) -> "a" + renameTypeInFunction(baseType);
+            case ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.RecordType(
+                String name, int _, int _
+            ) -> "r" + name.length() + name;
         };
     }
 
@@ -252,6 +255,8 @@ public class IRUtility {
                 ag2583.sz684.clm357.amh445.bonix.types.Type baseType,
                 Maybe<?> _
             ) -> "a" + renameTypedType(baseType);
+            case ag2583.sz684.clm357.amh445.bonix.types.Type.RecordType(String name) ->
+                "r" + name.length() + name;
             default -> throw new RuntimeException("Cannot encode type in ABI: " + type);
         };
     }

@@ -1,0 +1,15 @@
+record Triple {
+    a, b, c: int
+}
+
+record Mixed {
+    p, q: bool
+    r, s: int
+}
+
+sumAll(t: Triple): int {
+    return t.a + t.b + t.c
+}
+
+main(args: int[][]) {
+}

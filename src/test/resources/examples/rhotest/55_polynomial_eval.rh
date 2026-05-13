@@ -1,0 +1,41 @@
+use io
+use conv
+
+record Term {
+    coef: int
+    exp: int
+    next: Term
+}
+
+addTerm(p: Term, c: int, e: int): Term {
+    return Term(c, e, p)
+}
+
+power(b: int, e: int): int {
+    r: int = 1
+    while (e > 0) {
+        r = r * b
+        e = e - 1
+    }
+    return r
+}
+
+evalAt(p: Term, x: int): int {
+    s: int = 0
+    while (p != null) {
+        s = s + p.coef * power(x, p.exp)
+        p = p.next
+    }
+    return s
+}
+
+main(args: int[][]) {
+    p: Term = null
+    p = addTerm(p, 1, 0)
+    p = addTerm(p, 2, 1)
+    p = addTerm(p, 3, 2)
+    println(unparseInt(evalAt(p, 0)))
+    println(unparseInt(evalAt(p, 1)))
+    println(unparseInt(evalAt(p, 2)))
+    println(unparseInt(evalAt(p, 5)))
+}

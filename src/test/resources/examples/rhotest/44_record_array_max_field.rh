@@ -1,0 +1,24 @@
+use io
+use conv
+
+record Item {
+    id: int
+    score: int
+}
+
+bestId(items: Item[]): int {
+    bestI: int = 0
+    i: int = 1
+    while (i < length(items)) {
+        if (items[i].score > items[bestI].score) {
+            bestI = i
+        }
+        i = i + 1
+    }
+    return items[bestI].id
+}
+
+main(args: int[][]) {
+    items: Item[] = { Item(101, 8), Item(102, 12), Item(103, 5), Item(104, 19), Item(105, 19) }
+    println(unparseInt(bestId(items)))
+}

@@ -1,0 +1,29 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+prepend(head: Node, v: int): Node {
+    return Node(v, head)
+}
+
+show(n: Node) {
+    while (n != null) {
+        print(unparseInt(n.value))
+        print(" ")
+        n = n.next
+    }
+    println("")
+}
+
+main(args: int[][]) {
+    h: Node = null
+    h = prepend(h, 1)
+    h = prepend(h, 2)
+    h = prepend(h, 3)
+    h = prepend(h, 4)
+    show(h)
+}

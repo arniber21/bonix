@@ -1,0 +1,15 @@
+// EXPECTED: Type mismatch
+record A {
+    x: int
+}
+
+record B {
+    y: int
+}
+
+bad(a: A) {
+    b: B = a
+}
+
+main(args: int[][]) {
+}

@@ -1,6 +1,7 @@
 package ag2583.sz684.clm357.amh445.bonix.ir;
 
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ArithmeticBinaryOperationType;
+import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ArithmeticUnaryOperationType;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.BooleanBinaryOperationType;
 import ag2583.sz684.clm357.amh445.bonix.ast.ASTNode.ComparisonOperationType;
 import ag2583.sz684.clm357.amh445.bonix.ast.LiteralRegistry;
@@ -12,6 +13,7 @@ import ag2583.sz684.clm357.amh445.bonix.types.Type;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybes;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +26,7 @@ public final class IRGenerator {
     private final Set<String> globals;
     private final String moduleName;
     private LiteralRegistry literals;
+    private final Map<String, List<TypedFieldDeclaration>> recordSchemas;
 
     private String freshTemp() {
         return "_t" + tempCtr++;
@@ -33,7 +36,9 @@ public final class IRGenerator {
         return (moduleName.isEmpty() ? "_l" : "_l_" + moduleName + "_") + labelCtr++;
     }
 
-    /** Prefixes a literal label with the module name to avoid cross-module collisions. */
+    /**
+     * Prefixes a literal label with the module name to avoid cross-module collisions.
+     */
     private String literalLabel(String id) {
         return moduleName.isEmpty() ? id : moduleName + "_" + id;
     }
@@ -49,6 +54,15 @@ public final class IRGenerator {
     private IRGenerator(String moduleName, Set<String> globals) {
         this.moduleName = moduleName;
         this.globals = globals;
+        this.recordSchemas = new HashMap<>();
+    }
+
+    /// Seed the schema map with record definitions from imported modules so that
+    /// cross-module field accesses (e.g. p.x where Point is defined in an imported
+    /// module) can resolve field indices. Schemas from the current file (added during
+    /// generate()) take precedence over these extras.
+    public void addExtraRecordSchemas(Map<String, List<TypedFieldDeclaration>> extra) {
+        extra.forEach(recordSchemas::putIfAbsent);
     }
 
     public IRCompUnit generate(TypedProgram program) {
@@ -59,6 +73,15 @@ public final class IRGenerator {
         for (TypedDefinition def : program.definitions()) {
             if (def instanceof TypedGlobalVariableDeclaration g) {
                 globals.add(g.name());
+            }
+        }
+
+        // Build record schema map for field index lookups
+        for (TypedDefinition def : program.definitions()) {
+            if (def instanceof TypedRecordDefinition(
+                String name, List<TypedFieldDeclaration> fields, int _, int _
+            )) {
+                recordSchemas.put(name, fields);
             }
         }
 
@@ -76,7 +99,8 @@ public final class IRGenerator {
         // Emit IRData for string and array literals.
         LiteralRegistry literals = program.literals();
         for (Map.Entry<String, TypedExpression> entry : literals.getAllLiterals().entrySet()) {
-            builder.addData(new IRData(literalLabel(entry.getKey()), literalToData(entry.getValue())));
+            builder.addData(
+                new IRData(literalLabel(entry.getKey()), literalToData(entry.getValue())));
         }
 
         // Generate global initializer function if any globals have initializers.
@@ -97,6 +121,13 @@ public final class IRGenerator {
             builder.addFunc(new IRFuncDecl(initName,
                 new IRSeq(initStmts)));
             builder.addCtor(initName);
+        }
+
+        // Emit synthetic constructor for each record definition.
+        for (TypedDefinition def : program.definitions()) {
+            if (def instanceof TypedRecordDefinition rd) {
+                builder.addFunc(translateRecordConstructor(rd));
+            }
         }
 
         // Translate each function definition.
@@ -140,6 +171,9 @@ public final class IRGenerator {
             case TypedIntLiteral(long v, var _, int _, int _) -> v;
             case TypedBoolLiteral(boolean v, var _, int _, int _) -> v ? 1 : 0;
             case TypedCharLiteral(int v, var _, int _, int _) -> v;
+            case TypedArithmeticUnaryOperation(
+                ArithmeticUnaryOperationType op, TypedExpression operand, var _, int _, int _
+            ) when op == ArithmeticUnaryOperationType.MINUS -> -constValue(operand);
             default -> throw new RuntimeException("Non-constant in literal data: " + expr);
         };
     }
@@ -192,15 +226,35 @@ public final class IRGenerator {
                     result[0] = new IRMove(new IRTemp(decls.getFirst().name()),
                         translateExpr(initExpr));
                 });
-                // Handle sized array declarations without initializers
+                // Handle declarations without initializers. Per Rho §3.1:
+                // - int / bool default to 0 / false (encoded as 0)
+                // - record and array reference types default to null (CONST 0)
+                // - sized arrays (e.g. `a:int[5]`) are allocated, since their
+                //   size is part of the declaration
                 if (init instanceof Maybes.None<?>) {
                     List<IRStmt> allocStmts = new ArrayList<>();
                     for (TypedVariableDeclarator decl : decls) {
-                        if (decl.type() instanceof Type.ArrayType(Type _,
-                            Maybes.Some<?> _sz)) {
+                        if (decl.type() instanceof Type.ArrayType(
+                            Type _,
+                            Maybes.Some<?> _sz
+                        )) {
                             allocStmts.add(new IRMove(
                                 new IRTemp(decl.name()),
                                 allocSizedArray(decl.type())));
+                        } else if (decl.type().equals(Type.IntegerType)
+                            || decl.type().equals(Type.BooleanType)) {
+                            allocStmts.add(new IRMove(
+                                new IRTemp(decl.name()),
+                                new IRConst(0)));
+                        } else if (decl.type() instanceof Type.ArrayType
+                            || decl.type() instanceof Type.RecordType) {
+                            // Reference types (unsized arrays, records) default
+                            // to null, which is encoded as the integer 0 per
+                            // Rho §3.1 ("null must be implemented as a pointer
+                            // to memory location 0").
+                            allocStmts.add(new IRMove(
+                                new IRTemp(decl.name()),
+                                new IRConst(0)));
                         }
                     }
                     if (!allocStmts.isEmpty()) {
@@ -234,7 +288,8 @@ public final class IRGenerator {
                 List<IRStmt> assigns = new ArrayList<>();
                 List<IRExpr> lhsExprs = new ArrayList<>();
                 for (TypedAssignmentTarget t : targets) {
-                    lhsExprs.add(t instanceof TypedUnderscoreTarget ? null : lockTarget(t, assigns));
+                    lhsExprs.add(
+                        t instanceof TypedUnderscoreTarget ? null : lockTarget(t, assigns));
                 }
                 List<String> temps = new ArrayList<>();
                 for (TypedExpression v : values) {
@@ -400,14 +455,33 @@ public final class IRGenerator {
 
             case TypedLengthExpression(TypedExpression array, var _, int _, int _) ->
                 new IRMem(new IRBinOp(OpType.SUB, translateExpr(array), new IRConst(8)));
+
+            case TypedNullLiteral _ -> new IRConst(0);
+
+            case TypedFieldAccess(TypedExpression obj, String field, var _, int _, int _) -> {
+                int idx = fieldIndex(((Type.RecordType) obj.type()).name(), field);
+                String tObj = freshTemp();
+                String lOk = freshLabel();
+                String lNull = freshLabel();
+                yield new IRESeq(
+                    new IRSeq(
+                        new IRMove(new IRTemp(tObj), translateExpr(obj)),
+                        new IRCJump(
+                            new IRBinOp(OpType.NEQ, new IRTemp(tObj), new IRConst(0)), lOk, lNull),
+                        new IRLabel(lNull),
+                        new IRCallStmt(new IRName("_eta_out_of_bounds"), 0, List.of()),
+                        new IRLabel(lOk)),
+                    new IRMem(
+                        new IRBinOp(OpType.ADD, new IRTemp(tObj), new IRConst((long) idx * 8))));
+            }
         };
     }
 
     /**
-     * Pre-computes the LHS address for a target, emitting any side-effectful computations
-     * (index evaluation, bounds checks) into stmts immediately. For simple variable targets
-     * there is nothing to pre-compute; for array accesses the address is locked into a fresh
-     * temp so that later assignments to other targets cannot shift the index.
+     * Pre-computes the LHS address for a target, emitting any side-effectful computations (index
+     * evaluation, bounds checks) into stmts immediately. For simple variable targets there is
+     * nothing to pre-compute; for array accesses the address is locked into a fresh temp so that
+     * later assignments to other targets cannot shift the index.
      */
     private IRExpr lockTarget(TypedAssignmentTarget target, List<IRStmt> stmts) {
         if (target instanceof TypedArrayAccessTarget(
@@ -416,10 +490,14 @@ public final class IRGenerator {
             String tArr = freshTemp();
             String tIdx = freshTemp();
             String tAddr = freshTemp();
+            String lNotNull = freshLabel();
             String lOk = freshLabel();
             String lOob = freshLabel();
             stmts.add(new IRMove(new IRTemp(tArr), translateExpr(array)));
             stmts.add(new IRMove(new IRTemp(tIdx), translateExpr(index)));
+            stmts.add(new IRCJump(
+                new IRBinOp(OpType.NEQ, new IRTemp(tArr), new IRConst(0)), lNotNull, lOob));
+            stmts.add(new IRLabel(lNotNull));
             stmts.add(new IRCJump(
                 new IRBinOp(OpType.ULT, new IRTemp(tIdx),
                     new IRMem(new IRBinOp(OpType.SUB, new IRTemp(tArr), new IRConst(8)))),
@@ -431,6 +509,22 @@ public final class IRGenerator {
                 new IRBinOp(OpType.ADD, new IRTemp(tArr),
                     new IRBinOp(OpType.MUL, new IRTemp(tIdx), new IRConst(8)))));
             return new IRMem(new IRTemp(tAddr));
+        }
+        if (target instanceof TypedFieldAccessTarget(
+            TypedExpression obj, String field, var _, int _, int _
+        )) {
+            int idx = fieldIndex(((Type.RecordType) obj.type()).name(), field);
+            String tObj = freshTemp();
+            String lOk = freshLabel();
+            String lNull = freshLabel();
+            stmts.add(new IRMove(new IRTemp(tObj), translateExpr(obj)));
+            stmts.add(new IRCJump(
+                new IRBinOp(OpType.NEQ, new IRTemp(tObj), new IRConst(0)), lOk, lNull));
+            stmts.add(new IRLabel(lNull));
+            stmts.add(new IRCallStmt(new IRName("_eta_out_of_bounds"), 0, List.of()));
+            stmts.add(new IRLabel(lOk));
+            return new IRMem(
+                new IRBinOp(OpType.ADD, new IRTemp(tObj), new IRConst((long) idx * 8)));
         }
         return translateTarget(target);
     }
@@ -445,12 +539,29 @@ public final class IRGenerator {
             ) -> translateBoundsCheckedAccess(translateExpr(array), translateExpr(index));
             case TypedUnderscoreTarget _ ->
                 throw new RuntimeException("Cannot translate underscore target");
+            case TypedFieldAccessTarget(TypedExpression obj, String field, var _, int _, int _) -> {
+                int idx = fieldIndex(((Type.RecordType) obj.type()).name(), field);
+                String tObj = freshTemp();
+                String lOk = freshLabel();
+                String lNull = freshLabel();
+                yield new IRESeq(
+                    new IRSeq(
+                        new IRMove(new IRTemp(tObj), translateExpr(obj)),
+                        new IRCJump(
+                            new IRBinOp(OpType.NEQ, new IRTemp(tObj), new IRConst(0)), lOk, lNull),
+                        new IRLabel(lNull),
+                        new IRCallStmt(new IRName("_eta_out_of_bounds"), 0, List.of()),
+                        new IRLabel(lOk)),
+                    new IRMem(
+                        new IRBinOp(OpType.ADD, new IRTemp(tObj), new IRConst((long) idx * 8))));
+            }
         };
     }
 
     private IRExpr translateBoundsCheckedAccess(IRExpr arrExpr, IRExpr idxExpr) {
         String tArr = freshTemp();
         String tIdx = freshTemp();
+        String lNotNull = freshLabel();
         String lOk = freshLabel();
         String lOob = freshLabel();
 
@@ -458,6 +569,9 @@ public final class IRGenerator {
             new IRSeq(
                 new IRMove(new IRTemp(tArr), arrExpr),
                 new IRMove(new IRTemp(tIdx), idxExpr),
+                new IRCJump(
+                    new IRBinOp(OpType.NEQ, new IRTemp(tArr), new IRConst(0)), lNotNull, lOob),
+                new IRLabel(lNotNull),
                 new IRCJump(
                     new IRBinOp(OpType.ULT, new IRTemp(tIdx),
                         new IRMem(new IRBinOp(OpType.SUB, new IRTemp(tArr), new IRConst(8)))),
@@ -526,7 +640,9 @@ public final class IRGenerator {
             }
         }
 
-        if (sizeExprs.isEmpty()) return new IRConst(0);
+        if (sizeExprs.isEmpty()) {
+            return new IRConst(0);
+        }
 
         // Evaluate ALL size expressions exactly once, before any allocation loop
         List<IRStmt> allStmts = new ArrayList<>();
@@ -551,31 +667,39 @@ public final class IRGenerator {
         String tArr = freshTemp();
         stmts.add(new IRMove(new IRTemp(tArr), allocArray(new IRTemp(tSize))));
 
-        if (level + 1 < sizeTemps.size()) {
-            String tI = freshTemp();
-            String lHead = freshLabel();
-            String lBody = freshLabel();
-            String lEnd = freshLabel();
+        String tI = freshTemp();
+        String lHead = freshLabel();
+        String lBody = freshLabel();
+        String lEnd = freshLabel();
 
-            stmts.add(new IRMove(new IRTemp(tI), new IRConst(0)));
-            stmts.add(new IRLabel(lHead));
-            stmts.add(new IRCJump(
-                new IRBinOp(OpType.LT, new IRTemp(tI), new IRTemp(tSize)),
-                lBody, lEnd));
-            stmts.add(new IRLabel(lBody));
-            // Recursively emit inner allocation into the same flat statement list;
-            // these statements appear between lBody and the loop-back, i.e. inside
-            // the loop body.
+        stmts.add(new IRMove(new IRTemp(tI), new IRConst(0)));
+        stmts.add(new IRLabel(lHead));
+        stmts.add(new IRCJump(
+            new IRBinOp(OpType.LT, new IRTemp(tI), new IRTemp(tSize)),
+            lBody, lEnd));
+        stmts.add(new IRLabel(lBody));
+
+        if (level + 1 < sizeTemps.size()) {
+            // Inner dimension: allocate sub-array and store its pointer here.
             String tInner = buildNestedAlloc(sizeTemps, level + 1, stmts);
             stmts.add(new IRMove(
                 new IRMem(new IRBinOp(OpType.ADD, new IRTemp(tArr),
                     new IRBinOp(OpType.MUL, new IRTemp(tI), new IRConst(8)))),
                 new IRTemp(tInner)));
-            stmts.add(new IRMove(new IRTemp(tI),
-                new IRBinOp(OpType.ADD, new IRTemp(tI), new IRConst(1))));
-            stmts.add(new IRJump(new IRName(lHead)));
-            stmts.add(new IRLabel(lEnd));
+        } else {
+            // Final dimension: zero each slot so record arrays default to null
+            // and primitive arrays default to 0. _eta_alloc is permitted to
+            // return uninitialized memory, so initializing here matters.
+            stmts.add(new IRMove(
+                new IRMem(new IRBinOp(OpType.ADD, new IRTemp(tArr),
+                    new IRBinOp(OpType.MUL, new IRTemp(tI), new IRConst(8)))),
+                new IRConst(0)));
         }
+
+        stmts.add(new IRMove(new IRTemp(tI),
+            new IRBinOp(OpType.ADD, new IRTemp(tI), new IRConst(1))));
+        stmts.add(new IRJump(new IRName(lHead)));
+        stmts.add(new IRLabel(lEnd));
 
         return tArr;
     }
@@ -728,5 +852,74 @@ public final class IRGenerator {
             case EQUAL -> OpType.EQ;
             case NOT_EQUAL -> OpType.NEQ;
         };
+    }
+
+    private int fieldIndex(String recordName, String field) {
+        List<TypedFieldDeclaration> fields = recordSchemas.get(recordName);
+        for (int i = 0; i < fields.size(); i++) {
+            if (fields.get(i).name().equals(field)) {
+                return i;
+            }
+        }
+        throw new RuntimeException("Unknown field " + field + " on record " + recordName);
+    }
+
+    /**
+     * Generates a bridge constructor for a record whose .ri interface exposes only
+     * a prefix of the fields defined in .rh. External callers (via the interface)
+     * pass only the {@code riFieldCount} visible args; hidden fields are zeroed.
+     */
+    IRFuncDecl generateBridgeConstructor(String recordName, int riFieldCount) {
+        List<TypedFieldDeclaration> allFields = recordSchemas.get(recordName);
+        int n = allFields.size();
+        List<IRStmt> stmts = new ArrayList<>();
+        for (int i = 0; i < riFieldCount; i++) {
+            stmts.add(new IRMove(
+                new IRTemp("_brf" + i),
+                new IRTemp("_ARG" + (i + 1))));
+        }
+        String tBase = freshTemp();
+        stmts.add(new IRCallStmt(new IRName("_eta_alloc"), 1,
+            List.of(new IRConst((long) n * 8))));
+        stmts.add(new IRMove(new IRTemp(tBase), new IRTemp("_RV1")));
+        for (int i = 0; i < riFieldCount; i++) {
+            stmts.add(new IRMove(
+                new IRMem(new IRBinOp(OpType.ADD, new IRTemp(tBase), new IRConst((long) i * 8))),
+                new IRTemp("_brf" + i)));
+        }
+        for (int i = riFieldCount; i < n; i++) {
+            stmts.add(new IRMove(
+                new IRMem(new IRBinOp(OpType.ADD, new IRTemp(tBase), new IRConst((long) i * 8))),
+                new IRConst(0)));
+        }
+        stmts.add(new IRReturn(List.of(new IRTemp(tBase))));
+        List<Type> riParamTypes = allFields.subList(0, riFieldCount).stream()
+            .map(TypedFieldDeclaration::type).toList();
+        Type.FnType fnType = new Type.FnType(riParamTypes, List.of(new Type.RecordType(recordName)));
+        return new IRFuncDecl(IRUtility.renameFunctionToABI(recordName, fnType), new IRSeq(stmts));
+    }
+
+    private IRFuncDecl translateRecordConstructor(TypedRecordDefinition def) {
+        int n = def.fields().size();
+        List<IRStmt> stmts = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            stmts.add(new IRMove(
+                new IRTemp(def.fields().get(i).name()),
+                new IRTemp("_ARG" + (i + 1))));
+        }
+        String tBase = freshTemp();
+        stmts.add(new IRCallStmt(new IRName("_eta_alloc"), 1,
+            List.of(new IRConst((long) n * 8))));
+        stmts.add(new IRMove(new IRTemp(tBase), new IRTemp("_RV1")));
+        for (int i = 0; i < n; i++) {
+            stmts.add(new IRMove(
+                new IRMem(new IRBinOp(OpType.ADD, new IRTemp(tBase), new IRConst((long) i * 8))),
+                new IRTemp(def.fields().get(i).name())));
+        }
+        stmts.add(new IRReturn(List.of(new IRTemp(tBase))));
+        Type.FnType fnType = new Type.FnType(
+            def.fields().stream().map(TypedFieldDeclaration::type).toList(),
+            List.of(new Type.RecordType(def.name())));
+        return new IRFuncDecl(IRUtility.renameFunctionToABI(def.name(), fnType), new IRSeq(stmts));
     }
 }

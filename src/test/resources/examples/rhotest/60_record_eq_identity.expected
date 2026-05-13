@@ -1,0 +1,4 @@
+a==b no
+a==c yes
+a!=b yes
+a not null

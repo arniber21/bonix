@@ -2,6 +2,8 @@ package ag2583.sz684.clm357.amh445.bonix.types;
 
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
+import java.util.Map;
+import org.graalvm.collections.Pair;
 
 /// A typing context Γ: a scoped mapping from identifiers to type bindings σ.
 ///
@@ -42,5 +44,20 @@ public interface TypingContext {
     /// Pop the innermost scope. The base scope is never popped.
     TypingContext leaveScope();
 
-    TypingContext copy();
+    // Rho record environment (κ ::= record C { (f₁, τ₁), …, (fₙ, τₙ) }).
+    // Record names live in their own globally-scoped namespace, distinct from σ.
+
+    /// Define a record schema for `name`. Re-defining is a no-op (callers must guard
+    /// duplicates); use [#isRecordDefined] to detect them. Empty `fields` is allowed
+    /// during the name-registration sub-pass that enables recursive record types.
+    void defineRecord(String name, List<Pair<String, Type>> fields);
+
+    /// Is `name` a known record type name?
+    boolean isRecordDefined(String name);
+
+    /// The schema of record `name`, if defined.
+    Maybe<List<Pair<String, Type>>> recordFields(String name);
+
+    /// All record schemas known to this context (populated from definitions and imported interfaces).
+    Map<String, List<Pair<String, Type>>> getAllRecords();
 }

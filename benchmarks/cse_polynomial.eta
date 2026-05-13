@@ -1,0 +1,16 @@
+use io
+use conv
+
+// Bind t = i*i + i*7 then reuse, but (i*i + i*7) also appears literally
+// twice more. CSE merges all four occurrences to one computation.
+main(args: int[][]) {
+    n: int = 30000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        t: int = i * i + i * 7
+        sum = sum + t*t*t + t*t + t + (i*i + i*7) - (i*i + i*7)*2
+        i = i + 1
+    }
+    if sum != 7814842714846913792 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

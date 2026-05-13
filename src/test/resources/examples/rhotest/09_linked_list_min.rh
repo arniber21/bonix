@@ -1,0 +1,24 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+min_of(n: Node): int {
+    best: int = n.value
+    n = n.next
+    while (n != null) {
+        if (n.value < best) {
+            best = n.value
+        }
+        n = n.next
+    }
+    return best
+}
+
+main(args: int[][]) {
+    list: Node = Node(13, Node(9, Node(2, Node(15, Node(7, Node(11, null))))))
+    println(unparseInt(min_of(list)))
+}

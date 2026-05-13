@@ -1,0 +1,17 @@
+use io
+use conv
+
+// (i+1)*(i+2)*(i+3) appears 5 times per iter. GVN/CSE collapses to one
+// computation reused 5 times (3 muls + 3 adds vs 15+15).
+main(args: int[][]) {
+    n: int = 80000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        sum = sum + ((i+1)*(i+2)*(i+3)) + ((i+1)*(i+2)*(i+3))
+                  + ((i+1)*(i+2)*(i+3)) + ((i+1)*(i+2)*(i+3))
+                  + ((i+1)*(i+2)*(i+3))
+        i = i + 1
+    }
+    if sum != -5289811102677383680 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

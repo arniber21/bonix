@@ -33,6 +33,16 @@ public class IRNodeFactory_c implements IRNodeFactory {
     }
 
     @Override
+    public IRCompUnit IRCompUnit(String name) {
+        return new IRCompUnit(name);
+    }
+
+    @Override
+    public IRCompUnit IRCompUnit(String name, Map<String, IRFuncDecl> functions) {
+        return new IRCompUnit(name, functions);
+    }
+
+    @Override
     public IRConst IRConst(long value) {
         return new IRConst(value);
     }
@@ -80,6 +90,21 @@ public class IRNodeFactory_c implements IRNodeFactory {
     @Override
     public IRName IRName(String name) {
         return new IRName(name);
+    }
+
+    @Override
+    public IRSet IRSet(String var, IRExpr value) {
+        return new IRSet(var, value);
+    }
+
+    @Override
+    public IRGet IRGet(String var) {
+        return new IRGet(var);
+    }
+
+    @Override
+    public IRUndef IRUndef() {
+        return new IRUndef();
     }
 
     @Override

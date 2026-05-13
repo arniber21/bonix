@@ -82,8 +82,12 @@ public sealed interface ASTNode {
                 printList(p, statements);
                 p.endList();
             }
-            case Interface(List<MethodSignature> signatures, int line, int col) -> {
+            case Interface(List<MethodSignature> signatures, List<RecordDefinition> recordDefs,
+                           int line, int col) -> {
                 p.startList();
+                if (!recordDefs.isEmpty()) {
+                    printList(p, recordDefs);
+                }
                 printList(p, signatures);
                 p.endList();
             }
@@ -109,6 +113,7 @@ public sealed interface ASTNode {
             case BoolType _ -> {
                 p.printAtom("bool");
             }
+            case RecordType(String name, int line, int col) -> p.printAtom(name);
             case ArrayType(Type baseType, Maybe<Expression> size, int line, int col) -> {
                 p.startList();
                 p.printAtom("[]");
@@ -126,6 +131,13 @@ public sealed interface ASTNode {
                 printList(p, parameters);
                 printList(p, returnTypes);
                 printSExp(p, body);
+                p.endList();
+            }
+            case RecordDefinition(String name, List<FieldDeclaration> fields, int line, int col) -> {
+                p.startList();
+                p.printAtom("record");
+                p.printAtom(name);
+                printList(p, fields);
                 p.endList();
             }
             case GlobalVariableDeclaration(
@@ -238,6 +250,13 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case UnderscoreTarget _ -> p.printAtom("_");
+            case FieldAccessTarget(Expression object, String field, int line, int col) -> {
+                p.startList();
+                p.printAtom(".");
+                printSExp(p, object);
+                p.printAtom(field);
+                p.endList();
+            }
             case DeclarationTarget(String name, Type type, boolean _, int _, int _) -> {
                 p.startList();
                 p.printAtom(name);
@@ -253,6 +272,7 @@ public sealed interface ASTNode {
                 p.printAtom("'" + escapeString(String.valueOf((char) value)) + "'");
             case StringLiteral(String value, int line, int col) ->
                 p.printAtom("\"" + escapeString(value) + "\"");
+            case NullLiteral _ -> p.printAtom("null");
             case ArrayLiteral(List<Expression> elements, int line, int col) ->
                 printList(p, elements);
             case ArithmeticBinaryOperation(
@@ -321,6 +341,13 @@ public sealed interface ASTNode {
                 printSExp(p, index);
                 p.endList();
             }
+            case FieldAccess(Expression object, String field, int line, int col) -> {
+                p.startList();
+                p.printAtom(".");
+                printSExp(p, object);
+                p.printAtom(field);
+                p.endList();
+            }
             // Other
             case Parameter(String name, Type type, int line, int col) -> {
                 p.startList();
@@ -329,6 +356,12 @@ public sealed interface ASTNode {
                 p.endList();
             }
             case VariableDeclarator(String name, Type type, boolean global, int line, int col) -> {
+                p.startList();
+                p.printAtom(name);
+                printSExp(p, type);
+                p.endList();
+            }
+            case FieldDeclaration(String name, Type type, int line, int col) -> {
                 p.startList();
                 p.printAtom(name);
                 printSExp(p, type);
@@ -365,12 +398,12 @@ public sealed interface ASTNode {
 
     int column();
 
-    sealed interface Type extends ASTNode permits IntType, BoolType, ArrayType {
+    sealed interface Type extends ASTNode permits IntType, BoolType, ArrayType, RecordType {
 
     }
 
     sealed interface Definition extends ASTNode permits FunctionDefinition,
-        GlobalVariableDeclaration {
+        GlobalVariableDeclaration, RecordDefinition {
 
     }
 
@@ -381,7 +414,7 @@ public sealed interface ASTNode {
     }
 
     sealed interface AssignmentTarget extends ASTNode permits IdentifierTarget, ArrayAccessTarget,
-        UnderscoreTarget, DeclarationTarget {
+        UnderscoreTarget, DeclarationTarget, FieldAccessTarget {
         String name();
     }
 
@@ -406,11 +439,12 @@ public sealed interface ASTNode {
         }
     }
 
-    record Interface(List<MethodSignature> methodSignatures, int line, int column) implements
-        ASTNode {
+    record Interface(List<MethodSignature> methodSignatures, List<RecordDefinition> recordDefinitions,
+                     int line, int column) implements ASTNode {
 
-        public Interface(List<MethodSignature> methodSignatures) {
-            this(methodSignatures, 0, 0);
+        public Interface(List<MethodSignature> methodSignatures,
+                         List<RecordDefinition> recordDefinitions) {
+            this(methodSignatures, recordDefinitions, 0, 0);
         }
     }
 
@@ -713,6 +747,54 @@ public sealed interface ASTNode {
 
         public VariableDeclarator(String name, Type type) {
             this(name, type, false, 0, 0);
+        }
+    }
+
+    record RecordType(String name, int line, int column) implements Type {
+
+        public RecordType(String name) {
+            this(name, 0, 0);
+        }
+    }
+
+    record NullLiteral(int line, int column) implements Expression {
+
+        public NullLiteral() {
+            this(0, 0);
+        }
+    }
+
+    record FieldAccess(Expression object, String field, int line, int column) implements Expression {
+
+        public FieldAccess(Expression object, String field) {
+            this(object, field, 0, 0);
+        }
+    }
+
+    record FieldAccessTarget(Expression object, String field, int line,
+                             int column) implements AssignmentTarget {
+
+        public FieldAccessTarget(Expression object, String field) {
+            this(object, field, 0, 0);
+        }
+
+        public String name() {
+            return object.toString() + "." + field;
+        }
+    }
+
+    record FieldDeclaration(String name, Type type, int line, int column) implements ASTNode {
+
+        public FieldDeclaration(String name, Type type) {
+            this(name, type, 0, 0);
+        }
+    }
+
+    record RecordDefinition(String name, List<FieldDeclaration> fields, int line,
+                            int column) implements Definition {
+
+        public RecordDefinition(String name, List<FieldDeclaration> fields) {
+            this(name, fields, 0, 0);
         }
     }
 }

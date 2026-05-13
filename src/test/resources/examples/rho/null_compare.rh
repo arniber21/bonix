@@ -1,0 +1,14 @@
+record P {
+    v: int
+}
+
+bothNull(a: P, b: P): bool {
+    return (a == null) & (b == null)
+}
+
+eitherNonNull(a: P, b: P): bool {
+    return (a != null) | (b != null)
+}
+
+main(args: int[][]) {
+}

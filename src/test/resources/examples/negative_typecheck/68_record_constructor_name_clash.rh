@@ -1,0 +1,12 @@
+// EXPECTED: Mismatched signatures
+record Point {
+    x: int
+    y: int
+}
+
+Point(a: int): int {
+    return a
+}
+
+main(args: int[][]) {
+}

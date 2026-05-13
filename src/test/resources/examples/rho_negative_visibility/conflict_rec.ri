@@ -1,0 +1,5 @@
+record Point {
+    x: int
+}
+
+makePoint(x: int): Point

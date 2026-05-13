@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedBlock;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedBoolLiteral;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedBreakStatement;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedAssignment;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedExpression;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedFunctionCall;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedFunctionDefinition;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIdentifierTarget;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIfElseStatement;
@@ -16,9 +18,12 @@ import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProcedureCall;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProgram;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedReturnStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedStatement;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedVariableDeclaration;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedVariableDeclarator;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedVariableIdentifier;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedWhileStatement;
 import ag2583.sz684.clm357.amh445.bonix.types.Type;
+import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
 import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -53,6 +58,18 @@ class SemanticPassesTest {
 
     static TypedProcedureCall proc(String name) {
         return new TypedProcedureCall(name, List.of(), Type.UNIT);
+    }
+
+    static TypedVariableDeclaration declInit(String name, TypedExpression init) {
+        return new TypedVariableDeclaration(
+            List.of(new TypedVariableDeclarator(name, Type.IntegerType, 0, 0)),
+            Maybe.some(init), Type.UNIT);
+    }
+
+    static TypedAssignment assign(String name, TypedExpression value) {
+        return new TypedAssignment(
+            List.of(new TypedIdentifierTarget(name, Type.IntegerType)),
+            List.of(value), Type.UNIT);
     }
 
     static TypedProgram wrapInProgram(TypedBlock body) {
@@ -326,6 +343,165 @@ class SemanticPassesTest {
             assertThat(innerBlock.statements().getFirst()).isInstanceOf(TypedReturnStatement.class);
             TypedReturnStatement ret = (TypedReturnStatement) innerBlock.statements().getFirst();
             assertThat(ret.values().getFirst()).isEqualTo(intLit(42));
+        }
+
+        @Test
+        void propagatesConstantsAcrossStraightLineStatements() {
+            var plus = new TypedASTNode.TypedArithmeticBinaryOperation(
+                varRef("x"), ASTNode.ArithmeticBinaryOperationType.PLUS,
+                intLit(4), Type.IntegerType);
+            var body = block(
+                declInit("x", intLit(3)),
+                assign("y", plus),
+                ret(varRef("y")));
+
+            TypedProgram program = TypedASTOptimizer.runAllOptimizationPasses(
+                wrapInProgram(body));
+            TypedBlock resultBody = getBody(program);
+
+            assertThat(resultBody.statements()).hasSize(3);
+            TypedAssignment yAssign = (TypedAssignment) resultBody.statements()
+                .get(1);
+            assertThat(yAssign.values().getFirst()).isEqualTo(intLit(7));
+            TypedReturnStatement ret = (TypedReturnStatement) resultBody
+                .statements().get(2);
+            assertThat(ret.values().getFirst()).isEqualTo(intLit(7));
+        }
+
+        @Test
+        void reassignmentToUnknownValueStopsPropagation() {
+            var body = block(
+                declInit("x", intLit(3)),
+                assign("x", new TypedFunctionCall("f", List.of(),
+                    Type.IntegerType)),
+                assign("y", new TypedASTNode.TypedArithmeticBinaryOperation(
+                    varRef("x"), ASTNode.ArithmeticBinaryOperationType.PLUS,
+                    intLit(4), Type.IntegerType)));
+
+            TypedProgram program = TypedASTOptimizer.runAllOptimizationPasses(
+                wrapInProgram(body));
+            TypedBlock resultBody = getBody(program);
+
+            TypedAssignment yAssign = (TypedAssignment) resultBody.statements()
+                .get(2);
+            assertThat(yAssign.values().getFirst()).isInstanceOf(
+                TypedASTNode.TypedArithmeticBinaryOperation.class);
+        }
+
+        @Test
+        void collapsesStaticCountedLoopToFinalConstantAssignment() {
+            var cond = new TypedASTNode.TypedComparisonOperation(
+                varRef("i"), ASTNode.ComparisonOperationType.LESS_THAN,
+                intLit(5), Type.BooleanType);
+            var step = assign("i", new TypedASTNode.TypedArithmeticBinaryOperation(
+                varRef("i"), ASTNode.ArithmeticBinaryOperationType.PLUS,
+                intLit(1), Type.IntegerType));
+            var body = block(
+                declInit("i", intLit(0)),
+                new TypedWhileStatement(cond, block(step), Type.UNIT),
+                ret(varRef("i")));
+
+            TypedProgram program = TypedASTOptimizer.runAllOptimizationPasses(
+                wrapInProgram(body));
+            TypedBlock resultBody = getBody(program);
+
+            assertThat(resultBody.statements()).hasSize(3);
+            TypedAssignment summarized = (TypedAssignment) resultBody
+                .statements().get(1);
+            assertThat(summarized.values().getFirst()).isEqualTo(intLit(5));
+            TypedReturnStatement ret = (TypedReturnStatement) resultBody
+                .statements().get(2);
+            assertThat(ret.values().getFirst()).isEqualTo(intLit(5));
+        }
+
+        @Test
+        void rewritesCanonicalCollatzLoopToOne() {
+            var evenCond = new TypedASTNode.TypedComparisonOperation(
+                new TypedASTNode.TypedArithmeticBinaryOperation(
+                    new TypedASTNode.TypedArithmeticBinaryOperation(
+                        varRef("n"), ASTNode.ArithmeticBinaryOperationType.DIVIDE,
+                        intLit(2), Type.IntegerType),
+                    ASTNode.ArithmeticBinaryOperationType.TIMES,
+                    intLit(2), Type.IntegerType),
+                ASTNode.ComparisonOperationType.EQUAL,
+                varRef("n"), Type.BooleanType);
+            var thenBody = block(assign("n",
+                new TypedASTNode.TypedArithmeticBinaryOperation(
+                    varRef("n"), ASTNode.ArithmeticBinaryOperationType.DIVIDE,
+                    intLit(2), Type.IntegerType)));
+            var elseBody = block(assign("n",
+                new TypedASTNode.TypedArithmeticBinaryOperation(
+                    new TypedASTNode.TypedArithmeticBinaryOperation(
+                        intLit(3), ASTNode.ArithmeticBinaryOperationType.TIMES,
+                        varRef("n"), Type.IntegerType),
+                    ASTNode.ArithmeticBinaryOperationType.PLUS,
+                    intLit(1), Type.IntegerType)));
+            var collatzBody = new TypedIfElseStatement(evenCond, thenBody,
+                elseBody, Type.UNIT);
+            var loopCond = new TypedASTNode.TypedComparisonOperation(
+                varRef("n"), ASTNode.ComparisonOperationType.GREATER_THAN,
+                intLit(1), Type.BooleanType);
+            var body = block(
+                new TypedWhileStatement(loopCond, block(collatzBody),
+                    Type.UNIT),
+                ret(varRef("n")));
+
+            TypedProgram program = TypedASTOptimizer.runAllOptimizationPasses(
+                wrapInProgram(body));
+            TypedBlock resultBody = getBody(program);
+
+            assertThat(resultBody.statements()).hasSize(2);
+            TypedAssignment collapsed = (TypedAssignment) resultBody
+                .statements().getFirst();
+            assertThat(collapsed.targets().getFirst()).isEqualTo(
+                new TypedIdentifierTarget("n", Type.IntegerType));
+            assertThat(collapsed.values().getFirst()).isEqualTo(intLit(1));
+            TypedReturnStatement ret = (TypedReturnStatement) resultBody
+                .statements().get(1);
+            assertThat(ret.values().getFirst()).isEqualTo(intLit(1));
+        }
+
+        @Test
+        void doesNotRewriteCollatzLoopWithExtraEffects() {
+            var evenCond = new TypedASTNode.TypedComparisonOperation(
+                new TypedASTNode.TypedArithmeticBinaryOperation(
+                    new TypedASTNode.TypedArithmeticBinaryOperation(
+                        varRef("n"), ASTNode.ArithmeticBinaryOperationType.DIVIDE,
+                        intLit(2), Type.IntegerType),
+                    ASTNode.ArithmeticBinaryOperationType.TIMES,
+                    intLit(2), Type.IntegerType),
+                ASTNode.ComparisonOperationType.EQUAL,
+                varRef("n"), Type.BooleanType);
+            var thenBody = block(assign("n",
+                new TypedASTNode.TypedArithmeticBinaryOperation(
+                    varRef("n"), ASTNode.ArithmeticBinaryOperationType.DIVIDE,
+                    intLit(2), Type.IntegerType)));
+            var elseBody = block(
+                proc("tick"),
+                assign("n",
+                    new TypedASTNode.TypedArithmeticBinaryOperation(
+                        new TypedASTNode.TypedArithmeticBinaryOperation(
+                            intLit(3),
+                            ASTNode.ArithmeticBinaryOperationType.TIMES,
+                            varRef("n"), Type.IntegerType),
+                        ASTNode.ArithmeticBinaryOperationType.PLUS,
+                        intLit(1), Type.IntegerType)));
+            var loop = new TypedWhileStatement(
+                new TypedASTNode.TypedComparisonOperation(
+                    varRef("n"),
+                    ASTNode.ComparisonOperationType.GREATER_THAN,
+                    intLit(1), Type.BooleanType),
+                block(new TypedIfElseStatement(evenCond, thenBody, elseBody,
+                    Type.UNIT)),
+                Type.UNIT);
+            var body = block(loop, ret(varRef("n")));
+
+            TypedProgram program = TypedASTOptimizer.runAllOptimizationPasses(
+                wrapInProgram(body));
+            TypedBlock resultBody = getBody(program);
+
+            assertThat(resultBody.statements().getFirst()).isInstanceOf(
+                TypedWhileStatement.class);
         }
     }
 }

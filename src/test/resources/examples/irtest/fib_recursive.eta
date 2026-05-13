@@ -1,0 +1,16 @@
+use io
+use conv
+
+// Classic doubly-recursive fibonacci. NOT tail-recursive: each call to fib
+// spawns two sub-calls. With deep n this builds a large call stack, but for
+// small n (here n=10) it finishes quickly and illustrates the baseline.
+fib(n: int): int {
+    if (n <= 1) {
+        return n
+    }
+    return fib(n - 1) + fib(n - 2)
+}
+
+main(args: int[][]) {
+    println(unparseInt(fib(10)))  // 55
+}

@@ -1,0 +1,25 @@
+use io
+use conv
+
+record User {
+    id: int
+    age: int
+}
+
+elder(a: User, b: User): User {
+    if (a == null) { return b }
+    if (b == null) { return a }
+    if (a.age >= b.age) { return a }
+    return b
+}
+
+main(args: int[][]) {
+    a: User = User(1, 25)
+    b: User = User(2, 31)
+    c: User = User(3, 18)
+    println(unparseInt(elder(a, b).id))
+    println(unparseInt(elder(b, c).id))
+    println(unparseInt(elder(elder(a, b), c).id))
+    println(unparseInt(elder(null, a).id))
+    println(unparseInt(elder(b, null).id))
+}

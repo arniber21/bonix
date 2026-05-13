@@ -1,0 +1,11 @@
+record Box {
+    val: int
+}
+
+unbox(b: Box): int {
+    return b.val
+}
+
+main(args: int[][]) {
+    b: Box
+}

@@ -1,0 +1,19 @@
+use io
+use conv
+
+record Inner {
+    n: int
+}
+
+record Outer {
+    inner: Inner
+    label: int[]
+}
+
+main(args: int[][]) {
+    o: Outer = Outer(Inner(42), "answer")
+    println(o.label)
+    println(unparseInt(o.inner.n))
+    o.inner.n = o.inner.n + 1
+    println(unparseInt(o.inner.n))
+}

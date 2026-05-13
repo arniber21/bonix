@@ -1,0 +1,6 @@
+record Point {
+    x: int
+    y: int
+}
+makePoint(x: int, y: int): Point
+sumCoords(p: Point): int

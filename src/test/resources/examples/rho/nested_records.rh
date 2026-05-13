@@ -1,0 +1,20 @@
+record Inner {
+    value: int
+}
+
+record Outer {
+    inner: Inner
+    count: int
+}
+
+innerValue(o: Outer): int {
+    return o.inner.value
+}
+
+setInnerValue(o: Outer, v: int) {
+    o.inner.value = v
+}
+
+main(args: int[][]) {
+    o: Outer = null
+}

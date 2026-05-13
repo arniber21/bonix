@@ -1,0 +1,29 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+    skip: Node
+}
+
+main(args: int[][]) {
+    e: Node = Node(50, null, null)
+    d: Node = Node(40, e, null)
+    c: Node = Node(30, d, e)
+    b: Node = Node(20, c, null)
+    a: Node = Node(10, b, c)
+
+    n: Node = a
+    while (n != null) {
+        if (n.skip != null) {
+            print(unparseInt(n.value))
+            print("=>skip:")
+            println(unparseInt(n.skip.value))
+        } else {
+            print(unparseInt(n.value))
+            println("=>noskip")
+        }
+        n = n.next
+    }
+}

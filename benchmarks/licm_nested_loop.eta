@@ -1,0 +1,19 @@
+use io
+use conv
+
+// Inner loop has i*i*i + i*i*7 + i*13, all invariant in j. LICM hoists
+// the three terms; without, 3 muls + 2 adds fire n*n times.
+main(args: int[][]) {
+    n: int = 8000
+    sum: int = 0; i: int = 0
+    while i < n {
+        j: int = 0
+        while j < n {
+            sum = sum + i*i*i + i*i*7 + i*13 + j
+            j = j + 1
+        }
+        i = i + 1
+    }
+    if sum != 8199511252960000000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

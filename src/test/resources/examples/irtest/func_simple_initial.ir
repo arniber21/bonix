@@ -1,0 +1,28 @@
+(COMPUNIT
+ _bonix
+ (FUNC
+  _Ianswer_i
+  (SEQ
+   (LABEL _bb__Ianswer_i_0 )
+   (MOVE (TEMP t0 ) (CONST 42 ) )
+   (MOVE (TEMP _RV1 ) (TEMP t0 ) )
+   (RETURN (TEMP _RV1 ) )
+  )
+ )
+ (FUNC
+  _Imain_paai
+  (SEQ
+   (LABEL _bb__Imain_paai_1 )
+   (MOVE (TEMP args$0 ) (TEMP _ARG1 ) )
+   (CALL_STMT 1 (NAME _Ianswer_i ) )
+   (MOVE (TEMP _t1 ) (TEMP _RV1 ) )
+   (MOVE (TEMP t1 ) (TEMP _t1 ) )
+   (CALL_STMT 1 (NAME _IunparseInt_aii ) (TEMP t1 ) )
+   (MOVE (TEMP _t0 ) (TEMP _RV1 ) )
+   (MOVE (TEMP t2 ) (TEMP _t0 ) )
+   (CALL_STMT 0 (NAME _Iprintln_pai ) (TEMP t2 ) )
+   (RETURN )
+  )
+ )
+)
+

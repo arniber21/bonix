@@ -60,19 +60,27 @@ public final class DPTiler implements Tiler {
         int nReturns = countReturns(func.body());
         int argShift = nReturns > 2 ? 1 : 0;
 
+        // Register-passed parameters (multi-ret pointer + first 6 - argShift
+        // arguments) form a parallel copy from incoming arg regs into temps.
+        // Emitting them as a single `ParCopy` preserves the simultaneous-read
+        // semantics through the register allocator, which lowers it with
+        // cycle-safe `xchg` if coloring permutes the parameter registers.
+        var pairs = new ArrayList<Instruction.ParCopy.Pair>();
         if (argShift > 0) {
-            instrs.add(new Instruction.Mov(
+            pairs.add(new Instruction.ParCopy.Pair(
                 new Operand.Temp(MULTI_RET_PTR),
-                new Operand.Reg(X86Register.ARG_REGS.get(0))
-            ));
+                new Operand.Reg(X86Register.ARG_REGS.get(0))));
         }
-
         for (int i = 0; i < Math.min(nArgs, 6 - argShift); i++) {
-            instrs.add(new Instruction.Mov(
+            pairs.add(new Instruction.ParCopy.Pair(
                 new Operand.Temp("_ARG" + (i + 1)),
-                new Operand.Reg(X86Register.ARG_REGS.get(i + argShift))
-            ));
+                new Operand.Reg(X86Register.ARG_REGS.get(i + argShift))));
         }
+        if (!pairs.isEmpty()) instrs.add(new Instruction.ParCopy(pairs));
+
+        // Stack-passed parameters are independent memory loads, not a
+        // parallel copy — each reads from a distinct stack slot. Emit
+        // as plain `Mov`s.
         for (int i = Math.max(0, 6 - argShift); i < nArgs; i++) {
             instrs.add(new Instruction.Mov(
                 new Operand.Temp("_ARG" + (i + 1)),
@@ -157,6 +165,7 @@ public final class DPTiler implements Tiler {
             case IRMove move when move.target() instanceof IRMem mem -> tileMoveToMem(mem, move.source(), instrs);
             case IRCallStmt call -> tileCallStmt(call, instrs);
             case IRReturn ret -> tileReturn(ret, instrs);
+            case IRSet _ -> throw new UnsupportedOperationException("IRSet SSA shadow variables are not supported by the tiler");
             default -> {
                 var result = dpStmt(stmt);
                 instrs.addAll(result.instructions());
@@ -347,6 +356,13 @@ public final class DPTiler implements Tiler {
             ));
         }
 
+        // Call-site argument-register loads form a parallel copy: each
+        // ARG_REG is written from one source value, and all sources are
+        // semantically read before any ARG_REG is written. Emitting as a
+        // single `ParCopy` lets the register allocator break cycles with
+        // `xchg` if coloring causes one source to alias another's
+        // destination register.
+        var argCopyPairs = new ArrayList<Instruction.ParCopy.Pair>();
         for (int logIdx = 0; logIdx < Math.min(totalArgs, 6); logIdx++) {
             Operand argOp;
             if (hasMultiRet && logIdx == 0) {
@@ -357,11 +373,10 @@ public final class DPTiler implements Tiler {
                 argOp = argResults.get(realIdx).result().orElseThrow(
                     () -> new IllegalStateException("arg tile returned no operand"));
             }
-            instrs.add(new Instruction.Mov(
-                new Operand.Reg(argRegs.get(logIdx)),
-                argOp
-            ));
+            argCopyPairs.add(new Instruction.ParCopy.Pair(
+                new Operand.Reg(argRegs.get(logIdx)), argOp));
         }
+        if (!argCopyPairs.isEmpty()) instrs.add(new Instruction.ParCopy(argCopyPairs));
 
         Operand target;
         if (call.target() instanceof IRName(String name)) {
@@ -467,6 +482,7 @@ public final class DPTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countArgsInExpr(exp.expr(), max);
+            case IRSet set -> countArgsInExpr(set.value(), max);
             case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
@@ -475,7 +491,13 @@ public final class DPTiler implements Tiler {
         return switch (expr) {
             case IRTemp(String name) -> {
                 if (name.startsWith("_ARG")) {
-                    yield Math.max(max, Integer.parseInt(name.substring(4)));
+                    // Only count canonical _ARGn temps (suffix is purely digits).
+                    // Inliner-renamed temps like _ARG1_inl0 are internal variables,
+                    // not arguments of the surrounding function — skip them.
+                    String rest = name.substring(4);
+                    if (!rest.isEmpty() && rest.chars().allMatch(Character::isDigit)) {
+                        yield Math.max(max, Integer.parseInt(rest));
+                    }
                 }
                 yield max;
             }
@@ -487,7 +509,8 @@ public final class DPTiler implements Tiler {
                 yield m;
             }
             case IRESeq eseq -> Math.max(countArgsInStmt(eseq.stmt(), max), countArgsInExpr(eseq.expr(), max));
-            case IRConst _, IRName _ -> max;
+            case IRConst _, IRName _, IRUndef _ -> max;
+            case IRGet _ -> max;
         };
     }
 
@@ -511,6 +534,7 @@ public final class DPTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countReturnsInExpr(exp.expr(), max);
+            case IRSet set -> countReturnsInExpr(set.value(), max);
             case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
@@ -525,7 +549,8 @@ public final class DPTiler implements Tiler {
                 yield m;
             }
             case IRESeq eseq -> Math.max(countReturnsInStmt(eseq.stmt(), max), countReturnsInExpr(eseq.expr(), max));
-            case IRTemp _, IRConst _, IRName _ -> max;
+            case IRTemp _, IRConst _, IRName _, IRUndef _ -> max;
+            case IRGet _ -> max;
         };
     }
 }

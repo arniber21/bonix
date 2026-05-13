@@ -1,0 +1,23 @@
+use io
+use conv
+
+// Both arms of the branch assign the same value. After SSA, the join is
+// a phi with two equal sources; coalescer reduces it to a single reg.
+main(args: int[][]) {
+    n: int = 375000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        x: int = 0
+        if (i / 2) * 2 == i {
+            x = i + 1
+        } else {
+            x = i + 1
+        }
+        sum = sum + x
+        i = i + 1
+    }
+    expected: int = 70312500187500000
+    if sum != expected { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

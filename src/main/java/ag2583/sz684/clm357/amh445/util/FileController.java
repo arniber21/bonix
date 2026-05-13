@@ -9,11 +9,17 @@ public interface FileController {
     /// Resolve a source file against the configured source root.
     Path resolveSourceFile(Path sourceFile);
 
-    /// Resolve `<moduleName>.eti` against configured interface search roots.
+    /// Resolve `<moduleName>.eti` against configured interface search roots; falls through to `.ri`.
     Maybe<Path> resolveInterfaceFile(String moduleName);
 
-    /// Resolve `<moduleName>.eta` source file against configured source/lib roots.
+    /// Resolve `<moduleName>.ri` (Rho interface) against configured interface search roots.
+    Maybe<Path> resolveRhoInterfaceFile(String moduleName);
+
+    /// Resolve `<moduleName>.eta` source file against configured source/lib roots; falls through to `.rh`.
     Maybe<Path> resolveSourceModuleFile(String moduleName);
+
+    /// Resolve `<moduleName>.rh` (Rho source) against configured source/lib roots.
+    Maybe<Path> resolveRhoSourceModuleFile(String moduleName);
 
     /// Build diagnostic output path for `{sourceBaseName}.{fileExtension}` and ensure parent dirs.
     Path createOutputPath(Path relativeSourcePath, String fileExtension);

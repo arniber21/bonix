@@ -170,11 +170,14 @@ class TrivialTilerTest {
                 new IRCallStmt(new IRName("_f"), 1, List.of(new IRConst(1))),
                 new IRReturn(List.of())));
         var instrs = tileFunc(body);
-        // Arg should be placed in rdi
-        boolean movToRdi = instrs.stream().anyMatch(i ->
-            i instanceof Instruction.Mov mov
-            && mov.dst().equals(new Operand.Reg(X86Register.RDI)));
-        assertThat(movToRdi).isTrue();
+        // The first arg lives in rdi: emitted as a ParCopy pair so the
+        // register allocator can resolve cycles when callsite operands
+        // happen to alias arg-reg sources.
+        boolean parCopyToRdi = instrs.stream().anyMatch(i ->
+            i instanceof Instruction.ParCopy pc
+            && pc.pairs().stream().anyMatch(p ->
+                p.dst().equals(new Operand.Reg(X86Register.RDI))));
+        assertThat(parCopyToRdi).isTrue();
         assertThat(hasOpcode(instrs, OpCode.CALL)).isTrue();
     }
 

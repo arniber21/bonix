@@ -1,0 +1,19 @@
+(COMPUNIT
+ _bonix
+ (FUNC _Ianswer_i
+  (SEQ (LABEL _bb__Ianswer_i_0 ) (RETURN (CONST 42 ) ) )
+ )
+ (FUNC
+  _Imain_paai
+  (SEQ
+   (LABEL _bb__Imain_paai_1 )
+   (LABEL _bb__Ianswer_i_0_inl0 )
+   (JUMP (NAME _inl0_post ) )
+   (LABEL _inl0_post )
+   (CALL_STMT 1 (NAME _IunparseInt_aii ) (CONST 42 ) )
+   (CALL_STMT 0 (NAME _Iprintln_pai ) (CONST 42 ) )
+   (RETURN )
+  )
+ )
+)
+

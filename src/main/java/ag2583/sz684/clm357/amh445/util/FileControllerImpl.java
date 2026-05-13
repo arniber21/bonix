@@ -11,6 +11,7 @@ public class FileControllerImpl implements FileController {
 
     private final Path sourceRoot;
     private final Path libRoot;
+    private final boolean explicitLibRoot;
     private final Maybe<Path> diagnosticDir;
 
     public FileControllerImpl() {
@@ -21,6 +22,7 @@ public class FileControllerImpl implements FileController {
         Maybe<Path> diagnosticDir) {
         this.sourceRoot = sourcePath.orElse(Path.of("."));
         this.libRoot = libPath.orElse(Path.of("."));
+        this.explicitLibRoot = libPath.isPresent();
         this.diagnosticDir = diagnosticDir;
     }
 
@@ -38,15 +40,38 @@ public class FileControllerImpl implements FileController {
 
     @Override
     public Path resolveSourceFile(Path sourceFile) {
+        if (sourceFile.isAbsolute()) return sourceFile;
+        Path cwdRelative = Path.of(".").resolve(sourceFile);
+        if (Files.exists(cwdRelative)) return cwdRelative;
         return sourceRoot.resolve(sourceFile);
     }
 
     @Override
     public Maybe<Path> resolveInterfaceFile(String moduleName) {
-        Path fileName = Path.of(moduleName + ".eti");
-        Path libCandidate = libRoot.resolve(fileName);
-        if (Files.exists(libCandidate)) {
-            return Maybe.some(libCandidate);
+        for (String ext : List.of(".eti", ".ri")) {
+            Path fileName = Path.of(moduleName + ext);
+            for (Path root : interfaceRoots()) {
+                Path candidate = root.resolve(fileName);
+                if (Files.exists(candidate)) {
+                    return Maybe.some(candidate);
+                }
+            }
+            Path sourceCandidate = sourceRoot.resolve(fileName);
+            if (Files.exists(sourceCandidate)) {
+                return Maybe.some(sourceCandidate);
+            }
+        }
+        return Maybe.none();
+    }
+
+    @Override
+    public Maybe<Path> resolveRhoInterfaceFile(String moduleName) {
+        Path fileName = Path.of(moduleName + ".ri");
+        for (Path root : interfaceRoots()) {
+            Path candidate = root.resolve(fileName);
+            if (Files.exists(candidate)) {
+                return Maybe.some(candidate);
+            }
         }
         Path sourceCandidate = sourceRoot.resolve(fileName);
         if (Files.exists(sourceCandidate)) {
@@ -57,7 +82,23 @@ public class FileControllerImpl implements FileController {
 
     @Override
     public Maybe<Path> resolveSourceModuleFile(String moduleName) {
-        Path fileName = Path.of(moduleName + ".eta");
+        for (String ext : List.of(".eta", ".rh")) {
+            Path fileName = Path.of(moduleName + ext);
+            Path libCandidate = libRoot.resolve(fileName);
+            if (Files.exists(libCandidate)) {
+                return Maybe.some(libCandidate);
+            }
+            Path sourceCandidate = sourceRoot.resolve(fileName);
+            if (Files.exists(sourceCandidate)) {
+                return Maybe.some(sourceCandidate);
+            }
+        }
+        return Maybe.none();
+    }
+
+    @Override
+    public Maybe<Path> resolveRhoSourceModuleFile(String moduleName) {
+        Path fileName = Path.of(moduleName + ".rh");
         Path libCandidate = libRoot.resolve(fileName);
         if (Files.exists(libCandidate)) {
             return Maybe.some(libCandidate);
@@ -162,5 +203,16 @@ public class FileControllerImpl implements FileController {
         }
         Path root = path.getRoot();
         return root == null ? path : root.relativize(path);
+    }
+
+    private List<Path> interfaceRoots() {
+        if (explicitLibRoot) {
+            return List.of(libRoot);
+        }
+        return List.of(
+            libRoot,
+            Path.of("runtime/include"),
+            Path.of("../runtime/include")
+        );
     }
 }

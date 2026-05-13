@@ -1,0 +1,16 @@
+record Item {
+    id: int
+    flag: bool
+}
+
+firstId(items: Item[]): int {
+    return items[0].id
+}
+
+setFirstFlag(items: Item[], f: bool) {
+    items[0].flag = f
+}
+
+main(args: int[][]) {
+    items: Item[] = null
+}

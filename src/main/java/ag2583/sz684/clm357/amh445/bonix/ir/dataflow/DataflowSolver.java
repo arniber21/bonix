@@ -25,10 +25,31 @@ import java.util.Set;
 /// 4. Repeat until fixpoint
 public final class DataflowSolver {
 
-    /// Per-block in/out lattice values after reaching fixpoint.
-    public record AnalysisResult<L>(Map<String, L> blockIn, Map<String, L> blockOut) {
-        public L in(String blockLabel) { return blockIn.get(blockLabel); }
-        public L out(String blockLabel) { return blockOut.get(blockLabel); }
+    /// Per-block and per-statement in/out lattice values after reaching fixpoint.
+    public record AnalysisResult<L>(
+        Map<String, L> blockIn,
+        Map<String, L> blockOut,
+        Map<StmtSite, L> stmtIn,
+        Map<StmtSite, L> stmtOut
+    ) {
+        public AnalysisResult {
+            blockIn = Map.copyOf(blockIn);
+            blockOut = Map.copyOf(blockOut);
+            stmtIn = Map.copyOf(stmtIn);
+            stmtOut = Map.copyOf(stmtOut);
+        }
+
+        public Maybe<L> in(StmtSite site) { return Maybe.from(stmtIn.get(site)); }
+
+        public Maybe<L> out(StmtSite site) { return Maybe.from(stmtOut.get(site)); }
+
+        public Maybe<L> in(String blockLabel) { return blockIn(blockLabel); }
+
+        public Maybe<L> out(String blockLabel) { return blockOut(blockLabel); }
+
+        public Maybe<L> blockIn(String blockLabel) { return Maybe.from(blockIn.get(blockLabel)); }
+
+        public Maybe<L> blockOut(String blockLabel) { return Maybe.from(blockOut.get(blockLabel)); }
     }
 
     /// Run the analysis to fixpoint on the given CFG.
@@ -37,6 +58,8 @@ public final class DataflowSolver {
 
         Map<String, L> blockIn = new LinkedHashMap<>();
         Map<String, L> blockOut = new LinkedHashMap<>();
+        Map<StmtSite, L> stmtIn = new LinkedHashMap<>();
+        Map<StmtSite, L> stmtOut = new LinkedHashMap<>();
         for (String label : rpo) {
             blockIn.put(label, analysis.top());
             blockOut.put(label, analysis.top());
@@ -76,7 +99,11 @@ public final class DataflowSolver {
                 }
                 blockIn.put(label, newIn);
 
-                L newOut = transferBlock(block, newIn, analysis);
+                BlockTransfer<L> snapshot = transferBlockForward(block, newIn, analysis);
+                stmtIn.putAll(snapshot.stmtIn());
+                stmtOut.putAll(snapshot.stmtOut());
+
+                L newOut = snapshot.exit();
                 if (!newOut.equals(blockOut.get(label))) {
                     blockOut.put(label, newOut);
                     for (String succ : cfg.successors(label)) {
@@ -90,7 +117,11 @@ public final class DataflowSolver {
                 }
                 blockOut.put(label, newOut);
 
-                L newIn = transferBlockBackward(block, newOut, analysis);
+                BlockTransfer<L> snapshot = transferBlockBackward(block, newOut, analysis);
+                stmtIn.putAll(snapshot.stmtIn());
+                stmtOut.putAll(snapshot.stmtOut());
+
+                L newIn = snapshot.entry();
                 if (!newIn.equals(blockIn.get(label))) {
                     blockIn.put(label, newIn);
                     for (String pred : cfg.predecessors(label)) {
@@ -100,7 +131,7 @@ public final class DataflowSolver {
             }
         }
 
-        return new AnalysisResult<>(blockIn, blockOut);
+        return new AnalysisResult<>(blockIn, blockOut, stmtIn, stmtOut);
     }
 
     /// Meet lattice values from a set of neighbor blocks.
@@ -118,21 +149,44 @@ public final class DataflowSolver {
     }
 
     /// Apply statement transfer functions in forward order.
-    private static <L> L transferBlock(BasicBlock block, L input, DataflowAnalysis<L> analysis) {
+    private static <L> BlockTransfer<L> transferBlockForward(
+        BasicBlock block,
+        L input,
+        DataflowAnalysis<L> analysis
+    ) {
         L current = input;
-        for (IRStmt stmt : block.allStmts()) {
+        Map<StmtSite, L> stmtIn = new LinkedHashMap<>();
+        Map<StmtSite, L> stmtOut = new LinkedHashMap<>();
+        List<IRStmt> stmts = block.allStmts();
+        for (int i = 0; i < stmts.size(); i++) {
+            IRStmt stmt = stmts.get(i);
+            StmtSite site = new StmtSite(block.label(), i);
+            stmtIn.put(site, current);
             current = analysis.transfer(stmt, current);
+            stmtOut.put(site, current);
         }
-        return current;
+        return new BlockTransfer<>(input, current, stmtIn, stmtOut);
     }
 
     /// Apply statement transfer functions in reverse order (backward analysis).
-    private static <L> L transferBlockBackward(BasicBlock block, L input, DataflowAnalysis<L> analysis) {
+    private static <L> BlockTransfer<L> transferBlockBackward(
+        BasicBlock block,
+        L input,
+        DataflowAnalysis<L> analysis
+    ) {
         L current = input;
+        Map<StmtSite, L> stmtIn = new LinkedHashMap<>();
+        Map<StmtSite, L> stmtOut = new LinkedHashMap<>();
         List<IRStmt> stmts = block.allStmts();
         for (int i = stmts.size() - 1; i >= 0; i--) {
-            current = analysis.transfer(stmts.get(i), current);
+            IRStmt stmt = stmts.get(i);
+            StmtSite site = new StmtSite(block.label(), i);
+            stmtOut.put(site, current);
+            current = analysis.transfer(stmt, current);
+            stmtIn.put(site, current);
         }
-        return current;
+        return new BlockTransfer<>(current, input, stmtIn, stmtOut);
     }
+
+    private record BlockTransfer<L>(L entry, L exit, Map<StmtSite, L> stmtIn, Map<StmtSite, L> stmtOut) {}
 }

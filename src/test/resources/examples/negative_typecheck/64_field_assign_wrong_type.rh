@@ -1,0 +1,11 @@
+// EXPECTED: Type mismatch
+record P {
+    x: int
+}
+
+bad(p: P) {
+    p.x = true
+}
+
+main(args: int[][]) {
+}

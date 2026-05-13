@@ -1,0 +1,17 @@
+use io
+use conv
+
+square(x: int): int {
+    return x * x
+}
+
+main(args: int[][]) {
+    n: int = 1800000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        sum = sum + i + square(7)
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

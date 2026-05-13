@@ -1,0 +1,4 @@
+// EXPECTED: null cannot have non-reference type
+main(args: int[][]) {
+    x: int = null
+}

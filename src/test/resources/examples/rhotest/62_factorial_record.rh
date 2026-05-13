@@ -1,0 +1,26 @@
+use io
+use conv
+
+record FactRec {
+    n: int
+    result: int
+}
+
+compute(f: FactRec) {
+    r: int = 1
+    i: int = 1
+    while (i <= f.n) {
+        r = r * i
+        i = i + 1
+    }
+    f.result = r
+}
+
+main(args: int[][]) {
+    f: FactRec = FactRec(5, 0)
+    compute(f)
+    println(unparseInt(f.result))
+    f2: FactRec = FactRec(7, 0)
+    compute(f2)
+    println(unparseInt(f2.result))
+}

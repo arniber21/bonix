@@ -1,0 +1,7 @@
+helper(x: int): int {
+    return x * x + 1
+}
+
+compute(x: int): int {
+    return helper(x) + helper(x - 1)
+}

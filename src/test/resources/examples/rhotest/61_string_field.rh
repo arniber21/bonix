@@ -1,0 +1,16 @@
+use io
+use conv
+
+record Greeting {
+    word: int[]
+    times: int
+}
+
+main(args: int[][]) {
+    g: Greeting = Greeting("hi", 3)
+    i: int = 0
+    while (i < g.times) {
+        println(g.word)
+        i = i + 1
+    }
+}

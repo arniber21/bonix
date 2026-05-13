@@ -1,0 +1,9 @@
+// Hidden implementation: calclib.ri only exposes compute(); helper() stays private.
+use io
+use conv
+use calclib
+
+main(args: int[][]) {
+    println(unparseInt(compute(3)))
+    println(unparseInt(compute(5)))
+}

@@ -1,0 +1,47 @@
+use io
+use conv
+
+record Tree {
+    value: int
+    left: Tree
+    right: Tree
+}
+
+insert(t: Tree, v: int): Tree {
+    if (t == null) {
+        return Tree(v, null, null)
+    }
+    if (v < t.value) {
+        t.left = insert(t.left, v)
+    } else {
+        t.right = insert(t.right, v)
+    }
+    return t
+}
+
+minOf(t: Tree): int {
+    while (t.left != null) {
+        t = t.left
+    }
+    return t.value
+}
+
+maxOf(t: Tree): int {
+    while (t.right != null) {
+        t = t.right
+    }
+    return t.value
+}
+
+main(args: int[][]) {
+    t: Tree = null
+    t = insert(t, 12)
+    t = insert(t, 5)
+    t = insert(t, 18)
+    t = insert(t, 2)
+    t = insert(t, 9)
+    t = insert(t, 15)
+    t = insert(t, 21)
+    println(unparseInt(minOf(t)))
+    println(unparseInt(maxOf(t)))
+}

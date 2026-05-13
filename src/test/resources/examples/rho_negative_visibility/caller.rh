@@ -1,0 +1,6 @@
+// EXPECTED: Undeclared identifier: secretFn
+use hidden
+
+main(args: int[][]) {
+    x: int = secretFn(5)
+}

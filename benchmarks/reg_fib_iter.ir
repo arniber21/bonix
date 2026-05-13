@@ -1,0 +1,147 @@
+(COMPUNIT
+ _bonix
+ (DATA array_const0
+  (2 79 75 )
+ )
+ (FUNC
+  _Imain_paai
+  (SEQ
+   (LABEL _bb__Imain_paai_0
+   )
+   (MOVE
+    (TEMP a$2 ) (CONST 0 )
+   )
+   (MOVE
+    (TEMP b$3 ) (CONST 1 )
+   )
+   (MOVE
+    (TEMP i$4 ) (CONST 0 )
+   )
+   (MOVE
+    (TEMP a$2 ) (TEMP a$2 )
+   )
+   (MOVE
+    (TEMP b$3 ) (TEMP b$3 )
+   )
+   (MOVE
+    (TEMP i$4 ) (TEMP i$4 )
+   )
+   (LABEL _l0
+   )
+   (CJUMP
+    (LT (TEMP i$4 ) (CONST 250000000 ) ) _l1
+   )
+   (LABEL _l2
+   )
+   (CJUMP
+    (NEQ (TEMP a$2 ) (CONST 1315145076279370555 ) ) _l3
+   )
+   (LABEL _l4
+   )
+   (MOVE
+    (TEMP t2 ) (ADD (NAME array_const0 ) (CONST 8 ) )
+   )
+   (CALL_STMT 0
+    (NAME _Iprintln_pai ) (TEMP t2 )
+   )
+   (RETURN
+   )
+   (LABEL _l1
+   )
+   (MOVE
+    (TEMP c$5 ) (ADD (TEMP a$2 ) (TEMP b$3 ) )
+   )
+   (MOVE
+    (TEMP a$2 ) (TEMP b$3 )
+   )
+   (MOVE
+    (TEMP b$3 ) (TEMP c$5 )
+   )
+   (MOVE
+    (TEMP i$4 ) (ADD (TEMP i$4 ) (CONST 1 ) )
+   )
+   (MOVE
+    (TEMP a$2 ) (TEMP a$2 )
+   )
+   (MOVE
+    (TEMP b$3 ) (TEMP b$3 )
+   )
+   (MOVE
+    (TEMP i$4 ) (TEMP i$4 )
+   )
+   (JUMP
+    (NAME _l0 )
+   )
+   (LABEL _l3
+   )
+   (CALL_STMT 1
+    (NAME _eta_alloc ) (CONST 16 )
+   )
+   (MOVE
+    (TEMP _t3 ) (TEMP _RV1 )
+   )
+   (MOVE
+    (MEM (TEMP _t3 ) ) (CONST 1 )
+   )
+   (MOVE
+    (TEMP _t4 ) (ADD (TEMP _t3 ) (CONST 8 ) )
+   )
+   (MOVE
+    (TEMP _t1 ) (TEMP _t4 )
+   )
+   (MOVE
+    (TEMP _t5 ) (CONST 0 )
+   )
+   (MOVE
+    (TEMP _t5 ) (TEMP _t5 )
+   )
+   (LABEL _l5
+   )
+   (CJUMP
+    (LT (TEMP _t5 ) (CONST 1 ) ) _l6
+   )
+   (LABEL _l7
+   )
+   (MOVE
+    (TEMP bad$7 ) (TEMP _t1 )
+   )
+   (MOVE
+    (TEMP _t6 ) (TEMP bad$7 )
+   )
+   (CJUMP
+    (NEQ (TEMP _t6 ) (CONST 0 ) ) _l8
+   )
+   (LABEL _l10
+   )
+   (CALL_STMT 0
+    (NAME _eta_out_of_bounds )
+   )
+   (LABEL _l9
+   )
+   (MOVE
+    (TEMP oops$8 ) (MEM (ADD (TEMP _t6 ) (LSHIFT (CONST 5 ) (CONST 3 ) ) ) )
+   )
+   (JUMP (NAME _l4 )
+   )
+   (LABEL _l6
+   )
+   (MOVE (MEM (ADD (TEMP _t1 ) (LSHIFT (TEMP _t5 ) (CONST 3 ) ) ) ) (CONST 0 )
+   )
+   (MOVE (TEMP _t5 ) (ADD (TEMP _t5 ) (CONST 1 ) )
+   )
+   (MOVE (TEMP _t5 ) (TEMP _t5 )
+   )
+   (JUMP (NAME _l5 )
+   )
+   (LABEL _l8
+   )
+   (CJUMP (ULT (CONST 5 ) (MEM (SUB (TEMP _t6 ) (CONST 8 ) ) ) ) _l9
+   )
+   (LABEL _Imain_paai_cfg_bb0
+   )
+   (JUMP (NAME _l10 )
+   )
+  )
+ )
+)
+

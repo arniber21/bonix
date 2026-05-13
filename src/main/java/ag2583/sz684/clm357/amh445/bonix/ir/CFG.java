@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /// Control flow graph for a single function's lowered IR.
@@ -17,6 +18,8 @@ import java.util.Set;
 /// optional terminal (jump/cjump/return). Predecessor and successor maps
 /// are bidirectional. The entry block is the first block in the list.
 public final class CFG {
+
+    private static final String SYNTHETIC_BLOCK_PREFIX = "_cfg_bb";
 
     private final List<BasicBlock> blocks;
     private final Map<String, BasicBlock> labelToBlock;
@@ -41,6 +44,28 @@ public final class CFG {
             }
             return body;
         }
+
+        /// Render this block as a single Graphviz node definition.
+        ///
+        /// The node is keyed by the block's label, drawn as a left-justified
+        /// box whose first line is the label and remaining lines are the
+        /// block's statements (body followed by the terminal, if any).
+        public String toDot() {
+            var sb = new StringBuilder();
+            sb.append('"').append(escapeDotString(label)).append('"');
+            sb.append(" [shape=box, fontname=\"monospace\", label=\"");
+            sb.append(escapeDotString(label)).append(":\\l");
+            for (IRStmt s : body) sb.append(escapeDotString(oneLineSExp(s))).append("\\l");
+            if (terminal instanceof Maybes.Some<IRStmt>(var t)) {
+                sb.append(escapeDotString(oneLineSExp(t))).append("\\l");
+            }
+            sb.append("\"];");
+            return sb.toString();
+        }
+
+        private static String oneLineSExp(IRStmt s) {
+            return s.toSExp().replaceAll("\\s+", " ").trim();
+        }
     }
 
     private CFG(List<BasicBlock> blocks, Map<String, BasicBlock> labelToBlock,
@@ -62,7 +87,13 @@ public final class CFG {
     /// Build a CFG from a flat list of IR statements (as produced by the
     /// basic block orderer). The list should start with labels.
     public static CFG build(List<IRStmt> stmts) {
-        List<BasicBlock> blocks = splitIntoBlocks(stmts);
+        return build(stmts, SYNTHETIC_BLOCK_PREFIX);
+    }
+
+    /// Build a CFG from a flat list of IR statements, using `syntheticLabelPrefix`
+    /// for unlabeled blocks reconstructed from the flat stream.
+    public static CFG build(List<IRStmt> stmts, String syntheticLabelPrefix) {
+        List<BasicBlock> blocks = splitIntoBlocks(stmts, syntheticLabelPrefix);
         Map<String, BasicBlock> labelToBlock = new LinkedHashMap<>();
         for (BasicBlock b : blocks) labelToBlock.put(b.label, b);
 
@@ -139,25 +170,32 @@ public final class CFG {
 
     /// Split a flat statement list into basic blocks. A new block starts at
     /// every [IRLabel]; jump/cjump/return terminates a block.
-    private static List<BasicBlock> splitIntoBlocks(List<IRStmt> stmts) {
+    private static List<BasicBlock> splitIntoBlocks(List<IRStmt> stmts,
+                                                    String syntheticLabelPrefix) {
+        String prefix = Objects.requireNonNull(syntheticLabelPrefix);
         List<BasicBlock> blocks = new ArrayList<>();
         Maybe<String> currentLabel = Maybe.none();
         List<IRStmt> body = new ArrayList<>();
+        int syntheticLabelCounter = 0;
 
         for (IRStmt stmt : stmts) {
-            if (stmt instanceof IRLabel lbl) {
+            if (stmt instanceof IRLabel(String name)) {
                 if (currentLabel instanceof Maybes.Some<String>(var cl)) {
                     blocks.add(new BasicBlock(cl, List.copyOf(body), Maybe.none()));
                 }
                 body = new ArrayList<>();
-                currentLabel = Maybe.some(lbl.name());
+                currentLabel = Maybe.some(name);
             } else if (isTerminal(stmt)) {
-                String label = currentLabel.orElse("_entry");
+                String label = currentLabel instanceof Maybes.Some<String>(var cl)
+                    ? cl
+                    : nextSyntheticLabel(prefix, syntheticLabelCounter++);
                 blocks.add(new BasicBlock(label, List.copyOf(body), Maybe.some(stmt)));
                 body = new ArrayList<>();
                 currentLabel = Maybe.none();
             } else {
-                if (!currentLabel.isPresent()) currentLabel = Maybe.some("_entry");
+                if (!currentLabel.isPresent()) {
+                    currentLabel = Maybe.some(nextSyntheticLabel(prefix, syntheticLabelCounter++));
+                }
                 body.add(stmt);
             }
         }
@@ -170,5 +208,36 @@ public final class CFG {
 
     private static boolean isTerminal(IRStmt stmt) {
         return stmt instanceof IRJump || stmt instanceof IRCJump || stmt instanceof IRReturn;
+    }
+
+    private static String nextSyntheticLabel(String prefix, int counter) {
+        return prefix + counter;
+    }
+
+    /// Render this CFG as a Graphviz `digraph`.
+    ///
+    /// Each basic block becomes a node (see [BasicBlock#toDot]); each
+    /// successor relation becomes a directed edge. Block insertion order
+    /// is preserved so the entry block is emitted first.
+    public String toDot() {
+        var sb = new StringBuilder();
+        sb.append("digraph CFG {\n");
+        sb.append("  node [shape=box, fontname=\"monospace\"];\n");
+        for (BasicBlock b : blocks) {
+            sb.append("  ").append(b.toDot()).append('\n');
+        }
+        for (BasicBlock b : blocks) {
+            for (String succ : successors(b.label())) {
+                sb.append("  \"").append(escapeDotString(b.label()))
+                  .append("\" -> \"").append(escapeDotString(succ)).append("\";\n");
+            }
+        }
+        sb.append("}\n");
+        return sb.toString();
+    }
+
+    /// Escape characters that would break a Graphviz quoted string.
+    private static String escapeDotString(String s) {
+        return s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }

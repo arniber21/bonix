@@ -1,0 +1,22 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+sum(n: Node): int {
+    s: int = 0
+    while (n != null) {
+        s = s + n.value
+        n = n.next
+    }
+    return s
+}
+
+main(args: int[][]) {
+    list: Node = Node(2, Node(4, Node(6, Node(8, Node(10, null)))))
+    println(unparseInt(sum(list)))
+    println(unparseInt(sum(null)))
+}

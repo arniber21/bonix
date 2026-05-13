@@ -1,0 +1,26 @@
+use io
+use conv
+
+// Three-value self-tail call: every recursive invocation is in tail position
+// and returns 3 values. SelfRecursiveTailCallPass must convert this to a loop
+// rather than leaving it as a recursive call stack.
+sum_diff_prod(n: int, s: int, d: int, p: int): int, int, int {
+    if (n <= 0) {
+        return s, d, p
+    }
+    ns: int
+    nd: int
+    np: int
+    ns, nd, np = sum_diff_prod(n - 1, s + n, d - n, p * n)
+    return ns, nd, np
+}
+
+main(args: int[][]) {
+    s: int
+    d: int
+    p: int
+    s, d, p = sum_diff_prod(5, 0, 0, 1)
+    println(unparseInt(s))  // 15
+    println(unparseInt(d))  // -15
+    println(unparseInt(p))  // 120
+}

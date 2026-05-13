@@ -206,6 +206,12 @@ class SpillAllRegAllocTest {
                 case Instruction.Jump jmp -> {
                     assertThat(jmp.target()).isNotInstanceOf(Operand.Temp.class);
                 }
+                case Instruction.ParCopy pc -> {
+                    for (var p : pc.pairs()) {
+                        assertThat(p.dst()).isNotInstanceOf(Operand.Temp.class);
+                        assertThat(p.src()).isNotInstanceOf(Operand.Temp.class);
+                    }
+                }
                 case Instruction.Label _, Instruction.Directive _ -> {}
             }
         }

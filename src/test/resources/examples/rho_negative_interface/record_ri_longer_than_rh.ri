@@ -1,0 +1,4 @@
+record Qux {
+    a: int
+    b: int
+}

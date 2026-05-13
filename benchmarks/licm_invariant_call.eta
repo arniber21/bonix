@@ -1,0 +1,24 @@
+use io
+use conv
+
+// square(7) is pure and loop-invariant. LICM with effect analysis
+// hoists the call; without it, 50M calls remain in the inner loop.
+square(x: int): int {
+    return x * x
+}
+
+main(args: int[][]) {
+    n: int = 350000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        sum = sum + i + square(7)
+        i = i + 1
+    }
+    expected: int = 61250016975000000
+    if sum != expected {
+        bad: int[1]
+        oops: int = bad[5]
+    }
+    println("OK")
+}

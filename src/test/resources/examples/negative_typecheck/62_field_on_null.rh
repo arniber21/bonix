@@ -1,0 +1,4 @@
+// EXPECTED: Cannot infer type for null
+main(args: int[][]) {
+    x: int = null.foo
+}

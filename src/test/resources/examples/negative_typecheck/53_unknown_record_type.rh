@@ -1,0 +1,4 @@
+// EXPECTED: Unknown record type
+main(args: int[][]) {
+    p: Foo
+}

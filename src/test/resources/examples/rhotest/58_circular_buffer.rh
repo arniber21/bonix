@@ -1,0 +1,44 @@
+use io
+use conv
+
+record CB {
+    buf: int[]
+    head: int
+    tail: int
+    count: int
+}
+
+newCB(cap: int): CB {
+    arr: int[cap]
+    return CB(arr, 0, 0, 0)
+}
+
+write(cb: CB, v: int): bool {
+    if (cb.count == length(cb.buf)) {
+        return false
+    }
+    cb.buf[cb.tail] = v
+    cb.tail = (cb.tail + 1) % length(cb.buf)
+    cb.count = cb.count + 1
+    return true
+}
+
+read(cb: CB): int {
+    v: int = cb.buf[cb.head]
+    cb.head = (cb.head + 1) % length(cb.buf)
+    cb.count = cb.count - 1
+    return v
+}
+
+main(args: int[][]) {
+    cb: CB = newCB(3)
+    if (write(cb, 1)) { println("w 1") }
+    if (write(cb, 2)) { println("w 2") }
+    if (write(cb, 3)) { println("w 3") }
+    if (!write(cb, 4)) { println("full") }
+    println(unparseInt(read(cb)))
+    if (write(cb, 5)) { println("w 5") }
+    println(unparseInt(read(cb)))
+    println(unparseInt(read(cb)))
+    println(unparseInt(read(cb)))
+}

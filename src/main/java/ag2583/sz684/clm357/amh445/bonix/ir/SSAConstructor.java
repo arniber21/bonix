@@ -44,7 +44,7 @@ public final class SSAConstructor {
     }
 
     /// Construct SSA form for a single function's CFG.
-    public CFG construct(CFG cfg, DominatorTree dom) {
+    public CFG construct(CFG cfg, DominatorTree dom, String syntheticLabelPrefix) {
         versionCounters.clear();
         pendingPhiSources.clear();
 
@@ -66,7 +66,7 @@ public final class SSAConstructor {
             }
         }
 
-        return CFG.build(flattenBlocks(orderedBlocks));
+        return CFG.build(flattenBlocks(orderedBlocks), syntheticLabelPrefix);
     }
 
     /// Compute which variables are defined in which blocks.
@@ -169,7 +169,7 @@ public final class SSAConstructor {
             String origVar = phiVarNames.get(phiIdx);
             List<Integer> stack = stacks.getOrDefault(origVar, List.of());
             if (stack.isEmpty()) continue;
-            String srcName = versioned(origVar, stack.get(stack.size() - 1));
+            String srcName = versioned(origVar, stack.getLast());
             perPhi.computeIfAbsent(phiIdx, _ -> new LinkedHashMap<>())
                   .put(predLabel, srcName);
         }
@@ -233,9 +233,18 @@ public final class SSAConstructor {
             case IRCallStmt(var target, var nRet, var args) -> {
                 IRExpr newTarget = renameExpr(target, stacks);
                 List<IRExpr> newArgs = args.stream().map(a -> renameExpr(a, stacks)).toList();
+                // After the call, push fresh SSA versions for every _RVi that
+                // the call defines implicitly via the ABI calling convention.
+                // This prevents SCCP from propagating a pre-call constant
+                // (e.g., from an inlined return) through the call boundary.
+                for (int i = 1; i <= (int) nRet; i++) {
+                    int v = nextVersion("_RV" + i);
+                    pushStack(stacks, "_RV" + i, v, pushCounts);
+                }
                 yield f.IRCallStmt(newTarget, nRet, newArgs);
             }
             case IRExp(var expr) -> f.IRExp(renameExpr(expr, stacks));
+            case IRSet(var shadowVar, var value) -> f.IRSet(shadowVar, renameExpr(value, stacks));
             case IRLabel _, IRJump _, IRPhi _ -> stmt;
             case IRSeq _ -> throw new IllegalStateException("IRSeq in lowered IR");
         };
@@ -255,7 +264,8 @@ public final class SSAConstructor {
                 f.IRCall(renameExpr(target, stacks),
                     args.stream().map(a -> renameExpr(a, stacks)).toList());
             case IRESeq _ -> throw new IllegalStateException("IRESeq in lowered IR");
-            case IRConst _, IRName _ -> expr;
+            case IRGet(var shadowVar) -> f.IRGet(shadowVar);
+            case IRConst _, IRName _, IRUndef _ -> expr;
         };
     }
 
@@ -264,6 +274,21 @@ public final class SSAConstructor {
         return switch (stmt) {
             case IRMove(IRTemp(var name), _) -> Set.of(name);
             case IRPhi phi -> Set.of(phi.dest());
+            case IRSet(var shadowVar, _) -> Set.of(shadowVar);
+            // A call with nRet=N implicitly defines _RV1..._RVN via the ABI
+            // calling convention. Without this, SSA cannot version _RV1 across
+            // a call boundary — which is harmless when no MOVE ever writes _RV1
+            // in caller code, but breaks after inlining (where the inlined
+            // return emits MOVE(_RV1, val) that SCCP then constant-propagates
+            // past the next call's implicit _RV1 write).
+            case IRCallStmt(_, long nRet, _) -> {
+                if (nRet <= 0) yield Set.of();
+                Set<String> defs = new LinkedHashSet<>();
+                for (int i = 1; i <= (int) nRet; i++) {
+                    defs.add("_RV" + i);
+                }
+                yield Set.copyOf(defs);
+            }
             default -> Set.of();
         };
     }
@@ -283,6 +308,7 @@ public final class SSAConstructor {
                 args.forEach(a -> collectUses(a, result));
             }
             case IRExp(var expr) -> collectUses(expr, result);
+            case IRSet(_, var value) -> collectUses(value, result);
             case IRPhi phi -> result.addAll(phi.sources().values());
             default -> {}
         }
@@ -296,7 +322,8 @@ public final class SSAConstructor {
             case IRMem(var e, _) -> collectUses(e, result);
             case IRCall(var target, var args) -> { collectUses(target, result); args.forEach(a -> collectUses(a, result)); }
             case IRESeq(_, var e) -> collectUses(e, result);
-            case IRConst _, IRName _ -> {}
+            case IRGet(var shadowVar) -> result.add(shadowVar);
+            case IRConst _, IRName _, IRUndef _ -> {}
         }
     }
 }

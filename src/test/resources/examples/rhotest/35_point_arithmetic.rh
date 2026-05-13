@@ -1,0 +1,35 @@
+use io
+use conv
+
+record Point {
+    x: int
+    y: int
+}
+
+addP(a: Point, b: Point): Point {
+    return Point(a.x + b.x, a.y + b.y)
+}
+
+scaleP(p: Point, s: int): Point {
+    return Point(p.x * s, p.y * s)
+}
+
+dot(a: Point, b: Point): int {
+    return a.x * b.x + a.y * b.y
+}
+
+show(p: Point) {
+    print("(")
+    print(unparseInt(p.x))
+    print(",")
+    print(unparseInt(p.y))
+    println(")")
+}
+
+main(args: int[][]) {
+    a: Point = Point(2, 3)
+    b: Point = Point(5, 7)
+    show(addP(a, b))
+    show(scaleP(a, 4))
+    println(unparseInt(dot(a, b)))
+}

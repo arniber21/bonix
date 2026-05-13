@@ -332,6 +332,14 @@ public class IRSimulator {
             } else {
                 exprStack.pushName(libraryFunctions.contains(nm) ? -1 : findLabel(nm), nm);
             }
+        } else if (insn instanceof IRGet get) {
+            String var = get.var();
+            if (!frame.shadowVars.containsKey(var)) {
+                throw new InternalCompilerError("GET of unset shadow variable '" + var + "'");
+            }
+            exprStack.pushValue(frame.shadowVars.get(var));
+        } else if (insn instanceof IRUndef) {
+            exprStack.pushValue(r.nextLong());
         } else if (insn instanceof IRMove) {
             long rv = exprStack.popValue();
             StackItem stackItem = exprStack.pop();
@@ -352,6 +360,9 @@ public class IRSimulator {
             exprStack.popValue();
         } else if (insn instanceof IRExp) {
             exprStack.pop();
+        } else if (insn instanceof IRSet set) {
+            long value = exprStack.popValue();
+            frame.shadowVars.put(set.var(), value);
         } else if (insn instanceof IRJump) {
             frame.setIP(exprStack.popValue());
         } else if (insn instanceof IRCJump cjump) {
@@ -385,10 +396,12 @@ public class IRSimulator {
         protected long ip;
         protected List<Long> rets;
         private Map<String, Long> regs;
+        private Map<String, Long> shadowVars;
 
         public ExecutionFrame(long ip) {
             this.ip = ip;
             regs = new HashMap<>();
+            shadowVars = new HashMap<>();
             rets = new ArrayList<>();
         }
 

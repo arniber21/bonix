@@ -78,4 +78,8 @@ public sealed interface Type {
 
     }
 
+    /// Rho nominal record handle. The schema `(fᵢ, τᵢ)` lives in [TypingContext];
+    /// nominal equality is name-based, which is what enables recursive record types.
+    record RecordType(String name) implements Type { }
+
 }

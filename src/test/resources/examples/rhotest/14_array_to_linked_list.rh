@@ -1,0 +1,31 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+from_array(arr: int[]): Node {
+    head: Node = null
+    i: int = length(arr) - 1
+    while (i >= 0) {
+        head = Node(arr[i], head)
+        i = i - 1
+    }
+    return head
+}
+
+show(n: Node) {
+    while (n != null) {
+        print(unparseInt(n.value))
+        print(" ")
+        n = n.next
+    }
+    println("")
+}
+
+main(args: int[][]) {
+    arr: int[] = { 5, 10, 15, 20, 25 }
+    show(from_array(arr))
+}

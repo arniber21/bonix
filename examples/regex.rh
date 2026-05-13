@@ -1,0 +1,282 @@
+use io
+use conv
+
+record Regex {
+    kind: int
+    ch: int
+    count: int
+    lows: int[]
+    highs: int[]
+    left: Regex
+    right: Regex
+}
+
+record Parser {
+    text: int[]
+    pos: int
+}
+
+makeEpsilon(): Regex {
+    return Regex(0, 0, 0, null, null, null, null)
+}
+
+makeLiteral(ch: int): Regex {
+    return Regex(1, ch, 0, null, null, null, null)
+}
+
+makeDot(): Regex {
+    return Regex(2, 0, 0, null, null, null, null)
+}
+
+makeClass(lows: int[], highs: int[], count: int): Regex {
+    return Regex(3, 0, count, lows, highs, null, null)
+}
+
+makeConcat(left: Regex, right: Regex): Regex {
+    return Regex(4, 0, 0, null, null, left, right)
+}
+
+makeAlt(left: Regex, right: Regex): Regex {
+    return Regex(5, 0, 0, null, null, left, right)
+}
+
+makeStar(inner: Regex): Regex {
+    return Regex(6, 0, 0, null, null, inner, null)
+}
+
+makePlus(inner: Regex): Regex {
+    return makeConcat(inner, makeStar(inner))
+}
+
+makeQuestion(inner: Regex): Regex {
+    return makeAlt(makeEpsilon(), inner)
+}
+
+makeDigitClass(): Regex {
+    lows: int[1]
+    highs: int[1]
+    lows[0] = '0'
+    highs[0] = '9'
+    return makeClass(lows, highs, 1)
+}
+
+peek(p: Parser): int {
+    if (p.pos >= length(p.text)) {
+        return -1
+    }
+    return p.text[p.pos]
+}
+
+peekOffset(p: Parser, off: int): int {
+    if (p.pos + off >= length(p.text)) {
+        return -1
+    }
+    return p.text[p.pos + off]
+}
+
+advance(p: Parser): int {
+    ch: int = peek(p)
+    if (ch != -1) {
+        p.pos = p.pos + 1
+    }
+    return ch
+}
+
+isAtomStart(ch: int): bool {
+    return (ch != -1) & (ch != ')') & (ch != '|')
+}
+
+parseRegex(pattern: int[]): Regex {
+    p: Parser = Parser(pattern, 0)
+    return parseAlt(p)
+}
+
+parseAlt(p: Parser): Regex {
+    left: Regex = parseConcat(p)
+    while (peek(p) == '|') {
+        _ = advance(p)
+        left = makeAlt(left, parseConcat(p))
+    }
+    return left
+}
+
+parseConcat(p: Parser): Regex {
+    if (!isAtomStart(peek(p))) {
+        return makeEpsilon()
+    }
+
+    acc: Regex = parseRepeat(p)
+    while (isAtomStart(peek(p))) {
+        acc = makeConcat(acc, parseRepeat(p))
+    }
+    return acc
+}
+
+parseRepeat(p: Parser): Regex {
+    atom: Regex = parseAtom(p)
+    ch: int = peek(p)
+    if (ch == '*') {
+        _ = advance(p)
+        return makeStar(atom)
+    }
+    if (ch == '+') {
+        _ = advance(p)
+        return makePlus(atom)
+    }
+    if (ch == '?') {
+        _ = advance(p)
+        return makeQuestion(atom)
+    }
+    return atom
+}
+
+parseAtom(p: Parser): Regex {
+    ch: int = peek(p)
+    if (ch == '(') {
+        _ = advance(p)
+        inner: Regex = parseAlt(p)
+        if (peek(p) == ')') {
+            _ = advance(p)
+        }
+        return inner
+    }
+    if (ch == '[') {
+        return parseClassAtom(p)
+    }
+    if (ch == '.') {
+        _ = advance(p)
+        return makeDot()
+    }
+    if (ch == '\\') {
+        _ = advance(p)
+        esc: int = advance(p)
+        if (esc == 'd') {
+            return makeDigitClass()
+        }
+        return makeLiteral(esc)
+    }
+    return makeLiteral(advance(p))
+}
+
+parseClassChar(p: Parser): int {
+    if (peek(p) == '\\') {
+        _ = advance(p)
+        return advance(p)
+    }
+    return advance(p)
+}
+
+parseClassAtom(p: Parser): Regex {
+    _ = advance(p)
+    lows: int[length(p.text)]
+    highs: int[length(p.text)]
+    count: int = 0
+
+    while ((peek(p) != ']') & (peek(p) != -1)) {
+        start: int = parseClassChar(p)
+        if ((peek(p) == '-') & (peekOffset(p, 1) != ']') & (peekOffset(p, 1) != -1)) {
+            _ = advance(p)
+            finish: int = parseClassChar(p)
+            lows[count] = start
+            highs[count] = finish
+        } else {
+            lows[count] = start
+            highs[count] = start
+        }
+        count = count + 1
+    }
+
+    if (peek(p) == ']') {
+        _ = advance(p)
+    }
+    return makeClass(lows, highs, count)
+}
+
+charInClass(ch: int, r: Regex): bool {
+    i: int = 0
+    while (i < r.count) {
+        if ((r.lows[i] <= ch) & (ch <= r.highs[i])) {
+            return true
+        }
+        i = i + 1
+    }
+    return false
+}
+
+matchSpan(r: Regex, text: int[], lo: int, hi: int): bool {
+    if (r.kind == 0) {
+        return lo == hi
+    }
+    if (r.kind == 1) {
+        return (hi == lo + 1) & (text[lo] == r.ch)
+    }
+    if (r.kind == 2) {
+        return hi == lo + 1
+    }
+    if (r.kind == 3) {
+        return (hi == lo + 1) & charInClass(text[lo], r)
+    }
+    if (r.kind == 4) {
+        mid: int = lo
+        while (mid <= hi) {
+            if (matchSpan(r.left, text, lo, mid) & matchSpan(r.right, text, mid, hi)) {
+                return true
+            }
+            mid = mid + 1
+        }
+        return false
+    }
+    if (r.kind == 5) {
+        return matchSpan(r.left, text, lo, hi) | matchSpan(r.right, text, lo, hi)
+    }
+
+    if (lo == hi) {
+        return true
+    }
+
+    split: int = lo + 1
+    while (split <= hi) {
+        if (matchSpan(r.left, text, lo, split) & matchSpan(r, text, split, hi)) {
+            return true
+        }
+        split = split + 1
+    }
+    return false
+}
+
+fullMatch(pattern: int[], text: int[]): bool {
+    r: Regex = parseRegex(pattern)
+    return matchSpan(r, text, 0, length(text))
+}
+
+showBool(b: bool): int[] {
+    if (b) {
+        return "true"
+    }
+    return "false"
+}
+
+demo(pattern: int[], text: int[]) {
+    println("pattern: " + pattern)
+    println("text:    " + text)
+    println("match:   " + showBool(fullMatch(pattern, text)))
+    println("")
+}
+
+main(args: int[][]) {
+    phoneRegex: int[] = "([0-9][0-9][0-9]-)?[0-9][0-9][0-9]-[0-9][0-9][0-9][0-9]"
+    phone: int[] = "949-234-1934"
+
+    println("Rho regex matcher demo")
+    println("")
+
+    demo("a(b|c)*d", "abcbcd")
+    demo("[0-9][0-9]*", "12345")
+    demo(phoneRegex, phone)
+
+    if (fullMatch(phoneRegex, phone)) {
+        println(phone + " is a valid US phone number")
+    } else {
+        println(phone + " is not a valid US phone number")
+    }
+}

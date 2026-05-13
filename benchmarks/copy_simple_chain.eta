@@ -1,0 +1,20 @@
+use io
+use conv
+
+// 14-deep copy chain (b=a, c=b, ..., p=o). Copy prop rewrites every use
+// back to `a` and dce kills the entire chain. Without, 13 live temps and
+// 14 adds per iter.
+main(args: int[][]) {
+    n: int = 60000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        a: int = i + 17
+        b: int = a; c: int = b; d: int = c; e: int = d
+        f: int = e; g: int = f; h: int = g; j: int = h
+        k: int = j; l: int = k; m: int = l; o: int = m; p: int = o
+        sum = sum + a + b + c + d + e + f + g + h + j + k + l + m + o + p
+        i = i + 1
+    }
+    if sum != 25200013860000000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

@@ -1,0 +1,30 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+contains(n: Node, v: int): bool {
+    while (n != null) {
+        if (n.value == v) {
+            return true
+        }
+        n = n.next
+    }
+    return false
+}
+
+main(args: int[][]) {
+    head: Node = Node(7, Node(14, Node(21, Node(28, null))))
+    if (contains(head, 14)) {
+        println("found 14")
+    }
+    if (!contains(head, 15)) {
+        println("missing 15")
+    }
+    if (!contains(null, 0)) {
+        println("empty has none")
+    }
+}

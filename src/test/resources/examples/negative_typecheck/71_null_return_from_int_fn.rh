@@ -1,0 +1,7 @@
+// EXPECTED: null cannot have non-reference type
+getZero(): int {
+    return null
+}
+
+main(args: int[][]) {
+}

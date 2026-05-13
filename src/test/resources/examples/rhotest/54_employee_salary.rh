@@ -1,0 +1,34 @@
+use io
+use conv
+
+record Employee {
+    id: int
+    salary: int
+    manager: Employee
+}
+
+totalUnder(e: Employee, all: Employee[]): int {
+    s: int = e.salary
+    i: int = 0
+    while (i < length(all)) {
+        if (all[i] != null) {
+            if (all[i].manager == e) {
+                s = s + totalUnder(all[i], all)
+            }
+        }
+        i = i + 1
+    }
+    return s
+}
+
+main(args: int[][]) {
+    boss: Employee = Employee(1, 1000, null)
+    a: Employee = Employee(2, 500, boss)
+    b: Employee = Employee(3, 600, boss)
+    c: Employee = Employee(4, 200, a)
+    d: Employee = Employee(5, 300, a)
+    all: Employee[] = { boss, a, b, c, d }
+    println(unparseInt(totalUnder(boss, all)))
+    println(unparseInt(totalUnder(a, all)))
+    println(unparseInt(totalUnder(b, all)))
+}

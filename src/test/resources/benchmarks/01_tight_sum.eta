@@ -1,0 +1,13 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 100000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        sum = sum + i
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

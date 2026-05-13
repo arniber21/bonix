@@ -10,6 +10,7 @@ import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRESeq;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRExp;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRExpr;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRFuncDecl;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRGet;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRJump;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRLabel;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRMem;
@@ -18,8 +19,10 @@ import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRName;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRPhi;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRReturn;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRSeq;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRSet;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRStmt;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRTemp;
+import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.IRUndef;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.MemType;
 import ag2583.sz684.clm357.amh445.bonix.ir.IRNode.OpType;
 import ag2583.sz684.clm357.amh445.util.maybe.Maybe;
@@ -92,7 +95,8 @@ public final class IRLowerer {
     }
 
     private static boolean isPureAtom(IRExpr expr) {
-        return expr instanceof IRConst || expr instanceof IRTemp || expr instanceof IRName;
+        return expr instanceof IRConst || expr instanceof IRTemp || expr instanceof IRName
+            || expr instanceof IRGet || expr instanceof IRUndef;
     }
 
     private static IRBinOp canonicalizeBinOp(IRBinOp binOp) {
@@ -245,6 +249,12 @@ public final class IRLowerer {
             case IRConst irConst -> {
                 yield new SThenE(nodes, Maybe.some(irConst));
             }
+            case IRGet irGet -> {
+                yield new SThenE(nodes, Maybe.some(irGet));
+            }
+            case IRUndef irUndef -> {
+                yield new SThenE(nodes, Maybe.some(irUndef));
+            }
             case IRESeq(IRStmt stmt, IRExpr expr) -> {
                 SThenE sThenE = lowerInternal(stmt);
                 nodes.addAll(sThenE.S());
@@ -252,6 +262,12 @@ public final class IRLowerer {
                 sThenE = lowerInternal(expr);
                 nodes.addAll(sThenE.S());
                 yield new SThenE(nodes, sThenE.E());
+            }
+            case IRSet(String var, IRExpr value) -> {
+                SThenE sThenE = lowerInternal(value);
+                nodes.addAll(sThenE.S());
+                nodes.add(IRNodeFactory.IRSet(var, expectAndGetENotEmpty(sThenE)));
+                yield new SThenE(nodes, Maybe.none());
             }
             case IRSeq(List<IRStmt> stmts) -> {
                 for (IRStmt stmt : stmts) {

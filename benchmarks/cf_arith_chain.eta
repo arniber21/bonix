@@ -1,0 +1,19 @@
+use io
+use conv
+
+// 3-level constant chain (~25 arith ops) inside a hot loop. cf collapses
+// the whole expression to a single literal; without cf, every iter re-runs
+// the chain.
+main(args: int[][]) {
+    n: int = 75000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        a: int = (2*3+5*7-11*13)*(17+19) + (23*29-31*37)*(41-43)
+        b: int = (47*53+59*61-67*71)*(73-79) + (83+89)*(97-101)
+        c: int = a*b + (a-b)*(a+b) - (103+107)*(109-113)
+        sum = sum + i + c
+        i = i + 1
+    }
+    if sum != -527578537500000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

@@ -1,0 +1,14 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 30000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        // (i + 1) * (i + 2) computed twice → GVN/CSE should dedupe.
+        sum = sum + ((i + 1) * (i + 2)) + ((i + 1) * (i + 2))
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

@@ -1,0 +1,17 @@
+use io
+use conv
+
+record Entry { key: int  value: int  next: Entry }                                                                                                                                                      
+record Map { buckets: Entry[] }                                                                                                                                                                         
+main(args: int[][]) {
+  arr: Entry[3]                                                                                                                                                                                   
+  m: Map = Map(arr)
+  m.buckets[0] = null
+  m.buckets[0] = Entry(1, 100, m.buckets[0])   // prepend (RHS reads slot)
+  m.buckets[0] = Entry(2, 200, m.buckets[0])   // prepend (RHS reads slot)
+  e: Entry = m.buckets[0]
+  while (e != null) {
+    println(unparseInt(e.value))
+    e = e.next
+  }   
+}     

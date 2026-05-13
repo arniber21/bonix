@@ -1,0 +1,16 @@
+use io
+use conv
+
+record P {
+    x: int
+}
+
+main(args: int[][]) {
+    a: P = P(7)
+    b: P = P(7)
+    c: P = a
+    if (a == b) { println("a==b yes") } else { println("a==b no") }
+    if (a == c) { println("a==c yes") } else { println("a==c no") }
+    if (a != b) { println("a!=b yes") }
+    if (a == null) { println("a null") } else { println("a not null") }
+}

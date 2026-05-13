@@ -317,6 +317,30 @@ import ag2583.sz684.clm357.amh445.bonix.parser.*;
             public String toString() { return locationNameAsString(); }
         }
 
+        record KeywordRecord(int line, int column) implements Token {
+            public String tokenName() { return "record"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordNull(int line, int column) implements Token {
+            public String tokenName() { return "null"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record KeywordBreak(int line, int column) implements Token {
+            public String tokenName() { return "break"; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
+        record Dot(int line, int column) implements Token {
+            public String tokenName() { return "."; }
+            @Override
+            public String toString() { return locationNameAsString(); }
+        }
+
         record LexError(int line, int column, String message) implements Token {
             public String tokenName() { return "error"; }
 
@@ -383,6 +407,9 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
     "length"         { return symbol(Symbols.LENGTH, new Token.KeywordLength(line(), column())); }
     "true"           { return symbol(Symbols.TRUE, new Token.KeywordTrue(line(), column())); }
     "false"          { return symbol(Symbols.FALSE, new Token.KeywordFalse(line(), column())); }
+    "record"         { return symbol(Symbols.RECORD, new Token.KeywordRecord(line(), column())); }
+    "null"           { return symbol(Symbols.NULL, new Token.KeywordNull(line(), column())); }
+    "break"          { return symbol(Symbols.BREAK, new Token.KeywordBreak(line(), column())); }
     "_"              { return symbol(Symbols.UNDERSCORE, new Token.Underscore(line(), column())); }
     
     /* identifiers */
@@ -424,6 +451,7 @@ EndOfLineComment = "//" {InputCharacter}* {LineTerminator}?
     \!=             { return symbol(Symbols.NOT_EQUAL, new Token.OpNotEquals(line(), column())); }
     &               { return symbol(Symbols.AND, new Token.OpAnd(line(), column())); }
     \|              { return symbol(Symbols.OR, new Token.OpOr(line(), column())); }
+    \.              { return symbol(Symbols.DOT, new Token.Dot(line(), column())); }
     :               { return symbol(Symbols.COLON, new Token.Colon(line(), column())); }
     ;               { return symbol(Symbols.SEMICOLON, new Token.Semicolon(line(), column())); }
     ,               { return symbol(Symbols.COMMA, new Token.Comma(line(), column())); }

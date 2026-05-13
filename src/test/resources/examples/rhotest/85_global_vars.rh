@@ -1,0 +1,23 @@
+use io
+use conv
+
+globalCount: int
+globalFlag: bool
+
+increment() {
+    globalCount = globalCount + 1
+}
+
+check(): bool {
+    return globalFlag
+}
+
+main(args: int[][]) {
+    println(unparseInt(globalCount))
+    if (check()) { println("true") } else { println("false") }
+    increment()
+    increment()
+    globalFlag = true
+    println(unparseInt(globalCount))
+    if (check()) { println("true") } else { println("false") }
+}

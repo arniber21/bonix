@@ -1,0 +1,13 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 30000000
+    sum: int = 0
+    i: int = 1
+    while i <= n {
+        sum = sum + (i / 8) + (i / 16) + (i / 4)
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

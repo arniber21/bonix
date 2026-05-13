@@ -1,0 +1,11 @@
+// EXPECTED: has no field z
+record Point {
+    x, y: int
+}
+
+bad(p: Point): int {
+    return p.z
+}
+
+main(args: int[][]) {
+}

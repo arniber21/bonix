@@ -1,0 +1,23 @@
+use io
+use conv
+
+// Mutually recursive parity functions. An aggressive inliner that
+// handles small mutual recursion can fully unfold these.
+is_even(n: int): bool {
+    if (n == 0) { return true }
+    return is_odd(n - 1)
+}
+is_odd(n: int): bool {
+    if (n == 0) { return false }
+    return is_even(n - 1)
+}
+
+main(args: int[][]) {
+    iters: int = 500000; count: int = 0; k: int = 0
+    while k < iters {
+        if (is_even(200)) { count = count + 1 }
+        k = k + 1
+    }
+    if count != 500000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

@@ -11,7 +11,7 @@ import java.util.List;
 /// - [Label]: pseudo-instruction, no machine code
 /// - [Jump]: control flow with CFG edge info
 /// - [Directive]: assembler directives (`.globl`, `.quad`, etc.)
-public sealed interface Instruction permits Instruction.Op, Instruction.Mov, Instruction.Label, Instruction.Jump, Instruction.Directive {
+public sealed interface Instruction permits Instruction.Op, Instruction.Mov, Instruction.ParCopy, Instruction.Label, Instruction.Jump, Instruction.Directive {
 
     /// Temps read by this instruction.
     List<Operand.Temp> use();
@@ -71,6 +71,49 @@ public sealed interface Instruction permits Instruction.Op, Instruction.Mov, Ins
         @Override
         public List<Operand.Temp> def() {
             return defs;
+        }
+    }
+
+    /// Parallel copy: a *set* of moves whose semantics are "all sources
+    /// read before any destination is written." Used by the tiler to mark
+    /// function-prologue parameter loads and call-site argument register
+    /// loads — locations where the original assembly-level intent is a
+    /// simultaneous transfer, not a sequential chain.
+    ///
+    /// Semantically equivalent to a list of [Mov]s read in parallel, but
+    /// preserved as a single instruction through the register allocator
+    /// so that coloring can produce a cycle-safe lowering (with `xchg`
+    /// when colors form a cycle in the move graph). After register
+    /// allocation lowers it to a `Mov`/`Op(XCHG)` sequence, the
+    /// [AssemblyEmitter] never sees a `ParCopy`.
+    ///
+    /// Distinct from a sequential run of `Mov` instructions: those
+    /// preserve their source order and read whatever value the previous
+    /// move wrote. Any post-coloring 2-cycle in a sequential run is
+    /// *intentional* (save-then-reload pattern); the regalloc must not
+    /// reinterpret it as a parallel copy.
+    record ParCopy(List<Pair> pairs) implements Instruction {
+
+        public record Pair(Operand dst, Operand src) {}
+
+        public ParCopy {
+            pairs = List.copyOf(pairs);
+        }
+
+        @Override
+        public List<Operand.Temp> use() {
+            var r = new ArrayList<Operand.Temp>();
+            for (Pair p : pairs) r.addAll(p.src().temps());
+            return List.copyOf(r);
+        }
+
+        @Override
+        public List<Operand.Temp> def() {
+            var r = new ArrayList<Operand.Temp>();
+            for (Pair p : pairs) {
+                if (p.dst() instanceof Operand.Temp t) r.add(t);
+            }
+            return List.copyOf(r);
         }
     }
 

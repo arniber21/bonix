@@ -1,0 +1,42 @@
+use io
+use conv
+
+record Tree {
+    value: int
+    left: Tree
+    right: Tree
+}
+
+insert(t: Tree, v: int): Tree {
+    if (t == null) {
+        return Tree(v, null, null)
+    }
+    if (v < t.value) {
+        t.left = insert(t.left, v)
+    } else {
+        t.right = insert(t.right, v)
+    }
+    return t
+}
+
+depth(t: Tree): int {
+    if (t == null) {
+        return 0
+    }
+    l: int = depth(t.left)
+    r: int = depth(t.right)
+    if (l > r) {
+        return 1 + l
+    }
+    return 1 + r
+}
+
+main(args: int[][]) {
+    t: Tree = null
+    t = insert(t, 5)
+    t = insert(t, 3)
+    t = insert(t, 7)
+    t = insert(t, 1)
+    println(unparseInt(depth(t)))
+    println(unparseInt(depth(null)))
+}

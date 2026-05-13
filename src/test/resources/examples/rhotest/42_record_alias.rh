@@ -1,0 +1,18 @@
+use io
+use conv
+
+record Point {
+    x: int
+    y: int
+}
+
+main(args: int[][]) {
+    a: Point = Point(1, 2)
+    b: Point = a
+    b.x = 100
+    println(unparseInt(a.x))
+    println(unparseInt(b.x))
+    if (a == b) {
+        println("same ref")
+    }
+}

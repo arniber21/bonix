@@ -1,0 +1,14 @@
+use io
+use conv
+
+main(args: int[][]) {
+    n: int = 50000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        // 3 + 4 * 5 - 7 = 16, all constant. SCCP/InstCombine should fold.
+        sum = sum + i + (3 + 4 * 5 - 7)
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

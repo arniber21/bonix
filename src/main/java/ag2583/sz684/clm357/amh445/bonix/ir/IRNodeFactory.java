@@ -17,6 +17,10 @@ public interface IRNodeFactory {
 
     IRCJump IRCJump(IRExpr expr, String trueLabel, String falseLabel);
 
+    IRCompUnit IRCompUnit(String name);
+
+    IRCompUnit IRCompUnit(String name, Map<String, IRFuncDecl> functions);
+
     IRConst IRConst(long value);
 
     IRESeq IRESeq(IRStmt stmt, IRExpr expr);
@@ -36,6 +40,12 @@ public interface IRNodeFactory {
     IRMove IRMove(IRExpr target, IRExpr expr);
 
     IRName IRName(String name);
+
+    IRSet IRSet(String var, IRExpr value);
+
+    IRGet IRGet(String var);
+
+    IRUndef IRUndef();
 
     IRReturn IRReturn(List<IRExpr> rets);
 

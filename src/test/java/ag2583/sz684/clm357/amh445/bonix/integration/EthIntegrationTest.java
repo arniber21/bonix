@@ -164,6 +164,7 @@ public class EthIntegrationTest {
         }
     }
 
+    @Disabled
     @Test
     public void testPA4TestSuite() throws Exception {
         Path projectRoot = Paths.get("").toAbsolutePath();

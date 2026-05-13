@@ -1,0 +1,11 @@
+use io
+use conv
+use modA
+use modB
+
+main(args: int[][]) {
+    initA()
+    initB()
+    println(unparseInt(getA()))
+    println(unparseInt(getB()))
+}

@@ -47,6 +47,18 @@ public class IRCompUnitBuilder {
     }
 
     /**
+     * Returns a new {@link IRCompUnit} identical to {@code unit} but with {@code func} added.
+     */
+    public static IRCompUnit withFunction(IRCompUnit unit, IRFuncDecl func) {
+        IRCompUnitBuilder b = new IRCompUnitBuilder(unit.name());
+        unit.functions().values().forEach(b::addFunc);
+        unit.ctors().forEach(b::addCtor);
+        unit.dataMap().values().forEach(b::addData);
+        b.addFunc(func);
+        return b.build();
+    }
+
+    /**
      * Merges {@code other} into {@code base}, tracking function origins for conflict detection.
      *
      * <p>If a function from {@code otherModule} already exists in {@code base} under the same

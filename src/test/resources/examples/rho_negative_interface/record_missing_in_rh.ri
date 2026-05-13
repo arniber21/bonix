@@ -1,0 +1,3 @@
+record Foo {
+    x: int
+}

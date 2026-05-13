@@ -1,0 +1,42 @@
+use io
+use conv
+
+record Node {
+    value: int
+    next: Node
+}
+
+record Set {
+    head: Node
+    size: int
+}
+
+contains(s: Set, v: int): bool {
+    n: Node = s.head
+    while (n != null) {
+        if (n.value == v) {
+            return true
+        }
+        n = n.next
+    }
+    return false
+}
+
+add(s: Set, v: int) {
+    if (!contains(s, v)) {
+        s.head = Node(v, s.head)
+        s.size = s.size + 1
+    }
+}
+
+main(args: int[][]) {
+    s: Set = Set(null, 0)
+    add(s, 1)
+    add(s, 2)
+    add(s, 1)
+    add(s, 3)
+    add(s, 2)
+    println(unparseInt(s.size))
+    if (contains(s, 2)) { println("has 2") }
+    if (!contains(s, 4)) { println("no 4") }
+}

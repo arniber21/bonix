@@ -1,0 +1,23 @@
+use io
+use conv
+
+record Box {
+    v: int
+}
+
+main(args: int[][]) {
+    n: int = 6
+    arr: Box[n]
+    i: int = 0
+    while (i < n) {
+        arr[i] = Box(i * i)
+        i = i + 1
+    }
+    j: int = 0
+    s: int = 0
+    while (j < n) {
+        s = s + arr[j].v
+        j = j + 1
+    }
+    println(unparseInt(s))
+}

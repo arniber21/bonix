@@ -61,6 +61,8 @@ action code {:
             return new IdentifierTarget(id.name(), id.line(), id.column());
         } else if (expr instanceof ArrayAccess acc) {
             return new ArrayAccessTarget(acc.array(), acc.index(), acc.line(), acc.column());
+        } else if (expr instanceof FieldAccess fa) {
+            return new FieldAccessTarget(fa.object(), fa.field(), fa.line(), fa.column());
         } else {
             throw new RuntimeException("Invalid assignment target: " + expr);
         }
@@ -88,6 +90,10 @@ terminal Lexer.Token.KeywordReturn RETURN;
 // Other keywords
 terminal Lexer.Token.KeywordUse USE;
 terminal Lexer.Token.KeywordLength LENGTH;
+terminal Lexer.Token.KeywordRecord RECORD;
+terminal Lexer.Token.KeywordNull NULL;
+terminal Lexer.Token.KeywordBreak BREAK;
+terminal Lexer.Token.Dot DOT;
 
 // Arithmetic operators
 terminal Lexer.Token.OpPlus PLUS;
@@ -125,6 +131,12 @@ terminal Lexer.Token.Colon COLON;
 terminal Lexer.Token.Comma COMMA;
 terminal Lexer.Token.Semicolon SEMICOLON;
 terminal Lexer.Token.Underscore UNDERSCORE;
+
+// Record definitions
+nonterminal RecordDefinition record_def;
+nonterminal List<FieldDeclaration> record_field_decls_opt;
+nonterminal List<FieldDeclaration> record_field_decls;
+nonterminal List<FieldDeclaration> record_field_decl;
 
 // Top-level
 nonterminal ASTNode compilation_unit;
@@ -195,8 +207,42 @@ precedence left TIMES, HIGH_MULT, DIVIDE, MODULO;
 precedence right UMINUS, NOT;
 precedence left COMMA, OPEN_BRACKET, CLOSE_BRACKET;
 precedence left OPEN_PAREN, CLOSE_PAREN;
+precedence left DOT;
 
 start with compilation_unit;
+
+record_def ::=
+    RECORD IDENTIFIER:name OPEN_BRACE record_field_decls_opt:fields CLOSE_BRACE
+    {: RESULT = new RecordDefinition(name.name(), fields, name.line(), name.column()); :}
+    ;
+
+record_field_decls_opt ::=
+    record_field_decls:list semi {: RESULT = list; :}
+    | /* empty */ {: RESULT = new ArrayList<FieldDeclaration>(); :}
+    ;
+
+record_field_decls ::=
+    record_field_decl:f {: RESULT = f; :}
+    | record_field_decls:list semi record_field_decl:f {:
+        list.addAll(f);
+        RESULT = list;
+    :}
+    ;
+
+record_field_decl ::=
+    IDENTIFIER:id COLON type:t {:
+        List<FieldDeclaration> list = new ArrayList<>();
+        list.add(new FieldDeclaration(id.name(), t, id.line(), id.column()));
+        RESULT = list;
+    :}
+    | idList:ids COLON type:t {:
+        List<FieldDeclaration> list = new ArrayList<>();
+        for (Lexer.Token.Identifier id : ids) {
+            list.add(new FieldDeclaration(id.name(), t, id.line(), id.column()));
+        }
+        RESULT = list;
+    :}
+    ;
 
 compilation_unit ::=
     use_stmts_opt:uses top_level_items_opt:items
@@ -205,11 +251,17 @@ compilation_unit ::=
         boolean allMethodSigs = !items.isEmpty();
         List<MethodSignature> sigs = new ArrayList<>();
         List<Definition> defs = new ArrayList<>();
+        List<RecordDefinition> ifaceRecordDefs = new ArrayList<>();
         List<Statement> decls = new ArrayList<>();
         List<ASTNode> defsAndDecls = new ArrayList<>();
         for (ASTNode item : items) {
             if (item instanceof MethodSignature ms) {
                 sigs.add(ms);
+                isEmpty = false;
+            } else if (item instanceof RecordDefinition rd) {
+                // valid in both modules and interfaces; does not count against allMethodSigs
+                ifaceRecordDefs.add(rd);
+                defsAndDecls.add(rd);
                 isEmpty = false;
             } else if (item instanceof Definition d) {
                 defs.add(d);
@@ -223,21 +275,21 @@ compilation_unit ::=
                 allMethodSigs = false;
             }
         }
-        
+
         if (isEmpty) {
             throw new ParsingException("No functions declared in file");
         }
-        
+
         if (!sigs.isEmpty() && !defs.isEmpty()) {
             throw new ParsingException(defs.getFirst(), "File has both signatures and definitions");
         }
-        
+
         if (!sigs.isEmpty() && !uses.isEmpty()) {
             throw new ParsingException(uses.getFirst(), "File has both signatures and use statements");
         }
-        
+
         if (allMethodSigs && uses.isEmpty()) {
-            RESULT = new Interface(sigs, items.get(0).line(), items.get(0).column());
+            RESULT = new Interface(sigs, ifaceRecordDefs, items.get(0).line(), items.get(0).column());
         } else {
             int line, column;
             if (!uses.isEmpty()) {
@@ -295,6 +347,7 @@ top_level_item ::=
     function_def:f {: RESULT = f; :}
     | global_var_decl:g {: RESULT = g; :}
     | globalMultiAssign:g {: RESULT = g; :}
+    | record_def:r {: RESULT = r; :}
     ;
 
 // Function definition (also handles method signatures for .eti files)
@@ -492,6 +545,7 @@ unsized_suffixes ::=
 base_type ::=
     INT:i {: RESULT = new IntType(i.line(), i.column()); :}
     | BOOL:b {: RESULT = new BoolType(b.line(), b.column()); :}
+    | IDENTIFIER:id {: RESULT = new RecordType(id.name(), id.line(), id.column()); :}
     ;
 
 // Statements
@@ -532,6 +586,8 @@ stmt ::=
     {: RESULT = new IfElseStatement(cond, ifBody, elseBody, cond.line(), cond.column()); :}
     | WHILE expr:cond stmt:body
     {: RESULT = new WhileStatement(cond, body, cond.line(), cond.column()); :}
+    | BREAK:b semi
+    {: RESULT = new BreakStatement(b.line(), b.column()); :}
     | IDENTIFIER:name OPEN_PAREN expr_list_opt:args CLOSE_PAREN semi
     {:
     RESULT = new ProcedureCall(name.name(), args, name.line(), name.column());
@@ -574,6 +630,8 @@ lhs_indexable ::=
     {: RESULT = new FunctionCall(name.name(), args, name.line(), name.column()); :}
     | lhs_indexable:arr OPEN_BRACKET expr:idx CLOSE_BRACKET
     {: RESULT = new ArrayAccess(arr, idx, arr.line(), arr.column()); :}
+    | lhs_indexable:obj DOT IDENTIFIER:field
+    {: RESULT = new FieldAccess(obj, field.name(), obj.line(), obj.column()); :}
     ;
 
 // Single assignable - can be declaration, identifier, array access, or underscore
@@ -593,6 +651,10 @@ assignable ::=
     | UNDERSCORE:u {:
         RESULT = new ArrayList<AssignmentTarget>();
         RESULT.add(new UnderscoreTarget(u.line(), u.column()));
+    :}
+    | lhs_indexable:obj DOT IDENTIFIER:field {:
+        RESULT = new ArrayList<AssignmentTarget>();
+        RESULT.add(new FieldAccessTarget(obj, field.name(), obj.line(), obj.column()));
     :}
     ;
 
@@ -617,21 +679,47 @@ multiAssign ::=
     {: RESULT = new Assignment(targets, values, targets.get(0).line(), targets.get(0).column()); :}
     ;
 
-// Variable declaration WITHOUT initializer: x:int or x, y:int or x:int, y:bool
-// assignables semi covers all single and mixed-type declaration cases.
-// singleDecl semi is intentionally absent: keeping it would cause a shift-reduce conflict
-// where the parser greedily takes "singleDecl semi" instead of reducing singleDecl to
-// assignable when building a longer list like "a:int, b:bool;".
-// All targets must be DeclarationTargets; others are caught in the action code.
+// Variable declaration WITHOUT initializer:
+//   x:int                        single
+//   x, y:int                     two ints sharing a type (Rho §1)
+//   x:int, y:bool                two distinct types
+//   x, y:int, z:bool             mixed: x and y share int, z is bool
+//
+// Bare identifiers parsed as IdentifierTargets are buffered until a
+// DeclarationTarget supplies a type for them; that type is assigned to all
+// buffered identifiers. A trailing buffer with no type is an error.
+//
+// `singleDecl semi` is intentionally absent here: keeping it would cause
+// a shift-reduce conflict where the parser greedily takes "singleDecl
+// semi" instead of reducing singleDecl to assignable when building a
+// longer list like "a:int, b:bool;".
 var_decl ::=
     assignables:targets semi {:
         List<VariableDeclarator> decls = new ArrayList<>();
+        List<IdentifierTarget> pending = new ArrayList<>();
         for (AssignmentTarget t : targets) {
-            if (!(t instanceof DeclarationTarget dt)) {
+            if (t instanceof DeclarationTarget dt) {
+                // Attach this declaration's type to all buffered bare
+                // identifiers (Rho §1: "x, y: int" — multiple names share
+                // the type that follows the trailing colon).
+                for (IdentifierTarget id : pending) {
+                    decls.add(new VariableDeclarator(id.name(), dt.type(),
+                        false, id.line(), id.column()));
+                }
+                pending.clear();
+                decls.add(new VariableDeclarator(dt.name(), dt.type(),
+                    false, dt.line(), dt.column()));
+            } else if (t instanceof IdentifierTarget id) {
+                pending.add(id);
+            } else {
                 throw new ParsingException(t,
                     "non-declaration target in variable declaration " + t.name());
             }
-            decls.add(new VariableDeclarator(dt.name(), dt.type(), false, dt.line(), dt.column()));
+        }
+        if (!pending.isEmpty()) {
+            IdentifierTarget bad = pending.get(0);
+            throw new ParsingException(bad,
+                "non-declaration target in variable declaration " + bad.name());
         }
         RESULT = new VariableDeclaration(decls, Maybe.none(), targets.get(0).line(), targets.get(0).column());
     :}
@@ -674,8 +762,12 @@ global_literal_list ::=
     ;
 
 global_literal ::=
+    // Null
+    NULL:n
+    {: RESULT = new NullLiteral(n.line(), n.column()); :}
+
     // Literals
-    INTEGER_LITERAL:n
+    | INTEGER_LITERAL:n
     {: RESULT = new IntLiteral(n.value(), n.line(), n.column()); :}
     | CHARACTER_LITERAL:c
     {: RESULT = new CharLiteral(c.value(), c.line(), c.column()); :}
@@ -749,8 +841,16 @@ global_literal ::=
     ;
 
 expr ::=
+    // Null
+    NULL:n
+    {: RESULT = new NullLiteral(n.line(), n.column()); :}
+
+    // Field access
+    | expr:e DOT IDENTIFIER:field
+    {: RESULT = new FieldAccess(e, field.name(), e.line(), e.column()); :}
+
     // Literals
-    INTEGER_LITERAL:n
+    | INTEGER_LITERAL:n
     {: RESULT = new IntLiteral(n.value(), n.line(), n.column()); :}
     | CHARACTER_LITERAL:c
     {: RESULT = new CharLiteral(c.value(), c.line(), c.column()); :}

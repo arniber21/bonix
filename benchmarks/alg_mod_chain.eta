@@ -1,0 +1,20 @@
+use io
+use conv
+
+// Chain of (acc*17 + i) % p: algebraic reassociation can hoist the
+// multiplicative scaling; without alg, each iteration is a full imul+idiv.
+main(args: int[][]) {
+    n: int = 150000000
+    acc: int = 1
+    i: int = 1
+    while i <= n {
+        acc = (acc * 17 + i) % 1000003
+        i = i + 1
+    }
+    expected: int = 701166
+    if acc != expected {
+        bad: int[1]
+        oops: int = bad[5]
+    }
+    println("OK")
+}

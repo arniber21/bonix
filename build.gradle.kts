@@ -1,7 +1,25 @@
 plugins {
     id("java")
     id("application")
+    id("jacoco")
     id("org.graalvm.buildtools.native") version "0.11.1"
+}
+
+tasks.named<JacocoReport>("jacocoTestReport") {
+    reports {
+        csv.required.set(true)
+        html.required.set(true)
+    }
+}
+
+// Propagate `-Dbonix.*` system properties from the gradle JVM to the
+// forked test JVM so we can A/B compare register allocators with
+// `./gradlew test -Dbonix.regalloc=graph` (or `=spillall`).
+tasks.withType<Test>().configureEach {
+    System.getProperties().forEach { k, v ->
+        val key = k.toString()
+        if (key.startsWith("bonix.")) systemProperty(key, v.toString())
+    }
 }
 
 group = "ag2583.sz684.clm357.amh445"
@@ -20,9 +38,29 @@ java {
 application {
     mainClass.set("ag2583.sz684.clm357.amh445.Main")
     applicationName = "etac"
+
+    // JVM 25 + C2 + G1 hits a known JIT bug when compiling
+    // DCEPass::usesOfExpr (recursive switch over sealed records with
+    // deconstruction patterns). C2 throws mid-compile, leaving the
+    // code cache in an inconsistent state; the next G1 evacuation then
+    // SEGVs in steal_and_trim_queue (see error.log from the eth server,
+    // SIGSEGV at G1ParScanThreadState::steal_and_trim_queue).
+    //
+    // Excluding just that one method from C2 compilation lets it fall
+    // back to C1 — negligible perf impact, and the SEGV goes away.
+    applicationDefaultJvmArgs = listOf(
+        "-XX:CompileCommand=quiet",
+        "-XX:CompileCommand=exclude,ag2583/sz684/clm357/amh445/bonix/optimization/DCEPass.usesOfExpr"
+    )
 }
 
 graalvmNative {
+    // Note: `applicationDefaultJvmArgs` (which carries the C2 exclude for
+    // DCEPass.usesOfExpr) does NOT propagate to native-image. Graal AOT
+    // compiles ahead of time and never invokes C2, so the workaround is
+    // both unnecessary and inapplicable here. If `nativeRun` succeeds on
+    // pointexample.rh while `etac` (HotSpot) without the exclude crashes,
+    // that's empirical confirmation the bug is C2-specific.
     binaries {
         named("main") {
             imageName.set(application.applicationName)
@@ -31,7 +69,27 @@ graalvmNative {
             buildArgs.add("-O3")
             buildArgs.add("--pgo=${layout.projectDirectory.file("default.iprof").asFile.absolutePath}")
             resources.autodetect()
-            toolchainDetection.set(false)
+            // Explicitly request a JDK 25 toolchain that ships
+            // `native-image` (i.e. any GraalVM-class JDK — Oracle GraalVM,
+            // GraalVM CE, Liberica NIK, etc.). `nativeImageCapable` is the
+            // vendor-agnostic discriminator; it avoids the trap of asking
+            // for `JvmVendorSpec.GRAAL_VM` (which only matches GraalVM
+            // Community Edition and not Oracle GraalVM).
+            //
+            // Only the native build asks for this; regular `compileJava`
+            // keeps using whatever JDK 25 the top-level `java { toolchain
+            // ... }` block picks, so non-native developers don't need
+            // GraalVM installed.
+            //
+            // `toolchainDetection.set(true)` lets gradle find any GraalVM
+            // installed under standard locations (SDKMAN candidates,
+            // /Library/Java/JavaVirtualMachines, etc.) without needing
+            // JAVA_HOME or PATH munging.
+            javaLauncher.set(javaToolchains.launcherFor {
+                languageVersion.set(JavaLanguageVersion.of(25))
+                nativeImageCapable.set(true)
+            })
+            toolchainDetection.set(true)
         }
     }
 }
@@ -55,7 +113,7 @@ dependencies {
     implementation("com.github.vbmacher:java-cup-runtime:11b-20160615-1")
 
     // GraalVM collections (Pair, etc.) — explicit dep so any JDK works
-    testImplementation("org.graalvm.sdk:collections:24.1.1")
+    implementation("org.graalvm.sdk:collections:24.1.1")
 
     // Testing frameworks
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
@@ -145,6 +203,9 @@ sourceSets {
 tasks.test {
     useJUnitPlatform {
         excludeTags("docker-asm")
+        excludeTags("mac-asm")
+        excludeTags("asm-bench")
+        excludeTags("clang-bench")
     }
 }
 
@@ -156,6 +217,62 @@ tasks.register<Test>("asmDockerTest") {
     classpath = sourceSets["test"].runtimeClasspath
     useJUnitPlatform {
         includeTags("docker-asm")
+    }
+    shouldRunAfter(tasks.test)
+}
+
+tasks.register<Test>("asmMacTest") {
+    group = "verification"
+    description = "Run macOS-native assembly execution tests"
+    dependsOn("testClasses")
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("mac-asm")
+    }
+    shouldRunAfter(tasks.test)
+}
+
+tasks.register<Test>("asmBenchTest") {
+    group = "verification"
+    description = "Run macOS-native assembly performance benchmarks"
+    dependsOn("testClasses", "installDist")
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("asm-bench")
+    }
+    shouldRunAfter("asmMacTest")
+}
+
+/// Same corpus as `asmMacTest` but forces the spill-all baseline allocator.
+/// `asmMacTest` now runs under `graph` by default (the shipping allocator);
+/// this task is the correctness baseline used to A/B compare regressions.
+tasks.register<Test>("asmMacTestSpillAll") {
+    group = "verification"
+    description = "Run macOS asm tests with the spill-all baseline register allocator"
+    dependsOn("testClasses")
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("mac-asm")
+    }
+    systemProperty("bonix.regalloc", "spillall")
+    shouldRunAfter(tasks.test)
+}
+
+/// Cross-compiler benchmark suite: compares this compiler's output against
+/// `clang -O0..-O3` on a curated corpus. Slow (~1 min per program) and
+/// requires a host `clang` plus `macruntime/linketa.sh`, so it is excluded
+/// from the default `test` task via the `clang-bench` tag.
+tasks.register<Test>("clangBenchTest") {
+    group = "verification"
+    description = "Run the Clang vs etac performance benchmark suite"
+    dependsOn("testClasses", "installDist")
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        includeTags("clang-bench")
     }
     shouldRunAfter(tasks.test)
 }

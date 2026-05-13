@@ -1,0 +1,19 @@
+use io
+use conv
+
+// Always-true guard: SCCP/cp marks the else-branch unreachable, dce
+// then deletes the multiply and the negation. A compiler without
+// either still emits the dead arms.
+main(args: int[][]) {
+    n: int = 350000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        if (true) { sum = sum + i }
+        else { sum = sum - i; sum = sum * 0 }
+        i = i + 1
+    }
+    expected: int = 61249999825000000
+    if sum != expected { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

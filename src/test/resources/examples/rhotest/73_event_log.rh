@@ -1,0 +1,44 @@
+use io
+use conv
+
+record Event {
+    kind: int[]
+    code: int
+    next: Event
+}
+
+record Log {
+    head: Event
+    tail: Event
+    n: int
+}
+
+record_event(l: Log, kind: int[], code: int) {
+    e: Event = Event(kind, code, null)
+    if (l.head == null) {
+        l.head = e
+    } else {
+        l.tail.next = e
+    }
+    l.tail = e
+    l.n = l.n + 1
+}
+
+dump(l: Log) {
+    e: Event = l.head
+    while (e != null) {
+        print(e.kind)
+        print(" ")
+        println(unparseInt(e.code))
+        e = e.next
+    }
+}
+
+main(args: int[][]) {
+    l: Log = Log(null, null, 0)
+    record_event(l, "INFO", 200)
+    record_event(l, "WARN", 400)
+    record_event(l, "ERR", 500)
+    println(unparseInt(l.n))
+    dump(l)
+}

@@ -1,0 +1,21 @@
+use io
+use conv
+
+// Tail-recursive fibonacci with accumulator. The recursive call is in strict
+// tail position: after the call there is no pending work, so
+// SelfRecursiveTailCallPass rewrites it into a loop. n=35 would overflow the
+// stack with naive recursion (~29M frames) but runs in O(1) space as a loop.
+fib_acc(n: int, a: int, b: int): int {
+    if (n == 0) {
+        return a
+    }
+    return fib_acc(n - 1, b, a + b)
+}
+
+fib(n: int): int {
+    return fib_acc(n, 0, 1)
+}
+
+main(args: int[][]) {
+    println(unparseInt(fib(35)))  // 9227465
+}

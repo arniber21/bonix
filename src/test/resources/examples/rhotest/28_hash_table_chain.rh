@@ -1,0 +1,63 @@
+use io
+use conv
+
+record Entry {
+    key: int
+    value: int
+    next: Entry
+}
+
+record Map {
+    buckets: Entry[]
+}
+
+newMap(n: int): Map {
+    arr: Entry[n]
+    return Map(arr)
+}
+
+bucketIndex(m: Map, k: int): int {
+    n: int = length(m.buckets)
+    h: int = k
+    if (h < 0) {
+        h = -h
+    }
+    return h % n
+}
+
+put(m: Map, k: int, v: int) {
+    i: int = bucketIndex(m, k)
+    e: Entry = m.buckets[i]
+    while (e != null) {
+        if (e.key == k) {
+            e.value = v
+            return
+        }
+        e = e.next
+    }
+    m.buckets[i] = Entry(k, v, m.buckets[i])
+}
+
+getOr(m: Map, k: int, dflt: int): int {
+    i: int = bucketIndex(m, k)
+    e: Entry = m.buckets[i]
+    while (e != null) {
+        if (e.key == k) {
+            return e.value
+        }
+        e = e.next
+    }
+    return dflt
+}
+
+main(args: int[][]) {
+    m: Map = newMap(4)
+    put(m, 1, 100)
+    put(m, 5, 500)
+    put(m, 9, 900)
+    put(m, 5, 555)
+    println(unparseInt(getOr(m, 1, -1)))
+    println(unparseInt(getOr(m, 5, -1)))
+    println(unparseInt(getOr(m, 9, -1)))
+    println(unparseInt(getOr(m, 7, -1)))
+}

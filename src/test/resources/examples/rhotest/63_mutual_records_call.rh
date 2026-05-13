@@ -1,0 +1,29 @@
+use io
+use conv
+
+record Cat {
+    name: int[]
+    home: House
+}
+
+record House {
+    addr: int
+    occupant: Cat
+}
+
+show(c: Cat) {
+    print(c.name)
+    print(" lives at ")
+    println(unparseInt(c.home.addr))
+}
+
+main(args: int[][]) {
+    h: House = House(42, null)
+    c: Cat = Cat("luna", h)
+    h.occupant = c
+    show(c)
+    show(h.occupant)
+    if (h.occupant == c) {
+        println("same cat")
+    }
+}

@@ -1,0 +1,32 @@
+use io
+use conv
+
+record Link {
+    id: int
+    next: Link
+}
+
+build(n: int): Link {
+    head: Link = null
+    i: int = n
+    while (i > 0) {
+        head = Link(i, head)
+        i = i - 1
+    }
+    return head
+}
+
+show(l: Link) {
+    while (l != null) {
+        print(unparseInt(l.id))
+        print("->")
+        l = l.next
+    }
+    println("end")
+}
+
+main(args: int[][]) {
+    show(build(0))
+    show(build(1))
+    show(build(5))
+}

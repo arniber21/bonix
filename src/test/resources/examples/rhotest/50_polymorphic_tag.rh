@@ -1,0 +1,27 @@
+use io
+use conv
+
+record Shape {
+    kind: int
+    a: int
+    b: int
+}
+
+area(s: Shape): int {
+    if (s.kind == 0) {
+        return s.a * s.b
+    }
+    if (s.kind == 1) {
+        return s.a * s.a
+    }
+    return (s.a * s.a * 314) / 100
+}
+
+main(args: int[][]) {
+    rect: Shape = Shape(0, 5, 7)
+    sq: Shape = Shape(1, 4, 0)
+    circ: Shape = Shape(2, 3, 0)
+    println(unparseInt(area(rect)))
+    println(unparseInt(area(sq)))
+    println(unparseInt(area(circ)))
+}

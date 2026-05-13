@@ -87,19 +87,20 @@ public final class TrivialTiler implements Tiler {
         int nReturns = countReturns(func.body());
         int argShift = nReturns > 2 ? 1 : 0;
 
+        // Register-passed parameters → ParCopy (see DPTiler for rationale).
+        var pairs = new ArrayList<Instruction.ParCopy.Pair>();
         if (argShift > 0) {
-            instrs.add(new Instruction.Mov(
+            pairs.add(new Instruction.ParCopy.Pair(
                 new Operand.Temp(MULTI_RET_PTR),
-                new Operand.Reg(X86Register.ARG_REGS.get(0))
-            ));
+                new Operand.Reg(X86Register.ARG_REGS.get(0))));
         }
-
         for (int i = 0; i < Math.min(nArgs, 6 - argShift); i++) {
-            instrs.add(new Instruction.Mov(
+            pairs.add(new Instruction.ParCopy.Pair(
                 new Operand.Temp("_ARG" + (i + 1)),
-                new Operand.Reg(X86Register.ARG_REGS.get(i + argShift))
-            ));
+                new Operand.Reg(X86Register.ARG_REGS.get(i + argShift))));
         }
+        if (!pairs.isEmpty()) instrs.add(new Instruction.ParCopy(pairs));
+
         for (int i = Math.max(0, 6 - argShift); i < nArgs; i++) {
             instrs.add(new Instruction.Mov(
                 new Operand.Temp("_ARG" + (i + 1)),
@@ -126,6 +127,8 @@ public final class TrivialTiler implements Tiler {
             case IRBinOp b -> applyTile(binopTiles.get(b.opType()), b, b.left(), b.right());
             case IRCall _  -> throw new UnsupportedOperationException("IRCall should have been lowered to IRCallStmt");
             case IRESeq _  -> throw new UnsupportedOperationException("IRESeq should have been lowered away");
+            case IRGet _   -> throw new UnsupportedOperationException("IRGet SSA shadow variables are not supported by the tiler");
+            case IRUndef _ -> throw new UnsupportedOperationException("IRUndef should be eliminated before tiling");
         };
     }
 
@@ -173,6 +176,7 @@ public final class TrivialTiler implements Tiler {
                 instrs.addAll(result.instructions());
             }
             case IRPhi _ -> {} // φ nodes only exist in SSA form; no-op in trivial tiler
+            case IRSet _ -> throw new UnsupportedOperationException("IRSet SSA shadow variables are not supported by the tiler");
         }
     }
 
@@ -346,6 +350,8 @@ public final class TrivialTiler implements Tiler {
             ));
         }
 
+        // Call-site argument-register loads → ParCopy (see DPTiler).
+        var argCopyPairs = new ArrayList<Instruction.ParCopy.Pair>();
         for (int logIdx = 0; logIdx < Math.min(totalArgs, 6); logIdx++) {
             Operand argOp;
             if (hasMultiRet && logIdx == 0) {
@@ -356,11 +362,10 @@ public final class TrivialTiler implements Tiler {
                 argOp = argResults.get(realIdx).result().orElseThrow(
                     () -> new IllegalStateException("arg tile returned no operand"));
             }
-            instrs.add(new Instruction.Mov(
-                new Operand.Reg(argRegs.get(logIdx)),
-                argOp
-            ));
+            argCopyPairs.add(new Instruction.ParCopy.Pair(
+                new Operand.Reg(argRegs.get(logIdx)), argOp));
         }
+        if (!argCopyPairs.isEmpty()) instrs.add(new Instruction.ParCopy(argCopyPairs));
 
         Operand target;
         if (call.target() instanceof IRName(String name)) {
@@ -473,6 +478,7 @@ public final class TrivialTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countArgsInExpr(exp.expr(), max);
+            case IRSet set -> countArgsInExpr(set.value(), max);
             case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
@@ -493,7 +499,8 @@ public final class TrivialTiler implements Tiler {
                 yield m;
             }
             case IRESeq eseq -> Math.max(countArgsInStmt(eseq.stmt(), max), countArgsInExpr(eseq.expr(), max));
-            case IRConst _, IRName _ -> max;
+            case IRConst _, IRName _, IRUndef _ -> max;
+            case IRGet _ -> max;
         };
     }
 
@@ -517,6 +524,7 @@ public final class TrivialTiler implements Tiler {
                 yield m;
             }
             case IRExp exp -> countReturnsInExpr(exp.expr(), max);
+            case IRSet set -> countReturnsInExpr(set.value(), max);
             case IRLabel _, IRJump _, IRPhi _ -> max;
         };
     }
@@ -531,7 +539,8 @@ public final class TrivialTiler implements Tiler {
                 yield m;
             }
             case IRESeq eseq -> Math.max(countReturnsInStmt(eseq.stmt(), max), countReturnsInExpr(eseq.expr(), max));
-            case IRTemp _, IRConst _, IRName _ -> max;
+            case IRTemp _, IRConst _, IRName _, IRUndef _ -> max;
+            case IRGet _ -> max;
         };
     }
 }

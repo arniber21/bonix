@@ -1,0 +1,17 @@
+use io
+use conv
+
+main(args: int[][]) {
+  i: int
+  b: bool
+  x:int, y:int, z:int
+  println(unparseInt(i))
+  if (b == false) {
+    println("0")
+  } else {
+    println("1")
+  }
+  println(unparseInt(x))
+  println(unparseInt(y))
+  println(unparseInt(z))
+}

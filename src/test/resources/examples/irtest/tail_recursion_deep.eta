@@ -1,0 +1,13 @@
+use io
+use conv
+
+count_down(n: int): int {
+    if (n <= 0) {
+        return 0
+    }
+    return count_down(n - 1)
+}
+
+main(args: int[][]) {
+    println(unparseInt(count_down(500)))
+}

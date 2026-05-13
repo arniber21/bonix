@@ -1,0 +1,8 @@
+// EXPECTED: Duplicate field
+record Bad {
+    x: int
+    x: bool
+}
+
+main(args: int[][]) {
+}

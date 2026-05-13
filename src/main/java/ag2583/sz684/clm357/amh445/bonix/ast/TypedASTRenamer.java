@@ -23,6 +23,8 @@ import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedComparisonOperatio
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedDeclarationTarget;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedDefinition;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedExpression;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedFieldAccess;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedFieldAccessTarget;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedFunctionCall;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedFunctionDefinition;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedGlobalVariableDeclaration;
@@ -31,9 +33,11 @@ import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIfElseStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIfStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedIntLiteral;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedLengthExpression;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedNullLiteral;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedParameter;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProcedureCall;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedProgram;
+import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedRecordDefinition;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedReturnStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedStatement;
 import ag2583.sz684.clm357.amh445.bonix.ast.TypedASTNode.TypedStringLiteral;
@@ -138,6 +142,7 @@ public final class TypedASTRenamer {
             ) -> new TypedGlobalVariableDeclaration(
                 alphaLookup(name, env), type,
                 init.then(e -> alphaRenameExpr(e, program, env, counter)), line, column);
+            case TypedRecordDefinition _ -> def;
         };
     }
 
@@ -294,8 +299,14 @@ public final class TypedASTRenamer {
                     .map(e -> alphaRenameExpr(e, program, env, counter))
                     .toList(),
                 type, line, column, program);
+            case TypedFieldAccess(
+                TypedExpression object, String field, Type type, int line,
+                int column
+            ) -> new TypedFieldAccess(
+                alphaRenameExpr(object, program, env, counter), field, type,
+                line, column);
             case TypedIntLiteral _, TypedBoolLiteral _, TypedCharLiteral _,
-                 TypedStringLiteral _ -> expr;
+                 TypedStringLiteral _, TypedNullLiteral _ -> expr;
         };
     }
 
@@ -318,6 +329,12 @@ public final class TypedASTRenamer {
                 alphaRenameExpr(array, program, env, counter),
                 alphaRenameExpr(index, program, env, counter), type, line,
                 column);
+            case TypedFieldAccessTarget(
+                TypedExpression object, String field, Type type, int line,
+                int column
+            ) -> new TypedFieldAccessTarget(
+                alphaRenameExpr(object, program, env, counter), field, type,
+                line, column);
             case TypedUnderscoreTarget _ -> target;
         };
     }
@@ -402,6 +419,7 @@ public final class TypedASTRenamer {
                 globalMap.getOrDefault(name, name), type,
                 init.then(e -> abiRenameExpr(e, fnMap, globalMap, ctx)), line,
                 column);
+            case TypedRecordDefinition _ -> def;
         };
     }
 
@@ -560,8 +578,14 @@ public final class TypedASTRenamer {
                 elements.stream()
                     .map(e -> abiRenameExpr(e, fnMap, globalMap, ctx)).toList(),
                 type, id, line, column);
+            case TypedFieldAccess(
+                TypedExpression object, String field, Type type, int line,
+                int column
+            ) -> new TypedFieldAccess(
+                abiRenameExpr(object, fnMap, globalMap, ctx), field, type,
+                line, column);
             case TypedIntLiteral _, TypedBoolLiteral _, TypedCharLiteral _,
-                 TypedStringLiteral _ -> expr;
+                 TypedStringLiteral _, TypedNullLiteral _ -> expr;
         };
     }
 
@@ -582,6 +606,12 @@ public final class TypedASTRenamer {
                 abiRenameExpr(array, fnMap, globalMap, ctx),
                 abiRenameExpr(index, fnMap, globalMap, ctx), type, line,
                 column);
+            case TypedFieldAccessTarget(
+                TypedExpression object, String field, Type type, int line,
+                int column
+            ) -> new TypedFieldAccessTarget(
+                abiRenameExpr(object, fnMap, globalMap, ctx), field, type,
+                line, column);
             case TypedUnderscoreTarget _ -> target;
         };
     }

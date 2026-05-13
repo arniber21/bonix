@@ -62,3 +62,4 @@ bin/
 **/*.java~
 *~
 /docs/release/
+/macruntime/.build/

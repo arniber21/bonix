@@ -1,0 +1,48 @@
+use io
+use conv
+
+record AdjNode {
+    to: int
+    next: AdjNode
+}
+
+record Graph {
+    n: int
+    adj: AdjNode[]
+}
+
+newGraph(n: int): Graph {
+    a: AdjNode[n]
+    return Graph(n, a)
+}
+
+addEdge(g: Graph, u: int, v: int) {
+    g.adj[u] = AdjNode(v, g.adj[u])
+    g.adj[v] = AdjNode(u, g.adj[v])
+}
+
+dfs(g: Graph, u: int, visited: bool[]) {
+    if (visited[u]) {
+        return
+    }
+    visited[u] = true
+    print(unparseInt(u))
+    print(" ")
+    a: AdjNode = g.adj[u]
+    while (a != null) {
+        dfs(g, a.to, visited)
+        a = a.next
+    }
+}
+
+main(args: int[][]) {
+    g: Graph = newGraph(5)
+    addEdge(g, 0, 1)
+    addEdge(g, 1, 2)
+    addEdge(g, 2, 3)
+    addEdge(g, 3, 4)
+    addEdge(g, 4, 0)
+    visited: bool[5]
+    dfs(g, 0, visited)
+    println("")
+}

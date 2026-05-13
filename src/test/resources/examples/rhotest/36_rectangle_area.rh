@@ -1,0 +1,26 @@
+use io
+use conv
+
+record Rect {
+    w: int
+    h: int
+}
+
+area(r: Rect): int {
+    return r.w * r.h
+}
+
+perim(r: Rect): int {
+    return 2 * (r.w + r.h)
+}
+
+main(args: int[][]) {
+    rs: Rect[] = { Rect(3, 4), Rect(5, 5), Rect(7, 2), Rect(10, 1) }
+    i: int = 0
+    while (i < length(rs)) {
+        print(unparseInt(area(rs[i])))
+        print(" ")
+        println(unparseInt(perim(rs[i])))
+        i = i + 1
+    }
+}

@@ -1,0 +1,13 @@
+use io
+use conv
+use shapes
+
+main(args: int[][]) {
+    p: Point = Point(3, 4)
+    println(unparseInt(p.x))
+    println(unparseInt(p.y))
+    println(unparseInt(sumCoords(p)))
+    q: Point = makePoint(10, 20)
+    println(unparseInt(q.x))
+    println(unparseInt(q.y))
+}

@@ -1,0 +1,24 @@
+use io
+use conv
+
+record CState {
+    value: int
+    steps: int
+}
+
+step(s: CState) {
+    if (s.value % 2 == 0) {
+        s.value = s.value / 2
+    } else {
+        s.value = 3 * s.value + 1
+    }
+    s.steps = s.steps + 1
+}
+
+main(args: int[][]) {
+    s: CState = CState(27, 0)
+    while (s.value != 1) {
+        step(s)
+    }
+    println(unparseInt(s.steps))
+}

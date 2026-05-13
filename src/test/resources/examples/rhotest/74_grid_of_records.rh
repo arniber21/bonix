@@ -1,0 +1,39 @@
+use io
+use conv
+
+record Cell {
+    alive: bool
+    age: int
+}
+
+countAlive(grid: Cell[][]): int {
+    n: int = 0
+    i: int = 0
+    while (i < length(grid)) {
+        j: int = 0
+        while (j < length(grid[i])) {
+            if (grid[i][j].alive) {
+                n = n + 1
+            }
+            j = j + 1
+        }
+        i = i + 1
+    }
+    return n
+}
+
+main(args: int[][]) {
+    rows: int = 3
+    cols: int = 3
+    g: Cell[rows][cols]
+    i: int = 0
+    while (i < rows) {
+        j: int = 0
+        while (j < cols) {
+            g[i][j] = Cell((i + j) % 2 == 0, 0)
+            j = j + 1
+        }
+        i = i + 1
+    }
+    println(unparseInt(countAlive(g)))
+}

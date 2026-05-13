@@ -1,0 +1,26 @@
+use io
+use conv
+
+record Box {
+    v: int
+}
+
+record Holder {
+    a: Box
+    b: Box
+}
+
+swapRefs(h: Holder) {
+    t: Box = h.a
+    h.a = h.b
+    h.b = t
+}
+
+main(args: int[][]) {
+    h: Holder = Holder(Box(1), Box(2))
+    println(unparseInt(h.a.v))
+    println(unparseInt(h.b.v))
+    swapRefs(h)
+    println(unparseInt(h.a.v))
+    println(unparseInt(h.b.v))
+}

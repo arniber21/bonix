@@ -1,0 +1,7 @@
+// EXPECTED: Unknown record type
+record Bad {
+    x: NonExistent
+}
+
+main(args: int[][]) {
+}

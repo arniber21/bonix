@@ -1,0 +1,3 @@
+bar(x: bool): int {
+    return 0
+}

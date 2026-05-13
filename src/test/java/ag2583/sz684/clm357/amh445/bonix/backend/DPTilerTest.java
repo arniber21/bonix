@@ -193,9 +193,13 @@ class DPTilerTest {
             && op.opcode() == OpCode.SUB
             && op.operands().equals(List.of(
                 new Operand.Reg(Operand.X86Register.RSP), new Operand.Imm(16))));
-        assertThat(instrs).anyMatch(i -> i instanceof Instruction.Mov mov
-            && mov.dst().equals(new Operand.Reg(Operand.X86Register.RDI))
-            && mov.src() instanceof Operand.Temp);
+        // The hidden return buffer is passed via the first argument
+        // register (rdi); call-site argument loads are emitted as a
+        // ParCopy.
+        assertThat(instrs).anyMatch(i -> i instanceof Instruction.ParCopy pc
+            && pc.pairs().stream().anyMatch(p ->
+                p.dst().equals(new Operand.Reg(Operand.X86Register.RDI))
+                && p.src() instanceof Operand.Temp));
         assertThat(instrs).anyMatch(i -> i instanceof Instruction.Jump jmp
             && jmp.opcode() == OpCode.CALL
             && jmp.target().equals(new Operand.Label("_f")));
@@ -245,20 +249,31 @@ class DPTilerTest {
         var cu = new IRCompUnit("test", funcs, List.of(), Map.of());
         var instrs = tileCompUnit(cu, "_test");
 
-        assertThat(instrs).anyMatch(i -> i instanceof Instruction.Mov mov
-            && mov.dst().equals(new Operand.Temp(MULTI_RET_PTR))
-            && mov.src().equals(new Operand.Reg(Operand.X86Register.RDI)));
-        assertThat(instrs).anyMatch(i -> i instanceof Instruction.Mov mov
-            && mov.dst().equals(new Operand.Temp("_ARG1"))
-            && mov.src().equals(new Operand.Reg(Operand.X86Register.RSI)));
-        assertThat(instrs).anyMatch(i -> i instanceof Instruction.Mov mov
-            && mov.dst().equals(new Operand.Temp("_ARG5"))
-            && mov.src().equals(new Operand.Reg(Operand.X86Register.R9)));
+        // Register-passed parameters (multi-ret ptr + first 5 args) are
+        // emitted as a single ParCopy. Stack-passed parameters (_ARG6,
+        // _ARG7) remain plain Movs from memory.
+        assertThat(hasParCopyPair(instrs,
+            new Operand.Temp(MULTI_RET_PTR),
+            new Operand.Reg(Operand.X86Register.RDI))).isTrue();
+        assertThat(hasParCopyPair(instrs,
+            new Operand.Temp("_ARG1"),
+            new Operand.Reg(Operand.X86Register.RSI))).isTrue();
+        assertThat(hasParCopyPair(instrs,
+            new Operand.Temp("_ARG5"),
+            new Operand.Reg(Operand.X86Register.R9))).isTrue();
         assertThat(instrs).anyMatch(i -> i instanceof Instruction.Mov mov
             && mov.dst().equals(new Operand.Temp("_ARG6"))
             && mov.src().equals(new Operand.Mem(new Operand.Reg(Operand.X86Register.RBP), 16)));
         assertThat(instrs).anyMatch(i -> i instanceof Instruction.Mov mov
             && mov.dst().equals(new Operand.Temp("_ARG7"))
             && mov.src().equals(new Operand.Mem(new Operand.Reg(Operand.X86Register.RBP), 24)));
+    }
+
+    private static boolean hasParCopyPair(List<Instruction> instrs,
+                                          Operand expectedDst, Operand expectedSrc) {
+        return instrs.stream().anyMatch(i ->
+            i instanceof Instruction.ParCopy pc
+            && pc.pairs().stream().anyMatch(p ->
+                p.dst().equals(expectedDst) && p.src().equals(expectedSrc)));
     }
 }

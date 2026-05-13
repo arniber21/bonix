@@ -1,0 +1,23 @@
+use io
+use conv
+
+// Two tiny pure helpers in a hot loop. Inlining eliminates 10M call
+// frames and exposes the bodies to CSE and constant folding.
+cube(x: int): int { return x * x * x }
+triangle(x: int): int { return (x * (x + 1)) / 2 }
+
+main(args: int[][]) {
+    n: int = 100000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        sum = sum + cube(i) + triangle(i)
+        i = i + 1
+    }
+    expected: int = -2869023160087569792
+    if sum != expected {
+        bad: int[1]
+        oops: int = bad[5]
+    }
+    println("OK")
+}

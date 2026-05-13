@@ -1,0 +1,23 @@
+use io
+use conv
+
+cube(x: int): int {
+    return x * x * x
+}
+
+triangle(x: int): int {
+    return (x * (x + 1)) / 2
+}
+
+main(args: int[][]) {
+    n: int = 5000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        // Two pure helpers. Effect summaries → both PURE.
+        // GVN/CSE could potentially merge cube(i) calls if repeated.
+        sum = sum + cube(i) + triangle(i)
+        i = i + 1
+    }
+    println(unparseInt(sum))
+}

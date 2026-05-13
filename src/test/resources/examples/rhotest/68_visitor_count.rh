@@ -1,0 +1,26 @@
+use io
+use conv
+
+record Tree {
+    v: int
+    l: Tree
+    r: Tree
+}
+
+countAbove(t: Tree, threshold: int): int {
+    if (t == null) { return 0 }
+    n: int = countAbove(t.l, threshold) + countAbove(t.r, threshold)
+    if (t.v > threshold) {
+        n = n + 1
+    }
+    return n
+}
+
+main(args: int[][]) {
+    t: Tree = Tree(5,
+        Tree(3, Tree(1, null, null), Tree(4, null, null)),
+        Tree(8, Tree(6, null, null), Tree(10, null, null)))
+    println(unparseInt(countAbove(t, 4)))
+    println(unparseInt(countAbove(t, 10)))
+    println(unparseInt(countAbove(t, 0)))
+}

@@ -1,0 +1,40 @@
+use io
+use conv
+
+record Cell {
+    v: int
+    on: bool
+}
+
+main(args: int[][]) {
+    rows: int = 3
+    cols: int = 4
+    grid: Cell[rows][cols]
+    i: int = 0
+    while (i < rows) {
+        j: int = 0
+        while (j < cols) {
+            grid[i][j] = Cell(i * cols + j, (i + j) % 2 == 0)
+            j = j + 1
+        }
+        i = i + 1
+    }
+    r: int = 0
+    while (r < rows) {
+        c: int = 0
+        while (c < cols) {
+            if (grid[r][c].on) {
+                print("[")
+                print(unparseInt(grid[r][c].v))
+                print("]")
+            } else {
+                print(" ")
+                print(unparseInt(grid[r][c].v))
+                print(" ")
+            }
+            c = c + 1
+        }
+        println("")
+        r = r + 1
+    }
+}

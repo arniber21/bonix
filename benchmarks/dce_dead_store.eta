@@ -1,0 +1,21 @@
+use io
+use conv
+
+// Four dead stores to `acc` before the live one. dce on SSA form removes
+// all four, leaving just the load+add. Without, four imul instructions
+// stay in the inner loop.
+main(args: int[][]) {
+    n: int = 100000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        acc: int = i * 999
+        acc = i * 7777
+        acc = i * 13131
+        acc = i * 47474
+        acc = sum + i
+        sum = acc
+        i = i + 1
+    }
+    if sum != 4999999950000000 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

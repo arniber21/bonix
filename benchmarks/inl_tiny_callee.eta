@@ -1,0 +1,21 @@
+use io
+use conv
+
+// A trivial one-line callee invoked from a hot loop. Inlining removes
+// 100M call frames; on top of that, dce/copy can simplify the body.
+add(x: int, y: int): int {
+    return x + y
+}
+
+main(args: int[][]) {
+    n: int = 250000000
+    sum: int = 0
+    i: int = 0
+    while i < n {
+        sum = add(sum, i)
+        i = i + 1
+    }
+    expected: int = 31249999875000000
+    if sum != expected { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

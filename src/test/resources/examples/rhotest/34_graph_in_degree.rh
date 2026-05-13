@@ -1,0 +1,51 @@
+use io
+use conv
+
+record Edge {
+    to: int
+    next: Edge
+}
+
+record DiGraph {
+    n: int
+    out: Edge[]
+}
+
+newGraph(n: int): DiGraph {
+    a: Edge[n]
+    return DiGraph(n, a)
+}
+
+addArc(g: DiGraph, u: int, v: int) {
+    g.out[u] = Edge(v, g.out[u])
+}
+
+inDegree(g: DiGraph, u: int): int {
+    d: int = 0
+    i: int = 0
+    while (i < g.n) {
+        e: Edge = g.out[i]
+        while (e != null) {
+            if (e.to == u) {
+                d = d + 1
+            }
+            e = e.next
+        }
+        i = i + 1
+    }
+    return d
+}
+
+main(args: int[][]) {
+    g: DiGraph = newGraph(4)
+    addArc(g, 0, 1)
+    addArc(g, 0, 2)
+    addArc(g, 1, 2)
+    addArc(g, 2, 3)
+    addArc(g, 3, 1)
+    i: int = 0
+    while (i < 4) {
+        println(unparseInt(inDegree(g, i)))
+        i = i + 1
+    }
+}

@@ -1,0 +1,7 @@
+// EXPECTED: Unexpected token
+record Bad {
+    a, b: int, c: bool
+}
+
+main(args: int[][]) {
+}

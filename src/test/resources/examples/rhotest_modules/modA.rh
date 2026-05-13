@@ -1,0 +1,9 @@
+counter: int
+
+initA() {
+    counter = 10
+}
+
+getA(): int {
+    return counter
+}

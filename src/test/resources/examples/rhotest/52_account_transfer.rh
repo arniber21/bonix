@@ -1,0 +1,27 @@
+use io
+use conv
+
+record Account {
+    id: int
+    balance: int
+}
+
+transfer(from: Account, to: Account, amt: int): bool {
+    if (from.balance < amt) {
+        return false
+    }
+    from.balance = from.balance - amt
+    to.balance = to.balance + amt
+    return true
+}
+
+main(args: int[][]) {
+    a: Account = Account(1, 100)
+    b: Account = Account(2, 50)
+    if (transfer(a, b, 30)) { println("ok 30") }
+    println(unparseInt(a.balance))
+    println(unparseInt(b.balance))
+    if (!transfer(a, b, 999)) { println("no 999") }
+    println(unparseInt(a.balance))
+    println(unparseInt(b.balance))
+}

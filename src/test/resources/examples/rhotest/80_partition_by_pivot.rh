@@ -1,0 +1,50 @@
+use io
+use conv
+
+record Buckets {
+    less: int[]
+    nLess: int
+    more: int[]
+    nMore: int
+}
+
+partition(arr: int[], pivot: int): Buckets {
+    n: int = length(arr)
+    a: int[n]
+    b: int[n]
+    nl: int = 0
+    nm: int = 0
+    i: int = 0
+    while (i < n) {
+        if (arr[i] < pivot) {
+            a[nl] = arr[i]
+            nl = nl + 1
+        } else {
+            b[nm] = arr[i]
+            nm = nm + 1
+        }
+        i = i + 1
+    }
+    return Buckets(a, nl, b, nm)
+}
+
+main(args: int[][]) {
+    arr: int[] = { 5, 2, 8, 1, 9, 3, 7, 4, 6 }
+    bs: Buckets = partition(arr, 5)
+    println(unparseInt(bs.nLess))
+    println(unparseInt(bs.nMore))
+    i: int = 0
+    while (i < bs.nLess) {
+        print(unparseInt(bs.less[i]))
+        print(" ")
+        i = i + 1
+    }
+    println("")
+    j: int = 0
+    while (j < bs.nMore) {
+        print(unparseInt(bs.more[j]))
+        print(" ")
+        j = j + 1
+    }
+    println("")
+}

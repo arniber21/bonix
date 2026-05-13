@@ -1,0 +1,27 @@
+use io
+use conv
+
+record Item {
+    id: int
+}
+
+countAlive(items: Item[]): int {
+    c: int = 0
+    i: int = 0
+    while (i < length(items)) {
+        if (items[i] != null) {
+            c = c + 1
+        }
+        i = i + 1
+    }
+    return c
+}
+
+main(args: int[][]) {
+    arr: Item[5]
+    arr[0] = Item(1)
+    arr[2] = Item(3)
+    arr[4] = Item(5)
+    println(unparseInt(countAlive(arr)))
+    println(unparseInt(length(arr)))
+}

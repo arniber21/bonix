@@ -19,8 +19,9 @@
 
 ## About
 
-Campiler for the $\eta$ language. For Cornell's CS 4120 (Introduction to
-Campilers) course.
+Compiler for Cornell's CS 4120 Eta and Rho languages. This PA6 submission
+supports `.eta` / `.eti` as well as `.rh` / `.ri`, along with optimization
+reporting, CFG dumps, register allocation, and Rho records/modules.
 
 ## Building and Running
 
@@ -28,13 +29,16 @@ Campilers) course.
 
 #### Using Gradle (preferred)
 
-On your local machine, ensure you have installed the **Java 25** runtime. Then,
-in our directory,
-run the
-`./etac-build` script (which just runs the `./gradlew installDist` command).
-Then, you can run the
-compiler using
-`./etac`, which is copied from `/build/install/etac/bin/etac`.
+On your local machine, ensure you have installed **Java 25**. From the project
+root, run `./etac-build` to build the compiler distribution. Then run the
+compiler with `./etac`.
+
+Examples:
+
+- Compile an Eta program: `./etac -libpath runtime/include runtime/examples/fact.eta`
+- Compile a Rho program: `./etac -libpath src/test/resources/examples src/test/resources/examples/rho/point.rh`
+- Emit IR and CFG snapshots:
+  `./etac --irgen --optir initial --optir final --optcfg initial --optcfg final -D out -libpath src/test/resources/examples src/test/resources/examples/rho/point.rh`
 
 ##### GraalVM Native Image (new) (very cool)
 
@@ -46,10 +50,14 @@ in Gradle, you will utilize this generated `iprof` with the `PGO` option in Graa
 optimization) to build a faster binary. Requires GraalVM to be installed and is **NOT REQUIRED** at
 all to run our program.
 
-#### Using Docker / the Test Harness
+#### Interfaces and Runtime Files
 
-Complete the following instructions from the project root directory (
-`campiler`).
+- Standard Eta interfaces live in `runtime/include/`.
+- Rho interface files use the `.ri` extension.
+
+#### Using Docker
+
+Complete the following instructions from the project root directory.
 Ensure that you have Docker installed with the Docker Daemon running.
 
 1. Build our Docker image using our custom `Dockerfile`:
@@ -57,18 +65,13 @@ Ensure that you have Docker installed with the Docker Daemon running.
 2. Run the image:
    `docker run -it -v <absolute path to shared folder>:/home/student/shared campiler-4120`
 3. Ensure that the shared folder contains the compiler (this directory).
-4. Enjoy your virtual experience (using the test harness)
-
-To run the test harness from inside the Docker image, run from the **project
-root**:
-
-`./eth/eth -compilerpath . eth/tests/pa4/ethScript -v 9`
+4. Enjoy your virtual experience.
 
 ## Design Documents
 
 - [PA1 Design Doc](docs/pa1.md)
 - [PA2 Design Doc](docs/pa2.md)
 - [PA3 Design Doc](docs/pa3.md)
-- [PA4 Design Doc](pa4.md)
-- ~~[PA5 Design Doc](docs/dd5.md)~~
-- ~~[PA6 Design Doc](docs/dd6.md)~~
+- [PA4 Design Doc](docs/pa4.md)
+- [PA5 Design Doc](docs/pa5.md)
+- [PA6 Overview / Design Doc](overview.md)

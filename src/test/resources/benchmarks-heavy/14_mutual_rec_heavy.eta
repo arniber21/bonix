@@ -1,0 +1,30 @@
+use io
+use conv
+
+is_even(n: int): bool {
+    if n == 0 {
+        return true
+    }
+    return is_odd(n - 1)
+}
+
+is_odd(n: int): bool {
+    if n == 0 {
+        return false
+    }
+    return is_even(n - 1)
+}
+
+main(args: int[][]) {
+    depth: int = 200
+    iters: int = 5000000
+    count: int = 0
+    k: int = 0
+    while k < iters {
+        if is_even(depth) {
+            count = count + 1
+        }
+        k = k + 1
+    }
+    println(unparseInt(count))
+}

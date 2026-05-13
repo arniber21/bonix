@@ -1,0 +1,10 @@
+// EXPECTED: Duplicate record definition: Point
+use conflict_rec
+
+record Point {
+    y: int
+}
+
+main(args: int[][]) {
+    p: Point = makePoint(1)
+}

@@ -1,0 +1,31 @@
+use io
+use conv
+
+record Counter {
+    value: int
+    step: int
+}
+
+inc(c: Counter) {
+    c.value = c.value + c.step
+}
+
+dec(c: Counter) {
+    c.value = c.value - c.step
+}
+
+reset(c: Counter) {
+    c.value = 0
+}
+
+main(args: int[][]) {
+    c: Counter = Counter(0, 5)
+    inc(c)
+    inc(c)
+    inc(c)
+    println(unparseInt(c.value))
+    dec(c)
+    println(unparseInt(c.value))
+    reset(c)
+    println(unparseInt(c.value))
+}

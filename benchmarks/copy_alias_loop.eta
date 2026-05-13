@@ -1,0 +1,17 @@
+use io
+use conv
+
+// Copies feeding many distinct multiplications. After copy prop every
+// product becomes a*a and CSE merges them; without, the 7 muls stay.
+main(args: int[][]) {
+    n: int = 100000000
+    sum: int = 0; i: int = 0
+    while i < n {
+        a: int = i + 11
+        b: int = a; c: int = b; d: int = c; e: int = d; f: int = e
+        sum = sum + a*b - c*d + e*f + a*c + b*d + e*a + f*b
+        i = i + 1
+    }
+    if sum != 3864607063761494400 { bad: int[1]; oops: int = bad[5] }
+    println("OK")
+}

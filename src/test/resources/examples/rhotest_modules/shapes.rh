@@ -1,0 +1,17 @@
+record Point {
+    x: int
+    y: int
+    label: int
+}
+
+makePoint(x: int, y: int): Point {
+    return Point(x, y, 0)
+}
+
+labelledPoint(x: int, y: int, lbl: int): Point {
+    return Point(x, y, lbl)
+}
+
+sumCoords(p: Point): int {
+    return p.x + p.y
+}
